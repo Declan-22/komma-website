@@ -23,5 +23,9 @@
 		"svelte-check": "^4.7.8",
 		"typescript": "^6.0.3",
 		"vite": "^8.3.8"
+	},
+	"dependencies": {
+		"@fontsource-variable/allo": "^6.0.2",
+		"@fontsource/libre-baskerville": "^6.0.1"
 	}
 }

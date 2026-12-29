@@ -19,6 +19,12 @@ Thumbs.db
 !.env.example
 !.env.test
 
+# Logs
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
 # Vite
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*

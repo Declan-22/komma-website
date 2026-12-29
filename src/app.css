@@ -1,0 +1,124 @@
+:root,
+:root[data-theme='light'] {
+	color-scheme: light;
+
+	/* Backgrounds — slightly off-white, close to neutral */
+	--bg-primary: #fefdf9;
+	--bg-secondary: #f6f6f3;
+	--bg-hover: #efefec;
+	--bg-active: #e6e6e2;
+
+	/* Text */
+	--text-primary: #171716;
+	--text-secondary: #52524e;
+	--text-muted: #7a7a75;
+	--text-faint: #a8a8a3;
+
+	/* Accent */
+	--accent: #2f6feb;
+	--accent-hover: #255cc7;
+	--accent-soft: rgba(47, 111, 235, 0.11);
+	--accent-text: #fefdf9;
+
+	/* Borders */
+	--border-subtle: rgba(23, 23, 22, 0.08);
+	--border-default: rgba(23, 23, 22, 0.14);
+
+	/* Assets */
+	--logo-filter: none;
+
+	/* Typography */
+	--font-sans: 'Allo Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+	--font-serif: 'Libre Baskerville', Georgia, 'Times New Roman', serif;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme='light']) {
+		color-scheme: dark;
+
+		/* Backgrounds — near-neutral dark */
+		--bg-primary: #151514;
+		--bg-secondary: #1d1d1b;
+		--bg-hover: #272725;
+		--bg-active: #32322f;
+
+		/* Text */
+		--text-primary: #f5f5f2;
+		--text-secondary: #b8b8b2;
+		--text-muted: #878782;
+		--text-faint: #5c5c58;
+
+		/* Accent */
+		--accent: #5893ff;
+		--accent-hover: #74a6ff;
+		--accent-soft: rgba(88, 147, 255, 0.16);
+		--accent-text: #151514;
+
+		/* Borders */
+		--border-subtle: rgba(245, 245, 242, 0.08);
+		--border-default: rgba(245, 245, 242, 0.15);
+
+		/* Assets */
+		--logo-filter: invert(1);
+	}
+}
+
+:root[data-theme='dark'] {
+	color-scheme: dark;
+
+	/* Backgrounds — near-neutral dark */
+	--bg-primary: #151514;
+	--bg-secondary: #1d1d1b;
+	--bg-hover: #272725;
+	--bg-active: #32322f;
+
+	/* Text */
+	--text-primary: #f5f5f2;
+	--text-secondary: #b8b8b2;
+	--text-muted: #878782;
+	--text-faint: #5c5c58;
+
+	/* Accent */
+	--accent: #5893ff;
+	--accent-hover: #74a6ff;
+	--accent-soft: rgba(88, 147, 255, 0.16);
+	--accent-text: #151514;
+
+	/* Borders */
+	--border-subtle: rgba(245, 245, 242, 0.08);
+	--border-default: rgba(245, 245, 242, 0.15);
+
+	/* Assets */
+	--logo-filter: invert(1);
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+	min-height: 100%;
+	background-color: var(--bg-primary);
+	color: var(--text-primary);
+	font-family: var(--font-sans);
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+a {
+	color: inherit;
+	text-decoration: none;
+}
+
+button {
+	font: inherit;
+	color: inherit;
+	background: none;
+	border: none;
+	cursor: pointer;
+}
