@@ -1,8 +1,9 @@
 <script lang="ts">
 	import kommaGraphic from '#lib/assets/kommagraphic.png';
-	import mockupBg from '#lib/assets/mockup-bg.jpg';
+	import mockupBg from '#lib/assets/mockup-bg.jpeg';
 	import DownloadButton from '#lib/components/DownloadButton.svelte';
 	import KommaMockup from '#lib/components/KommaMockup.svelte';
+	import ModesSection from '#lib/components/ModesSection.svelte';
 </script>
 
 <section class="hero" aria-labelledby="hero-headline">
@@ -106,6 +107,8 @@
 	</div>
 	<div class="band-dash bottom" aria-hidden="true"></div>
 </section>
+
+<ModesSection />
 
 <style>
 	.hero {
@@ -371,7 +374,7 @@
 		}
 
 		.mockup-stage {
-			padding: 18px 16px 0;
+			padding: 14px 10px 0;
 		}
 	}
 </style>

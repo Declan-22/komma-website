@@ -735,7 +735,9 @@
 									<div class="fade-overlay bottom" aria-hidden="true"></div>
 								</div>
 							{:else if activeView === 'summary'}
-								<div class={['content-scroll', slideDir > 0 ? 'slide-from-right' : 'slide-from-left']}>
+								<div class={['summary-stage', slideDir > 0 ? 'slide-from-right' : 'slide-from-left']}>
+									<div class="fade-overlay top" aria-hidden="true"></div>
+									<div class="content-scroll">
 									{#if enhanceBannerState !== 'done'}
 										<div
 											class={[
@@ -846,6 +848,8 @@
 											{/each}
 										</div>
 									{/if}
+									</div>
+									<div class="fade-overlay bottom" aria-hidden="true"></div>
 								</div>
 							{:else}
 								<div class={['content-scroll', slideDir > 0 ? 'slide-from-right' : 'slide-from-left']}>
@@ -1628,13 +1632,27 @@
 		display: none;
 	}
 
-	/* Transcript Scroll Card with Sticky Pushing Timestamps & Fade Overlays */
-	.transcript-stage {
+	/* Transcript & Enhanced Scroll Stages with Fade Overlays */
+	.transcript-stage,
+	.summary-stage {
 		position: relative;
 		flex: 1;
 		min-height: 0;
 		display: flex;
 		flex-direction: column;
+	}
+
+	.summary-stage .fade-overlay {
+		left: -36px;
+		right: -36px;
+	}
+
+	.summary-stage .fade-overlay.top {
+		height: 28px;
+	}
+
+	.summary-stage .content-scroll {
+		padding-top: 28px;
 	}
 
 	.pinned-ts-clip {
@@ -2152,8 +2170,21 @@
 		}
 
 		.folder-tab {
-			min-width: 64px;
-			padding: 0 12px;
+			min-width: 48px;
+			padding: 0 10px;
+			font-size: 12.5px;
+		}
+
+		.folder-tab.active {
+			flex-shrink: 0;
+			min-width: 152px;
+			max-width: 210px;
+			padding: 0 13px;
+		}
+
+		.folder-tab:not(.active) {
+			min-width: 0;
+			flex: 1 2 52px;
 		}
 
 		.mobile-sidebar-btn {
@@ -2187,44 +2218,184 @@
 		}
 
 		.note-canvas {
-			padding: 20px 18px 0 52px;
+			padding: 18px 14px 0 14px;
+		}
+
+		.note-title {
+			font-size: clamp(1.375rem, 5.2vw, 1.75rem);
+		}
+
+		.note-toolbar {
+			flex-wrap: nowrap;
+			gap: 6px;
+		}
+
+		.toolbar-left,
+		.toolbar-right {
+			gap: 4px;
+		}
+
+		.view-toggle {
+			height: 28px;
+			border-radius: 8px;
+		}
+
+		.vtab-btn {
+			height: 26px;
+			border-radius: 7px;
+		}
+
+		.vtab-icon-box {
+			width: 26px;
+			height: 26px;
+		}
+
+		.vtab-label {
+			font-size: 12px;
+			gap: 3px;
+		}
+
+		.vtab-label.open {
+			padding-right: 7px;
+		}
+
+		.space-badge-static,
+		.tb-action-static {
+			width: 27px;
+			height: 27px;
+			border-radius: 8px;
+		}
+
+		.tb-action-static .icon-18 {
+			font-size: 15px;
+		}
+
+		.tb-action-static .icon-17 {
+			font-size: 14px;
 		}
 
 		.content-scroll {
-			margin: 0 -16px;
-			padding: 12px 16px 88px;
+			margin: 0 -10px;
+			padding: 10px 10px 88px;
+		}
+
+		.summary-stage .content-scroll {
+			padding-top: 26px;
 		}
 
 		.transcript-scroll {
-			margin-left: -48px;
-			padding-left: 48px;
+			margin-left: 0;
+			padding-left: 42px;
 		}
 
 		.fade-overlay {
-			left: -48px;
+			left: 0;
 		}
 
 		.pinned-ts-clip {
-			left: -46px;
-			width: 38px;
+			left: 2px;
+			width: 36px;
 		}
 
 		.tr-ts {
-			left: -46px;
-			width: 38px;
-			font-size: 11.5px;
+			left: -40px;
+			width: 36px;
+			font-size: 11px;
 		}
 
 		.tr-ts-pinned {
 			left: 0;
-			width: 38px;
-			font-size: 11.5px;
+			width: 36px;
+			font-size: 11px;
 		}
 
 		.verbatim-popover {
 			left: 0;
 			right: 0;
 			max-width: none;
+		}
+	}
+
+	@media (max-width: 520px) {
+		.chrome-left,
+		.chrome-left.collapsed {
+			gap: 1px;
+			padding-left: 4px;
+		}
+
+		.tb-btn {
+			width: 26px;
+			height: 26px;
+		}
+
+		.tab-bar {
+			padding-left: 6px;
+		}
+
+		.folder-tab:first-child,
+		.folder-tab:last-child {
+			display: none;
+		}
+
+		.folder-tab:nth-child(2) {
+			margin-left: 0;
+		}
+
+		.folder-tab.active {
+			min-width: 148px;
+			max-width: 196px;
+			padding: 0 12px;
+		}
+
+		.folder-tab:not(.active) {
+			min-width: 56px;
+			padding: 0 9px;
+			font-size: 11.5px;
+		}
+
+		.toolbar-left,
+		.toolbar-right {
+			gap: 3px;
+		}
+
+		.view-toggle {
+			height: 24px;
+			border-radius: 7px;
+		}
+
+		.vtab-btn {
+			height: 22px;
+			border-radius: 6px;
+		}
+
+		.vtab-icon-box {
+			width: 22px;
+			height: 22px;
+		}
+
+		.vtab-icon-box .svg-icon {
+			font-size: 12px;
+		}
+
+		.vtab-label {
+			font-size: 11px;
+			gap: 3px;
+		}
+
+		.vtab-label.open {
+			padding-right: 6px;
+		}
+
+		.space-badge-static,
+		.tb-action-static {
+			width: 24px;
+			height: 24px;
+			border-radius: 7px;
+		}
+
+		.space-badge-static .svg-icon,
+		.tb-action-static .svg-icon {
+			font-size: 12.5px;
 		}
 	}
 </style>

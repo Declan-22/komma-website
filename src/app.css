@@ -26,7 +26,7 @@
 	--rail-color: rgba(23, 23, 22, 0.12);
 	--hatch-color: rgba(23, 23, 22, 0.065);
 	--rail-width: min(1200px, calc(100vw - clamp(0px, (100vw - 780px) * 0.55, 120px)));
-	--grain-opacity: 0.045;
+	--grain-opacity: 0.068;
 	--grain-blend: multiply;
 
 	/* Assets */
@@ -64,7 +64,7 @@
 		--border-default: rgba(245, 245, 242, 0.15);
 		--rail-color: rgba(245, 245, 242, 0.11);
 		--hatch-color: rgba(245, 245, 242, 0.055);
-		--grain-opacity: 0.055;
+		--grain-opacity: 0.08;
 		--grain-blend: screen;
 
 		/* Assets */
@@ -98,7 +98,7 @@
 	--border-default: rgba(245, 245, 242, 0.15);
 	--rail-color: rgba(245, 245, 242, 0.11);
 	--hatch-color: rgba(245, 245, 242, 0.055);
-	--grain-opacity: 0.055;
+	--grain-opacity: 0.08;
 	--grain-blend: screen;
 
 	/* Assets */
@@ -139,9 +139,9 @@ body::before {
 	pointer-events: none;
 	opacity: var(--grain-opacity);
 	mix-blend-mode: var(--grain-blend);
-	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.58' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
 	background-repeat: repeat;
-	background-size: 180px 180px;
+	background-size: 260px 260px;
 }
 
 a {
