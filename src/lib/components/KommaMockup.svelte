@@ -11,6 +11,157 @@
 	} from '#lib/data/mockupNote.js';
 
 	type ViewTab = 'notes' | 'summary' | 'transcript';
+	type EnhanceStepKind = 'load' | 'read' | 'draft' | 'write' | 'ground';
+
+	interface EnhanceStepItem {
+		kind: EnhanceStepKind;
+		label: string;
+		detail?: string;
+		active: boolean;
+	}
+
+	interface StreamSegment {
+		kind: 'text' | 'bold' | 'speaker';
+		text: string;
+		accent?: 'slate' | 'olive' | 'apricot';
+		avatar?: MockSpeaker['avatar'];
+		start: number;
+		end: number;
+	}
+
+	interface EnhancedBlock {
+		id: string;
+		kind: 'heading' | 'bullet';
+		fromNotes: boolean;
+		citationKey?: string;
+		start: number;
+		end: number;
+		segments: StreamSegment[];
+	}
+
+	const RAW_ENHANCED_BLOCKS: Array<{
+		id: string;
+		kind: 'heading' | 'bullet';
+		fromNotes: boolean;
+		citationKey?: string;
+		segments: Array<{
+			kind: 'text' | 'bold' | 'speaker';
+			text: string;
+			accent?: 'slate' | 'olive' | 'apricot';
+			avatar?: MockSpeaker['avatar'];
+		}>;
+	}> = [
+		{
+			id: 'h1',
+			kind: 'heading',
+			fromNotes: false,
+			segments: [{ kind: 'text', text: 'Key Highlights' }]
+		},
+		{
+			id: 'c1',
+			kind: 'bullet',
+			fromNotes: true,
+			citationKey: 'rawCounts',
+			segments: [
+				{ kind: 'bold', text: 'Why Raw Qubit Counts Mislead:' },
+				{ kind: 'text', text: ' ' },
+				{ kind: 'speaker', text: 'Dr. Elena Vance', accent: 'slate', avatar: 'smile' },
+				{
+					kind: 'text',
+					text: ' explained that a thousand noisy physical qubits cannot break encryption because individual transmons decohere in a few hundred microseconds.'
+				}
+			]
+		},
+		{
+			id: 'c2',
+			kind: 'bullet',
+			fromNotes: false,
+			citationKey: 'dilutionFridge',
+			segments: [
+				{ kind: 'bold', text: 'Cryogenic Shielding:' },
+				{ kind: 'text', text: ' ' },
+				{ kind: 'speaker', text: 'Marcus Bell', accent: 'olive', avatar: 'spark' },
+				{
+					kind: 'text',
+					text: ' noted that stray infrared photons or cosmic rays can flip entire patches of qubits, requiring a dilution refrigerator at '
+				},
+				{ kind: 'bold', text: '15 millikelvin' },
+				{ kind: 'text', text: '.' }
+			]
+		},
+		{
+			id: 'c3',
+			kind: 'bullet',
+			fromNotes: false,
+			citationKey: 'surfaceCodes',
+			segments: [
+				{ kind: 'bold', text: 'Surface Code Threshold:' },
+				{ kind: 'text', text: ' ' },
+				{ kind: 'speaker', text: 'Dr. Kenji Sato', accent: 'apricot', avatar: 'wave' },
+				{
+					kind: 'text',
+					text: ' detailed how weaving physical qubits below threshold suppresses logical errors exponentially as the grid scales.'
+				}
+			]
+		},
+		{
+			id: 'h2',
+			kind: 'heading',
+			fromNotes: true,
+			segments: [
+				{ kind: 'text', text: 'First real-world problems solvable at 100 logical qubits' }
+			]
+		},
+		{
+			id: 'c4',
+			kind: 'bullet',
+			fromNotes: true,
+			citationKey: 'chemistry',
+			segments: [
+				{ kind: 'bold', text: 'Quantum Chemistry & Catalysts:' },
+				{
+					kind: 'text',
+					text: ' Simulating strongly correlated electrons in industrial catalysts and battery electrolytes maps natively to a fault-tolerant processor.'
+				}
+			]
+		},
+		{
+			id: 'c5',
+			kind: 'bullet',
+			fromNotes: false,
+			citationKey: 'decoding',
+			segments: [
+				{ kind: 'bold', text: 'Sub-Microsecond Decoding:' },
+				{
+					kind: 'text',
+					text: ' Classical syndrome decoders must run under 1 microsecond per round so errors never outpace correction.'
+				}
+			]
+		}
+	];
+
+	const ENHANCED_BLOCKS: EnhancedBlock[] = (() => {
+		let cursor = 0;
+		return RAW_ENHANCED_BLOCKS.map((blk) => {
+			const blockStart = cursor;
+			const segments: StreamSegment[] = blk.segments.map((seg) => {
+				const start = cursor;
+				cursor += seg.text.length;
+				return { ...seg, start, end: cursor };
+			});
+			return {
+				id: blk.id,
+				kind: blk.kind,
+				fromNotes: blk.fromNotes,
+				citationKey: blk.citationKey,
+				start: blockStart,
+				end: cursor,
+				segments
+			};
+		});
+	})();
+
+	const TOTAL_ENHANCED_CHARS = ENHANCED_BLOCKS[ENHANCED_BLOCKS.length - 1]?.end ?? 0;
 
 	const TABS = [
 		{ id: 't1', title: 'Podcast' },
@@ -42,6 +193,138 @@
 	let mobileSidebarOpen = $state(false);
 	let hoveredCitation = $state<string | null>(null);
 	let transcriptScrollEl: HTMLDivElement | undefined = $state();
+
+	// Komma AI enhancing timeline playback on initial load/refresh
+	let enhanceSteps = $state<EnhanceStepItem[]>([]);
+	let enhanceBannerState = $state<'running' | 'fading' | 'collapsing' | 'done'>('running');
+	let streamedChars = $state(0);
+	let chipsHydrated = $state(false);
+	const isEnhancing = $derived(enhanceBannerState !== 'done');
+
+	$effect(() => {
+		const timers: ReturnType<typeof setTimeout>[] = [];
+		let streamInterval: ReturnType<typeof setInterval> | undefined;
+
+		const at = (ms: number, fn: () => void) => {
+			timers.push(setTimeout(fn, ms));
+		};
+
+		enhanceBannerState = 'running';
+		streamedChars = 0;
+		chipsHydrated = false;
+		enhanceSteps = [{ kind: 'load', label: 'Loading local model', active: true }];
+
+		// Take our time on loading local model (1.85s)
+		at(1850, () => {
+			enhanceSteps = [
+				{ kind: 'load', label: 'Loaded local model', detail: 'Local GPU', active: false },
+				{ kind: 'read', label: 'Reading transcript & notes', detail: '6 turns · 4 notes · 14%', active: true }
+			];
+		});
+
+		// Take our time reading transcript & notes across realistic progress ticks (~2.45s)
+		const readTicks: Array<[number, string]> = [
+			[2280, '31%'],
+			[2720, '52%'],
+			[3180, '71%'],
+			[3620, '88%'],
+			[4020, '100%']
+		];
+		for (const [ms, pct] of readTicks) {
+			at(ms, () => {
+				enhanceSteps = [
+					{ kind: 'load', label: 'Loaded local model', detail: 'Local GPU', active: false },
+					{ kind: 'read', label: 'Reading transcript & notes', detail: `6 turns · 4 notes · ${pct}`, active: true }
+				];
+			});
+		}
+
+		// Drafting enhanced notes (~1.1s)
+		at(4300, () => {
+			enhanceSteps = [
+				{ kind: 'load', label: 'Loaded local model', detail: 'Local GPU', active: false },
+				{ kind: 'read', label: 'Read transcript & notes', detail: '6 turns · 4 notes', active: false },
+				{ kind: 'draft', label: 'Drafting enhanced notes', active: true }
+			];
+		});
+
+		// Writing enhanced notes: smooth character-by-character token streaming
+		at(5400, () => {
+			enhanceSteps = [
+				{ kind: 'load', label: 'Loaded local model', detail: 'Local GPU', active: false },
+				{ kind: 'read', label: 'Read transcript & notes', detail: '6 turns · 4 notes', active: false },
+				{ kind: 'draft', label: 'Drafted enhanced notes', active: false },
+				{ kind: 'write', label: 'Writing enhanced notes', active: true }
+			];
+
+			streamInterval = setInterval(() => {
+				streamedChars = Math.min(TOTAL_ENHANCED_CHARS, streamedChars + 3);
+				if (streamedChars >= TOTAL_ENHANCED_CHARS) {
+					clearInterval(streamInterval);
+					streamInterval = undefined;
+
+					// Grounding citations step
+					enhanceSteps = [
+						{ kind: 'load', label: 'Loaded local model', detail: 'Local GPU', active: false },
+						{ kind: 'read', label: 'Read transcript & notes', detail: '6 turns · 4 notes', active: false },
+						{ kind: 'draft', label: 'Drafted enhanced notes', active: false },
+						{ kind: 'write', label: 'Wrote enhanced notes', active: false },
+						{ kind: 'ground', label: 'Grounding citations', active: true }
+					];
+
+					at(760, () => {
+						enhanceSteps = [
+							{ kind: 'load', label: 'Loaded local model', detail: 'Local GPU', active: false },
+							{ kind: 'read', label: 'Read transcript & notes', detail: '6 turns · 4 notes', active: false },
+							{ kind: 'draft', label: 'Drafted enhanced notes', active: false },
+							{ kind: 'write', label: 'Wrote enhanced notes', active: false },
+							{ kind: 'ground', label: 'Grounded 5 citations', active: false }
+						];
+						// Fade in the glossy double-bevel speaker chips at the very end
+						chipsHydrated = true;
+					});
+
+					at(1120, () => {
+						enhanceBannerState = 'fading';
+					});
+
+					at(1340, () => {
+						enhanceBannerState = 'collapsing';
+					});
+
+					at(1620, () => {
+						enhanceBannerState = 'done';
+					});
+				}
+			}, 26);
+		});
+
+		return () => {
+			for (const t of timers) clearTimeout(t);
+			if (streamInterval) clearInterval(streamInterval);
+		};
+	});
+
+	function segText(seg: StreamSegment): string {
+		if (streamedChars <= seg.start) return '';
+		if (streamedChars >= seg.end) return seg.text;
+		return seg.text.slice(0, streamedChars - seg.start);
+	}
+
+	function enhanceSvg(kind: EnhanceStepKind): string {
+		switch (kind) {
+			case 'load':
+				return KOMMA_ICONS.enhanceLoad;
+			case 'read':
+				return KOMMA_ICONS.enhanceRead;
+			case 'draft':
+				return KOMMA_ICONS.enhanceDraft;
+			case 'write':
+				return KOMMA_ICONS.enhanceWrite;
+			case 'ground':
+				return KOMMA_ICONS.enhanceGround;
+		}
+	}
 
 	// Sticky pushing timestamp state (exact compute_sticky_timestamp_from_marks from transcript_card.rs)
 	let pinnedTs = $state<{
@@ -201,8 +484,7 @@
 								'folder-tab',
 								{
 									active: tab.id === ACTIVE_TAB_ID,
-									faded: i === TABS.length - 1 && tab.id !== ACTIVE_TAB_ID,
-									'desktop-only': tab.id !== ACTIVE_TAB_ID
+									faded: i === TABS.length - 1 && tab.id !== ACTIVE_TAB_ID
 								}
 							]}
 							style="z-index: {tab.id === ACTIVE_TAB_ID ? 35 : 20 - i};"
@@ -383,7 +665,7 @@
 									<span class="svg-icon icon-17">{@html KOMMA_ICONS.copy}</span>
 								</span>
 								<span class="tb-action-static">
-									<span class="svg-icon icon-13">{@html KOMMA_ICONS.play}</span>
+									<span class="svg-icon icon-16">{@html KOMMA_ICONS.play}</span>
 								</span>
 							</div>
 						</div>
@@ -454,118 +736,116 @@
 								</div>
 							{:else if activeView === 'summary'}
 								<div class={['content-scroll', slideDir > 0 ? 'slide-from-right' : 'slide-from-left']}>
-									<div class="summary-view">
-										<!-- AI-generated section heading -> text-secondary -->
-										<h3 class="summary-heading ai-heading">Key Highlights</h3>
-										<ul class="summary-list">
-											<!-- Answers user's jotted question -> text-primary -->
-											<li
-												class={['cite-block', 'from-notes', { hovered: hoveredCitation === 'rawCounts' }]}
-												onmouseenter={() => (hoveredCitation = 'rawCounts')}
-												onmouseleave={() => (hoveredCitation = null)}
-											>
-												<span class="cite-bullet" aria-hidden="true"></span>
-												<span class="cite-text">
-													<strong>Why Raw Qubit Counts Mislead:</strong>
-													<span class="speaker-chip accent-slate">
-														<span class="svg-icon icon-12" aria-hidden="true">{@html KOMMA_ICONS.speakerRobot}</span>
-														<span>Dr. Elena Vance</span>
-													</span>
-													explained that a thousand noisy physical qubits cannot break encryption because individual transmons decohere in a few hundred microseconds.
-												</span>
-												{#if hoveredCitation === 'rawCounts'}
-													<div class="verbatim-popover" role="tooltip">
-														<div class="verbatim-meta">{ENHANCED_CITATIONS.rawCounts.speaker} · {ENHANCED_CITATIONS.rawCounts.timestamp}</div>
-														<div class="verbatim-quote">"{ENHANCED_CITATIONS.rawCounts.quote}"</div>
+									{#if enhanceBannerState !== 'done'}
+										<div
+											class={[
+												'enhance-timeline',
+												{
+													fading: enhanceBannerState === 'fading',
+													collapsing: enhanceBannerState === 'collapsing'
+												}
+											]}
+											aria-live="polite"
+										>
+											<div class="enhance-timeline-inner">
+												{#each enhanceSteps as step, sIdx (step.kind)}
+													<div class="enhance-step-block">
+														{#if sIdx > 0}
+															<div class="enhance-connector" aria-hidden="true">
+																<span class="enhance-connector-line"></span>
+															</div>
+														{/if}
+														<div class="enhance-step-row">
+															<span class={['enhance-step-icon', { active: step.active }]} aria-hidden="true">
+																<span class="svg-icon icon-14">{@html enhanceSvg(step.kind)}</span>
+															</span>
+															<span class="enhance-step-text">
+																<span class={['enhance-step-label', { shimmer: step.active }]}>
+																	{step.label}
+																</span>
+																{#if step.detail}
+																	<span class="enhance-step-detail">{step.detail}</span>
+																{/if}
+															</span>
+														</div>
 													</div>
-												{/if}
-											</li>
+												{/each}
+											</div>
+										</div>
+									{/if}
 
-											<li
-												class={['cite-block', { hovered: hoveredCitation === 'dilutionFridge' }]}
-												onmouseenter={() => (hoveredCitation = 'dilutionFridge')}
-												onmouseleave={() => (hoveredCitation = null)}
-											>
-												<span class="cite-bullet" aria-hidden="true"></span>
-												<span class="cite-text">
-													<strong>Cryogenic Shielding:</strong>
-													<span class="speaker-chip accent-olive">
-														<span class="svg-icon icon-12" aria-hidden="true">{@html KOMMA_ICONS.speakerSmiley}</span>
-														<span>Marcus Bell</span>
-													</span>
-													noted that stray infrared photons or cosmic rays can flip entire patches of qubits, requiring a dilution refrigerator at <strong>15 millikelvin</strong>.
-												</span>
-												{#if hoveredCitation === 'dilutionFridge'}
-													<div class="verbatim-popover" role="tooltip">
-														<div class="verbatim-meta">{ENHANCED_CITATIONS.dilutionFridge.speaker} · {ENHANCED_CITATIONS.dilutionFridge.timestamp}</div>
-														<div class="verbatim-quote">"{ENHANCED_CITATIONS.dilutionFridge.quote}"</div>
-													</div>
+									{#if streamedChars > 0}
+										<div class="summary-view">
+											{#each ENHANCED_BLOCKS as blk (blk.id)}
+												{#if streamedChars > blk.start}
+													{#if blk.kind === 'heading'}
+														<h3
+															class={[
+																'summary-heading',
+																blk.fromNotes ? 'from-notes-heading' : 'ai-heading',
+																{ 'second-heading': blk.id === 'h2' }
+															]}
+														>
+															{#each blk.segments as seg, sIdx (sIdx)}{segText(seg)}{/each}
+														</h3>
+													{:else}
+														<!-- svelte-ignore a11y_no_static_element_interactions -->
+														<div
+															class={[
+																'cite-block',
+																{
+																	'from-notes': blk.fromNotes,
+																	hovered: !isEnhancing && blk.citationKey && hoveredCitation === blk.citationKey
+																}
+															]}
+															onmouseenter={() => {
+																if (!isEnhancing && blk.citationKey) hoveredCitation = blk.citationKey;
+															}}
+															onmouseleave={() => (hoveredCitation = null)}
+														>
+															<span class="cite-bullet" aria-hidden="true"></span>
+															<span class="cite-text">
+																{#each blk.segments as seg, sIdx (sIdx)}
+																	{#if streamedChars > seg.start}
+																		{#if seg.kind === 'bold'}
+																			<strong>{segText(seg)}</strong>
+																		{:else if seg.kind === 'speaker'}
+																			<span
+																				class={[
+																					'speaker-inline',
+																					seg.accent ? `accent-${seg.accent}` : '',
+																					{ hydrated: chipsHydrated }
+																				]}
+																			>
+																				{#if chipsHydrated && seg.avatar}
+																					<span class="chip-icon-fade svg-icon icon-12" aria-hidden="true">
+																						{@html speakerSvg(seg.avatar)}
+																					</span>
+																				{/if}
+																				<span>{segText(seg)}</span>
+																			</span>
+																		{:else}
+																			{segText(seg)}
+																		{/if}
+																	{/if}
+																{/each}
+															</span>
+															{#if !isEnhancing && blk.citationKey && hoveredCitation === blk.citationKey && ENHANCED_CITATIONS[blk.citationKey]}
+																<div class="verbatim-popover" role="tooltip">
+																	<div class="verbatim-meta">
+																		{ENHANCED_CITATIONS[blk.citationKey].speaker} · {ENHANCED_CITATIONS[blk.citationKey].timestamp}
+																	</div>
+																	<div class="verbatim-quote">
+																		"{ENHANCED_CITATIONS[blk.citationKey].quote}"
+																	</div>
+																</div>
+															{/if}
+														</div>
+													{/if}
 												{/if}
-											</li>
-
-											<li
-												class={['cite-block', { hovered: hoveredCitation === 'surfaceCodes' }]}
-												onmouseenter={() => (hoveredCitation = 'surfaceCodes')}
-												onmouseleave={() => (hoveredCitation = null)}
-											>
-												<span class="cite-bullet" aria-hidden="true"></span>
-												<span class="cite-text">
-													<strong>Surface Code Threshold:</strong>
-													<span class="speaker-chip accent-apricot">
-														<span class="svg-icon icon-12" aria-hidden="true">{@html KOMMA_ICONS.speakerCrown}</span>
-														<span>Dr. Kenji Sato</span>
-													</span>
-													detailed how weaving physical qubits below threshold suppresses logical errors exponentially as the grid scales.
-												</span>
-												{#if hoveredCitation === 'surfaceCodes'}
-													<div class="verbatim-popover" role="tooltip">
-														<div class="verbatim-meta">{ENHANCED_CITATIONS.surfaceCodes.speaker} · {ENHANCED_CITATIONS.surfaceCodes.timestamp}</div>
-														<div class="verbatim-quote">"{ENHANCED_CITATIONS.surfaceCodes.quote}"</div>
-													</div>
-												{/if}
-											</li>
-										</ul>
-
-										<!-- Pulled directly from user's jotted-down header in Notes -> text-primary -->
-										<h3 class="summary-heading from-notes-heading">
-											First real-world problems solvable at 100 logical qubits
-										</h3>
-										<ul class="summary-list">
-											<li
-												class={['cite-block', 'from-notes', { hovered: hoveredCitation === 'chemistry' }]}
-												onmouseenter={() => (hoveredCitation = 'chemistry')}
-												onmouseleave={() => (hoveredCitation = null)}
-											>
-												<span class="cite-bullet" aria-hidden="true"></span>
-												<span class="cite-text">
-													<strong>Quantum Chemistry &amp; Catalysts:</strong> Simulating strongly correlated electrons in industrial catalysts and battery electrolytes maps natively to a fault-tolerant processor.
-												</span>
-												{#if hoveredCitation === 'chemistry'}
-													<div class="verbatim-popover" role="tooltip">
-														<div class="verbatim-meta">{ENHANCED_CITATIONS.chemistry.speaker} · {ENHANCED_CITATIONS.chemistry.timestamp}</div>
-														<div class="verbatim-quote">"{ENHANCED_CITATIONS.chemistry.quote}"</div>
-													</div>
-												{/if}
-											</li>
-
-											<li
-												class={['cite-block', { hovered: hoveredCitation === 'decoding' }]}
-												onmouseenter={() => (hoveredCitation = 'decoding')}
-												onmouseleave={() => (hoveredCitation = null)}
-											>
-												<span class="cite-bullet" aria-hidden="true"></span>
-												<span class="cite-text">
-													<strong>Sub-Microsecond Decoding:</strong> Classical syndrome decoders must run under 1 microsecond per round so errors never outpace correction.
-												</span>
-												{#if hoveredCitation === 'decoding'}
-													<div class="verbatim-popover" role="tooltip">
-														<div class="verbatim-meta">{ENHANCED_CITATIONS.decoding.speaker} · {ENHANCED_CITATIONS.decoding.timestamp}</div>
-														<div class="verbatim-quote">"{ENHANCED_CITATIONS.decoding.quote}"</div>
-													</div>
-												{/if}
-											</li>
-										</ul>
-									</div>
+											{/each}
+										</div>
+									{/if}
 								</div>
 							{:else}
 								<div class={['content-scroll', slideDir > 0 ? 'slide-from-right' : 'slide-from-left']}>
@@ -664,17 +944,12 @@
 		--chip-apricot-bottom: color-mix(in srgb, var(--sp-apricot-border) 24%, var(--sp-apricot-bg));
 
 		width: 100%;
-		margin: clamp(32px, 5vw, 52px) auto 0;
-		padding: 14px 14px 0;
-		border-radius: 22px;
-		overflow: hidden;
-		background: linear-gradient(
-			145deg,
-			color-mix(in srgb, var(--accent) 24%, var(--bg-secondary)),
-			var(--bg-secondary) 55%,
-			color-mix(in srgb, var(--accent) 16%, var(--bg-secondary))
-		);
-		border: 1px solid var(--border-subtle);
+		margin: 0;
+		padding: 0;
+		border-radius: 0;
+		overflow: visible;
+		background: none;
+		border: none;
 	}
 
 	/* Exact color.rs DARK ("Warm Paper Dark") */
@@ -1325,9 +1600,9 @@
 		color: var(--k-accent);
 	}
 
-	/* +1px heavier stroke on the right toolbar icons */
+	/* Heavier stroke on the right toolbar icons (2.0) */
 	.toolbar-right .svg-icon :global([stroke-width]) {
-		stroke-width: 2.5;
+		stroke-width: 2;
 	}
 
 	/* Scrollable Content Stage */
@@ -1442,49 +1717,210 @@
 		to { opacity: 1; transform: translateY(0); }
 	}
 
-	/* Exact Komma glossy double-bevel speaker chip (tinted_bevel_pill) */
-	.speaker-chip {
+	@keyframes step-enter {
+		from { opacity: 0; transform: translateY(-3px); }
+		to { opacity: 1; transform: translateY(0); }
+	}
+
+	@keyframes connector-grow {
+		from {
+			opacity: 0;
+			transform: scaleY(0);
+		}
+		to {
+			opacity: 1;
+			transform: scaleY(1);
+		}
+	}
+
+	@keyframes shimmer-sweep {
+		0% { background-position: 150% 0; }
+		100% { background-position: -50% 0; }
+	}
+
+	/* Exact Komma Enhance Timeline (render_enhance_timeline from note_editor.rs) */
+	.enhance-timeline {
+		display: grid;
+		grid-template-rows: 1fr;
+		opacity: 1;
+		margin-bottom: 12px;
+		transition:
+			opacity 220ms ease,
+			grid-template-rows 260ms cubic-bezier(0.22, 1, 0.36, 1),
+			margin-bottom 260ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.enhance-timeline.fading {
+		opacity: 0;
+	}
+
+	.enhance-timeline.collapsing {
+		opacity: 0;
+		grid-template-rows: 0fr;
+		margin-bottom: 0;
+	}
+
+	.enhance-timeline-inner {
+		overflow: hidden;
+		display: flex;
+		flex-direction: column;
+		padding-bottom: 4px;
+	}
+
+	.enhance-step-block {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.enhance-connector {
+		width: 16px;
+		height: 10px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.enhance-connector-line {
+		width: 1px;
+		height: 8px;
+		background-color: var(--k-border);
+		transform-origin: top center;
+		animation: connector-grow 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+	}
+
+	.enhance-step-row {
+		height: 20px;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		animation: step-enter 240ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
+	}
+
+	.enhance-step-icon {
+		width: 16px;
+		height: 16px;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		color: var(--k-text-muted);
+		flex-shrink: 0;
+	}
+
+	.enhance-step-icon.active {
+		color: var(--k-text-secondary);
+	}
+
+	.enhance-step-text {
+		display: inline-flex;
+		align-items: center;
+		gap: 7px;
+		min-width: 0;
+	}
+
+	.enhance-step-label {
+		font-size: 13px;
+		font-weight: 400;
+		color: var(--k-text-secondary);
+	}
+
+	.enhance-step-label.shimmer {
+		color: transparent;
+		background-image: linear-gradient(
+			90deg,
+			var(--k-text-faint) 0%,
+			var(--k-text-faint) 35%,
+			var(--k-text-primary) 50%,
+			var(--k-text-faint) 65%,
+			var(--k-text-faint) 100%
+		);
+		background-size: 250% 100%;
+		background-clip: text;
+		-webkit-background-clip: text;
+		animation: shimmer-sweep 1.75s linear infinite;
+	}
+
+	.enhance-step-detail {
+		font-size: 12.5px;
+		color: var(--k-text-faint);
+	}
+
+	.stream-in {
+		animation: step-enter 240ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	/* Plain text speaker name while streaming -> fades cleanly into Komma glossy double-bevel chip */
+	.speaker-inline {
+		display: inline;
+		border-radius: 7.5px;
+		border: 1px solid transparent;
+		transition:
+			background 320ms ease,
+			border-color 320ms ease,
+			box-shadow 320ms ease,
+			color 320ms ease,
+			padding 280ms ease;
+	}
+
+	.speaker-inline.hydrated {
 		display: inline-flex;
 		align-items: center;
 		gap: 5px;
 		height: 22px;
 		padding: 0 6.5px;
 		margin: 0 2px;
-		border-radius: 7.5px;
 		font-family: var(--k-font-ui);
 		font-size: 13.5px;
 		font-weight: 500;
 		line-height: 18px;
 		vertical-align: -1px;
-		border: 1px solid transparent;
+		animation: chip-hydrate 340ms cubic-bezier(0.22, 1, 0.36, 1);
 	}
 
-	.speaker-chip.accent-slate {
+	.speaker-inline.hydrated.accent-slate {
 		border-color: var(--chip-slate-outer);
 		box-shadow: inset 0 0 0 1px var(--chip-slate-rim);
 		background: linear-gradient(180deg, var(--chip-slate-top), var(--chip-slate-bottom));
 		color: var(--sp-slate-text);
 	}
 
-	.speaker-chip.accent-olive {
+	.speaker-inline.hydrated.accent-olive {
 		border-color: var(--chip-olive-outer);
 		box-shadow: inset 0 0 0 1px var(--chip-olive-rim);
 		background: linear-gradient(180deg, var(--chip-olive-top), var(--chip-olive-bottom));
 		color: var(--sp-olive-text);
 	}
 
-	.speaker-chip.accent-apricot {
+	.speaker-inline.hydrated.accent-apricot {
 		border-color: var(--chip-apricot-outer);
 		box-shadow: inset 0 0 0 1px var(--chip-apricot-rim);
 		background: linear-gradient(180deg, var(--chip-apricot-top), var(--chip-apricot-bottom));
 		color: var(--sp-apricot-text);
 	}
 
+	.chip-icon-fade {
+		animation: chip-hydrate 340ms ease;
+	}
+
+	@keyframes chip-hydrate {
+		from { opacity: 0.2; }
+		to { opacity: 1; }
+	}
+
 	/* Enhanced Summary View + Verbatim Hover Citations */
+	.summary-view {
+		display: flex;
+		flex-direction: column;
+		gap: 1px;
+	}
+
 	.summary-heading {
 		margin: 0 0 6px;
 		font-size: 16.5px;
 		font-weight: 600;
+	}
+
+	.summary-heading.second-heading {
+		margin-top: 16px;
 	}
 
 	.summary-heading.ai-heading {
@@ -1493,19 +1929,6 @@
 
 	.summary-heading.from-notes-heading {
 		color: var(--k-text-primary);
-	}
-
-	.summary-heading:not(:first-child) {
-		margin-top: 16px;
-	}
-
-	.summary-list {
-		margin: 0;
-		padding: 0;
-		list-style: none;
-		display: flex;
-		flex-direction: column;
-		gap: 1px;
 	}
 
 	.cite-block {
@@ -1724,9 +2147,13 @@
 
 		.desktop-sidebar-btn,
 		.chrome-sep,
-		.desktop-only,
 		.window-controls {
 			display: none;
+		}
+
+		.folder-tab {
+			min-width: 64px;
+			padding: 0 12px;
 		}
 
 		.mobile-sidebar-btn {

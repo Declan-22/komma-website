@@ -1,5 +1,6 @@
 <script lang="ts">
 	import kommaGraphic from '#lib/assets/kommagraphic.png';
+	import mockupBg from '#lib/assets/mockup-bg.jpg';
 	import DownloadButton from '#lib/components/DownloadButton.svelte';
 	import KommaMockup from '#lib/components/KommaMockup.svelte';
 </script>
@@ -16,36 +17,111 @@
 		</span>
 	</h1>
 
-	<p class="slogan">Dictate anywhere, transcribe everything.</p>
+	<div class="hero-intro">
+		<p class="intro-title">Offline dictation and meetings notes</p>
+		<p class="intro-desc">
+			Dictate directly into any app or record a conversation locally. Komma transcribes, separates
+			speakers, and synthesizes your rough notes into structured writing without ever sending audio
+			to the cloud.
+		</p>
+	</div>
 
-	<div class="hero-cta">
-		<DownloadButton />
+	<div class="hero-bottom">
+		<div class="hero-cta">
+			<DownloadButton />
+			<a href="#pricing" class="pricing-btn">Pricing</a>
+		</div>
+
+		<ul class="hero-stats" aria-label="Komma key metrics">
+			<li class="hero-stat">
+				<span class="stat-icon" aria-hidden="true">
+					<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+						<path d="M0 0h24v24H0z" fill="none" />
+						<g fill="none" stroke="currentColor" stroke-width="2">
+							<path stroke-linecap="round" stroke-linejoin="round" d="M11.492 19h-4" />
+							<path d="M9.992 19v-4" />
+							<path stroke-linecap="round" stroke-linejoin="round" d="M19.492 12h-2l.25 1h1.5z" />
+							<path
+								d="M14.992 15c0-1.414 0-2.121.44-2.56c.439-.44 1.146-.44 2.56-.44h1c1.414 0 2.121 0 2.56.44c.44.439.44 1.146.44 2.56v4c0 1.414 0 2.121-.44 2.56c-.439.44-1.146.44-2.56.44h-1c-1.414 0-2.121 0-2.56-.44c-.44-.439-.44-1.146-.44-2.56z"
+							/>
+							<path
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								d="M11.492 15h-3.8c-2.687 0-4.03 0-4.865-.816s-.835-2.129-.835-4.755V7.57c0-2.626 0-3.94.835-4.755S5.005 2 7.692 2h7.6c2.687 0 4.03 0 4.865.816s.835 2.129.835 4.755V8.5"
+							/>
+						</g>
+					</svg>
+				</span>
+				<span class="stat-value">100%</span>
+				<span class="stat-label">On-Device</span>
+			</li>
+
+			<li class="hero-stat">
+				<span class="stat-icon" aria-hidden="true">
+					<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+						<path d="M0 0h24v24H0z" fill="none" />
+						<path
+							fill="none"
+							stroke="currentColor"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							stroke-width="2"
+							d="M17.478 10.5h.022a4.5 4.5 0 0 1 3.843 6.843M17.478 10.5q.021-.247.022-.5a5.5 5.5 0 0 0-8.259-4.759m8.237 5.26a5.5 5.5 0 0 1-.719 2.258M6.52 9.523A5 5 0 0 0 7 19.5h10.5a4.5 4.5 0 0 0 1.677-.323M6.52 9.523Q6.757 9.5 7 9.5c1.126 0 2.165.372 3 1m-3.48-.977c.071-.827.325-1.6.721-2.282M2 2l20 20"
+						/>
+					</svg>
+				</span>
+				<span class="stat-value">0 KB</span>
+				<span class="stat-label">Cloud Upload</span>
+			</li>
+
+			<li class="hero-stat">
+				<span class="stat-icon" aria-hidden="true">
+					<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+						<path d="M0 0h24v24H0z" fill="none" />
+						<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2">
+							<path
+								d="M14.5 7h-5c-3.287 0-4.931 0-6.038.908a4 4 0 0 0-.554.554C2 9.57 2 11.212 2 14.5s0 4.931.908 6.038a4 4 0 0 0 .554.554C4.57 22 6.212 22 9.5 22h5c3.288 0 4.931 0 6.038-.908q.304-.25.554-.554C22 19.43 22 17.788 22 14.5c0-3.287 0-4.931-.908-6.038a4 4 0 0 0-.554-.554C19.43 7 17.788 7 14.5 7Z"
+							/>
+							<path
+								stroke-linejoin="round"
+								d="M12 7V5a1 1 0 0 1 1-1a1 1 0 0 0 1-1V2M7 12h1m3.5 0h1m3.5 0h1M7 17h10"
+							/>
+						</g>
+					</svg>
+				</span>
+				<span class="stat-value">3×</span>
+				<span class="stat-label">Faster Typing</span>
+			</li>
+		</ul>
 	</div>
 </section>
 
 <section class="mockup-band" aria-label="Komma application preview">
 	<div class="band-dash top" aria-hidden="true"></div>
 	<div class="mockup-band-inner">
-		<KommaMockup />
+		<img src={mockupBg} alt="" aria-hidden="true" class="mockup-bg-img" />
+		<div class="mockup-stage">
+			<KommaMockup />
+		</div>
 	</div>
 	<div class="band-dash bottom" aria-hidden="true"></div>
 </section>
 
 <style>
 	.hero {
-		max-width: 1200px;
+		max-width: min(840px, var(--rail-width));
 		margin: 0 auto;
-		padding: clamp(56px, 9vh, 108px) 24px clamp(44px, 6.5vh, 72px);
+		padding: clamp(56px, 9vh, 104px) 24px clamp(44px, 6.5vh, 68px);
 		display: flex;
 		flex-direction: column;
-		align-items: center;
-		text-align: center;
+		align-items: flex-start;
+		text-align: left;
 	}
 
 	.headline {
 		margin: 0;
 		font-family: var(--font-serif);
-		font-size: clamp(2.125rem, 5.4vw, 4.125rem);
+		font-size: clamp(2.55rem, 7.2vw, 4.125rem);
 		font-weight: 400;
 		line-height: 0.98;
 		letter-spacing: -0.04em;
@@ -53,14 +129,14 @@
 		color: var(--text-primary);
 		display: flex;
 		flex-direction: column;
-		align-items: center;
+		align-items: flex-start;
 		gap: 0;
 	}
 
 	.headline-line {
 		display: inline-flex;
 		align-items: center;
-		justify-content: center;
+		justify-content: flex-start;
 		flex-wrap: wrap;
 		gap: 0.08em;
 	}
@@ -82,23 +158,124 @@
 		padding-right: 0.02em;
 	}
 
-	.slogan {
-		margin: 12px 0 0;
+	.hero-intro {
+		margin-top: clamp(52px, 8.5vh, 88px);
+		max-width: 470px;
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+
+	.intro-title,
+	.intro-desc {
+		margin: 0;
 		font-family: var(--font-sans);
-		font-size: clamp(0.875rem, 1.3vw, 1rem);
-		font-weight: 400;
-		line-height: 1.45;
-		color: var(--text-muted);
+		font-size: clamp(0.8125rem, 0.72rem + 0.32vw, 0.9375rem);
+		font-weight: 450;
+		line-height: 1.52;
+	}
+
+	.intro-title {
+		color: var(--text-primary);
+	}
+
+	.intro-desc {
+		color: var(--text-secondary);
+	}
+
+	.hero-bottom {
+		width: 100%;
+		margin-top: 14px;
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 28px;
 	}
 
 	.hero-cta {
-		margin-top: 22px;
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		flex-wrap: wrap;
+		flex-shrink: 0;
+	}
+
+	.pricing-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		height: 36px;
+		padding: 0 15px;
+		border-radius: 12px;
+		font-size: 0.9375rem;
+		font-weight: 500;
+		background-color: var(--bg-hover);
+		color: var(--text-primary);
+		border: none;
+		transition: background-color 140ms ease;
+	}
+
+	.pricing-btn:hover {
+		background-color: var(--bg-active);
+	}
+
+	.pricing-btn:active {
+		opacity: 0.88;
+	}
+
+	.hero-stats {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		align-items: flex-start;
+		gap: clamp(22px, 3vw, 36px);
+	}
+
+	.hero-stat {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		text-align: left;
+	}
+
+	.stat-icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 18px;
+		color: var(--text-secondary);
+		margin-bottom: 6px;
+		line-height: 1;
+	}
+
+	.stat-value,
+	.stat-label {
+		font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+		line-height: 1.38;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		white-space: nowrap;
+	}
+
+	.stat-value {
+	    font-size: 0.7875rem;
+		font-weight: 500;
+		color: var(--text-primary);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.stat-label {
+	    font-size: 0.6875rem;
+		font-weight: 400;
+		color: var(--text-muted);
 	}
 
 	/* Full-width architectural band with diagonal hatched outer margins */
 	.mockup-band {
 		position: relative;
 		width: 100%;
+		padding: 3px 0;
 	}
 
 	.band-dash {
@@ -129,7 +306,7 @@
 		position: absolute;
 		top: 0;
 		bottom: 0;
-		width: max(0px, calc((100% - 1200px) / 2));
+		width: max(0px, calc((100% - var(--rail-width)) / 2));
 		pointer-events: none;
 		background-image: repeating-linear-gradient(
 			-45deg,
@@ -147,22 +324,54 @@
 	}
 
 	.mockup-band-inner {
-		max-width: 1200px;
+		position: relative;
+		width: var(--rail-width);
+		max-width: 100%;
 		margin: 0 auto;
-		padding: 20px 24px 20px;
+		padding: 0;
+		overflow: hidden;
 	}
 
-	.mockup-band-inner :global(.mockup-frame) {
-		margin-top: 0;
+	.mockup-bg-img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: left top;
+		pointer-events: none;
+		user-select: none;
+		z-index: 0;
+	}
+
+	.mockup-stage {
+		position: relative;
+		z-index: 1;
+		padding: 28px 32px 0;
 	}
 
 	@media (max-width: 768px) {
 		.hero {
-			padding: 56px 20px 40px;
+			padding: 48px 16px 36px;
 		}
 
-		.mockup-band-inner {
-			padding: 12px 16px 12px;
+		.hero-intro {
+			margin-top: 40px;
+		}
+
+		.hero-bottom {
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 28px;
+		}
+
+		.hero-stats {
+			flex-wrap: wrap;
+			gap: 20px 28px;
+		}
+
+		.mockup-stage {
+			padding: 18px 16px 0;
 		}
 	}
 </style>

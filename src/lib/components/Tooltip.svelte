@@ -18,13 +18,24 @@
 	function show() {
 		clearTimeout(timer);
 		timer = setTimeout(() => {
-			open = true;
+			const el = rootEl;
+			if (!el) return;
+			if (el.matches(':hover') || el.querySelector(':focus-visible')) {
+				open = true;
+			}
 		}, delay);
 	}
 
 	function hide() {
 		clearTimeout(timer);
 		open = false;
+	}
+
+	function handleFocusIn(event: FocusEvent) {
+		const target = event.target;
+		if (target instanceof Element && target.matches(':focus-visible')) {
+			show();
+		}
 	}
 
 	function handleKeydown(event: KeyboardEvent) {
@@ -39,17 +50,23 @@
 
 		el.addEventListener('mouseenter', show);
 		el.addEventListener('mouseleave', hide);
-		el.addEventListener('focusin', show);
+		el.addEventListener('pointerdown', hide);
+		el.addEventListener('click', hide);
+		el.addEventListener('focusin', handleFocusIn);
 		el.addEventListener('focusout', hide);
 		el.addEventListener('keydown', handleKeydown);
+		window.addEventListener('blur', hide);
 
 		return () => {
 			clearTimeout(timer);
 			el.removeEventListener('mouseenter', show);
 			el.removeEventListener('mouseleave', hide);
-			el.removeEventListener('focusin', show);
+			el.removeEventListener('pointerdown', hide);
+			el.removeEventListener('click', hide);
+			el.removeEventListener('focusin', handleFocusIn);
 			el.removeEventListener('focusout', hide);
 			el.removeEventListener('keydown', handleKeydown);
+			window.removeEventListener('blur', hide);
 		};
 	});
 </script>

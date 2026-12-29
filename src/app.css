@@ -9,10 +9,10 @@
 	--bg-active: #e6e6e2;
 
 	/* Text */
-	--text-primary: #171716;
-	--text-secondary: #52524e;
-	--text-muted: #7a7a75;
-	--text-faint: #a8a8a3;
+	--text-primary: #141413;
+	--text-secondary: #6e6e68;
+	--text-muted: #888882;
+	--text-faint: #b0b0aa;
 
 	/* Accent */
 	--accent: #9fd2ed;
@@ -25,6 +25,7 @@
 	--border-default: rgba(23, 23, 22, 0.14);
 	--rail-color: rgba(23, 23, 22, 0.12);
 	--hatch-color: rgba(23, 23, 22, 0.065);
+	--rail-width: min(1200px, calc(100vw - clamp(0px, (100vw - 780px) * 0.55, 120px)));
 	--grain-opacity: 0.045;
 	--grain-blend: multiply;
 
@@ -120,6 +121,13 @@ body {
 	font-family: var(--font-sans);
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
+	scrollbar-width: none;
+	-ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+	display: none;
 }
 
 /* Subtle paper grain over --bg-primary */

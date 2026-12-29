@@ -266,6 +266,19 @@
 		transition: background-color 200ms ease;
 	}
 
+	.topbar::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		z-index: 0;
+		opacity: var(--grain-opacity);
+		mix-blend-mode: var(--grain-blend);
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+		background-repeat: repeat;
+		background-size: 180px 180px;
+	}
+
 	.topbar.menu-open {
 		background-color: color-mix(in srgb, var(--bg-primary) 82%, transparent);
 		backdrop-filter: blur(24px) saturate(140%);
@@ -273,7 +286,9 @@
 	}
 
 	.topbar-inner {
-		max-width: 1200px;
+		position: relative;
+		z-index: 1;
+		max-width: min(840px, var(--rail-width));
 		height: 68px;
 		margin: 0 auto;
 		padding: 0 24px;

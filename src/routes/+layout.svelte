@@ -7,6 +7,8 @@
 	import '../app.css';
 
 	import kommaLogo from '#lib/assets/komma-logo.png';
+	import paperTopLeft from '#lib/assets/paper-top-left.png';
+	import paperTopRight from '#lib/assets/paper-top-right.png';
 	import Topbar from '#lib/components/Topbar.svelte';
 	import Footer from '#lib/components/Footer.svelte';
 	import type { LayoutProps } from './$types';
@@ -21,6 +23,8 @@
 
 <div class="site-shell">
 	<div class="page-rails" aria-hidden="true"></div>
+	<img src={paperTopLeft} alt="" aria-hidden="true" class="corner-paper corner-paper-left" />
+	<img src={paperTopRight} alt="" aria-hidden="true" class="corner-paper corner-paper-right" />
 
 	<Topbar />
 
@@ -47,7 +51,7 @@
 		bottom: 0;
 		left: 50%;
 		transform: translateX(-50%);
-		width: min(100%, 1200px);
+		width: var(--rail-width);
 		pointer-events: none;
 		z-index: 5;
 	}
@@ -74,13 +78,66 @@
 		right: 0;
 	}
 
+	.corner-paper {
+		position: absolute;
+		top: 69px;
+		height: auto;
+		pointer-events: none;
+		user-select: none;
+		z-index: 10;
+	}
+
+	.corner-paper-left {
+		left: 0;
+		width: clamp(130px, 16vw, 240px);
+	}
+
+	.corner-paper-right {
+		right: 0;
+		width: clamp(120px, 14.5vw, 220px);
+	}
+
+	@media (prefers-color-scheme: dark) {
+		:global(:root:not([data-theme='light'])) .corner-paper {
+			filter: brightness(0.86);
+		}
+	}
+
+	:global(:root[data-theme='dark']) .corner-paper {
+		filter: brightness(0.86);
+	}
+
 	.site-main {
+		position: relative;
+		z-index: 3;
 		flex: 1;
 	}
 
-	@media (max-width: 1220px) {
+	@media (max-width: 1024px) {
+		.corner-paper-left {
+			width: clamp(100px, 15vw, 170px);
+			transform: translateX(-18%);
+		}
+
+		.corner-paper-right {
+			width: clamp(90px, 13.5vw, 155px);
+			transform: translateX(18%);
+		}
+	}
+
+	@media (max-width: 780px) {
 		.page-rails {
 			display: none;
+		}
+
+		.corner-paper-left {
+			width: 110px;
+			transform: translateX(-30%);
+		}
+
+		.corner-paper-right {
+			width: 100px;
+			transform: translateX(30%);
 		}
 	}
 </style>

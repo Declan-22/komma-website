@@ -64,7 +64,7 @@
 <style>
 	.footer-wrap {
 		width: 100%;
-		max-width: 1200px;
+		max-width: var(--rail-width);
 		margin: 0 auto;
 		padding: 48px 24px 0;
 	}
