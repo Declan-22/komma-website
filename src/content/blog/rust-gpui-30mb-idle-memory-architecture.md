@@ -1,7 +1,7 @@
 ---
-title: "Why We Built Komma in Native Rust and GPUI for a 30 MB Idle Footprint"
+title: "Built in Rust and GPUI"
 slug: "rust-gpui-30mb-idle-memory-architecture"
-description: "How a native Rust and GPUI desktop architecture keeps Komma around 30 MB at idle, under 200 MB during local inference, and 100% offline on Windows and macOS."
+description: "How Komma stays around 30 MB at idle and runs 100% locally."
 publishedAt: "2026-12-18"
 updatedAt: "2026-12-18"
 author: "Komma Team"

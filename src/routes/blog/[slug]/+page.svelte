@@ -1,5 +1,4 @@
 <script lang="ts">
-	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
 	import { formatBlogDate } from '#lib/data/blog.js';
 	import { buildBlogPostStructuredData, type BreadcrumbItem } from '#lib/data/seo.js';
 	import type { PageProps } from './$types';
@@ -15,7 +14,6 @@
 		{ name: post.title, href: `/blog/${post.slug}` }
 	]);
 
-	let showUpdatedDate = $derived(post.updatedAt !== post.publishedAt);
 	let jsonLd = $derived(buildBlogPostStructuredData(post, breadcrumbs));
 </script>
 
@@ -41,227 +39,132 @@
 	<svelte:element this={'script'} type="application/ld+json">{jsonLd}</svelte:element>
 </svelte:head>
 
-<div class="doc-wrap">
-	<article class="doc-sheet">
-		<div class="doc-content">
-			<header class="doc-header">
-				<Breadcrumbs items={breadcrumbs} />
-				<h1 class="doc-title">{post.title}</h1>
-				<p class="doc-intro">{post.description}</p>
+<article class="article-page">
+	<div class="back-row">
+		<a href="/blog" class="back-link">&larr; Back to Blog</a>
+	</div>
 
-				<div class="article-meta">
-					<span>By {post.author}</span>
-					<span class="meta-dot" aria-hidden="true">&middot;</span>
-					<time datetime={post.publishedAt}>{formatBlogDate(post.publishedAt)}</time>
-					{#if showUpdatedDate}
-						<span class="meta-dot" aria-hidden="true">&middot;</span>
-						<span>
-							Updated <time datetime={post.updatedAt}>{formatBlogDate(post.updatedAt)}</time>
-						</span>
-					{/if}
-					<span class="meta-dot" aria-hidden="true">&middot;</span>
-					<span>{post.readingTimeLabel}</span>
-				</div>
-
-				<ul class="tag-list" aria-label="Topics">
-					{#each post.tags as tag (tag)}
-						<li class="tag-pill">{tag}</li>
-					{/each}
-				</ul>
-			</header>
-
-			{#if post.toc.length > 0}
-				<nav class="toc" aria-label="Table of contents">
-					<h2 class="toc-title">On this page</h2>
-					<ol class="toc-list">
-						{#each post.toc as heading (heading.id)}
-							<li class={['toc-item', { 'toc-sub': heading.depth === 3 }]}>
-								<a href="#{heading.id}" class="toc-link">{heading.text}</a>
-							</li>
-						{/each}
-					</ol>
-				</nav>
-			{/if}
-
-			<div class="prose">
-				{@html post.html}
-			</div>
-
-			<section class="article-footer" aria-labelledby="explore-more-heading">
-				<h2 id="explore-more-heading" class="footer-heading">Continue exploring Komma</h2>
-				<div class="cta-row">
-					<a href="/download" class="cta-primary">Download Komma (7-day free trial)</a>
-					<a href="/models" class="cta-secondary">Explore local models</a>
-					<a href="/blog" class="cta-secondary">All articles</a>
-				</div>
-
-				{#if relatedPosts.length > 0}
-					<div class="related-block">
-						<h3 class="related-label">More from the blog</h3>
-						<ul class="related-list">
-							{#each relatedPosts as related (related.slug)}
-								<li>
-									<a href="/blog/{related.slug}" class="related-link">
-										<span class="related-title">{related.title}</span>
-										<span class="related-meta">
-											{formatBlogDate(related.publishedAt)} &middot; {related.readingTimeLabel}
-										</span>
-									</a>
-								</li>
-							{/each}
-						</ul>
-					</div>
-				{/if}
-			</section>
+	<header class="article-header">
+		<h1 class="article-title">{post.title}</h1>
+		<p class="article-subtitle">{post.description}</p>
+		<div class="article-meta">
+			<time datetime={post.publishedAt}>{formatBlogDate(post.publishedAt)}</time>
+			<span aria-hidden="true">&middot;</span>
+			<span>{post.readingTimeLabel}</span>
 		</div>
-	</article>
-</div>
+	</header>
+
+	<div class="prose">
+		{@html post.html}
+	</div>
+
+	{#if relatedPosts.length > 0}
+		<footer class="article-footer">
+			<h2 class="related-heading">More from the blog</h2>
+			<ul class="related-list">
+				{#each relatedPosts as related (related.slug)}
+					<li>
+						<a href="/blog/{related.slug}" class="related-link">
+							<span class="related-title">{related.title}</span>
+							<span class="related-meta">{formatBlogDate(related.publishedAt)}</span>
+						</a>
+					</li>
+				{/each}
+			</ul>
+		</footer>
+	{/if}
+</article>
 
 <style>
-	.doc-wrap {
+	.article-page {
 		width: var(--rail-width);
 		max-width: 100%;
 		margin: 0 auto;
-		padding: clamp(24px, 3.5vw, 40px) clamp(16px, 3vw, 32px) clamp(12px, 2vw, 24px);
+		padding: clamp(28px, 4.5vh, 48px) clamp(16px, 3vw, 32px) clamp(64px, 10vh, 112px);
 	}
 
-	.doc-sheet {
-		background-color: var(--bg-secondary);
-		border-radius: 20px;
-		padding: clamp(32px, 5vw, 56px) clamp(24px, 5vw, 56px) clamp(44px, 6vw, 72px);
+	.back-row {
+		margin-bottom: clamp(28px, 4.5vh, 48px);
 	}
 
-	.doc-content {
-		max-width: 740px;
-	}
-
-	.doc-title {
-		margin: 0;
-		font-family: var(--font-serif);
-		font-size: clamp(1.9rem, 4vw, 2.75rem);
-		font-weight: 400;
-		line-height: 1.12;
-		letter-spacing: -0.03em;
-		color: var(--text-primary);
-	}
-
-	.doc-intro {
-		margin: 16px 0 0;
-		font-family: var(--font-sans);
-		font-size: 0.96875rem;
-		font-weight: 450;
-		line-height: 1.62;
-		color: var(--text-secondary);
-		max-width: 64ch;
-	}
-
-	.article-meta {
-		margin-top: 18px;
-		display: flex;
-		flex-wrap: wrap;
+	.back-link {
+		display: inline-flex;
 		align-items: center;
-		gap: 8px;
+		gap: 6px;
 		font-family: var(--font-sans);
 		font-size: 0.84375rem;
 		font-weight: 450;
 		color: var(--text-muted);
-	}
-
-	.meta-dot {
-		color: var(--text-faint);
-	}
-
-	.tag-list {
-		margin: 14px 0 0;
-		padding: 0;
-		list-style: none;
-		display: flex;
-		flex-wrap: wrap;
-		gap: 6px;
-	}
-
-	.tag-pill {
-		padding: 3px 9px;
-		border-radius: 999px;
-		border: 1px solid var(--border-subtle);
-		background-color: var(--bg-primary);
-		font-family: var(--font-sans);
-		font-size: 0.75rem;
-		font-weight: 500;
-		color: var(--text-muted);
-	}
-
-	.toc {
-		margin-top: 28px;
-		padding: 18px 20px;
-		border-radius: 14px;
-		border: 1px solid var(--border-subtle);
-		background-color: var(--bg-primary);
-	}
-
-	.toc-title {
-		margin: 0 0 10px;
-		font-family: var(--font-sans);
-		font-size: 0.78125rem;
-		font-weight: 600;
-		letter-spacing: 0.03em;
-		text-transform: uppercase;
-		color: var(--text-muted);
-	}
-
-	.toc-list {
-		margin: 0;
-		padding: 0;
-		list-style: none;
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
-	}
-
-	.toc-sub {
-		padding-left: 14px;
-	}
-
-	.toc-link {
-		font-family: var(--font-sans);
-		font-size: 0.875rem;
-		font-weight: 450;
-		line-height: 1.45;
-		color: var(--text-secondary);
 		transition: color 140ms ease;
 	}
 
-	.toc-link:hover {
+	.back-link:hover {
 		color: var(--text-primary);
-		text-decoration: underline;
-		text-underline-offset: 3px;
+	}
+
+	.article-header {
+		max-width: 640px;
+		margin: 0 auto clamp(36px, 5.5vh, 52px);
+		text-align: center;
+	}
+
+	.article-title {
+		margin: 0;
+		font-family: var(--font-serif);
+		font-size: clamp(1.85rem, 3.8vw, 2.55rem);
+		font-weight: 400;
+		line-height: 1.14;
+		letter-spacing: -0.03em;
+		color: var(--text-primary);
+	}
+
+	.article-subtitle {
+		margin: 12px auto 0;
+		max-width: 54ch;
+		font-family: var(--font-sans);
+		font-size: 0.9375rem;
+		font-weight: 450;
+		line-height: 1.58;
+		color: var(--text-muted);
+	}
+
+	.article-meta {
+		margin-top: 12px;
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		font-family: var(--font-sans);
+		font-size: 0.8125rem;
+		font-weight: 450;
+		color: var(--text-faint);
 	}
 
 	.prose {
-		margin-top: 34px;
+		max-width: 600px;
+		margin: 0 auto;
 		font-family: var(--font-sans);
 		font-size: 0.96875rem;
 		font-weight: 450;
-		line-height: 1.72;
+		line-height: 1.74;
 		color: var(--text-secondary);
 	}
 
 	.prose :global(h2) {
-		margin: 38px 0 14px;
+		margin: 38px 0 12px;
 		scroll-margin-top: 88px;
-		font-family: var(--font-serif);
-		font-size: clamp(1.3125rem, 2.4vw, 1.5625rem);
-		font-weight: 400;
-		line-height: 1.25;
+		font-family: var(--font-sans);
+		font-size: 1.25rem;
+		font-weight: 650;
+		line-height: 1.3;
 		letter-spacing: -0.02em;
 		color: var(--text-primary);
 	}
 
 	.prose :global(h3) {
-		margin: 26px 0 10px;
+		margin: 26px 0 8px;
 		scroll-margin-top: 88px;
 		font-family: var(--font-sans);
-		font-size: 1.0625rem;
+		font-size: 1.03125rem;
 		font-weight: 600;
 		line-height: 1.35;
 		letter-spacing: -0.015em;
@@ -269,8 +172,7 @@
 	}
 
 	.prose :global(p) {
-		margin: 0 0 16px;
-		max-width: 66ch;
+		margin: 0 0 18px;
 	}
 
 	.prose :global(strong) {
@@ -293,20 +195,15 @@
 	.prose :global(ul),
 	.prose :global(ol) {
 		margin: 0 0 18px;
-		padding-left: 22px;
+		padding-left: 20px;
 		display: flex;
 		flex-direction: column;
 		gap: 8px;
-		max-width: 66ch;
-	}
-
-	.prose :global(li) {
-		padding-left: 2px;
 	}
 
 	.prose :global(blockquote) {
 		margin: 22px 0;
-		padding: 4px 0 4px 16px;
+		padding: 2px 0 2px 16px;
 		border-left: 2px solid var(--border-default);
 		color: var(--text-secondary);
 	}
@@ -316,16 +213,15 @@
 		font-size: 0.85em;
 		padding: 2px 5px;
 		border-radius: 5px;
-		background-color: var(--bg-primary);
+		background-color: var(--bg-secondary);
 		color: var(--text-primary);
 	}
 
 	.prose :global(pre) {
-		margin: 20px 0;
+		margin: 22px 0;
 		padding: 16px 18px;
 		border-radius: 12px;
-		border: 1px solid var(--border-subtle);
-		background-color: var(--bg-primary);
+		background-color: var(--bg-secondary);
 		overflow-x: auto;
 	}
 
@@ -338,20 +234,20 @@
 
 	.prose :global(.table-scroll) {
 		width: 100%;
-		margin: 22px 0;
+		margin: 24px 0;
 		overflow-x: auto;
 	}
 
 	.prose :global(table) {
 		width: 100%;
-		min-width: 520px;
+		min-width: 480px;
 		border-collapse: collapse;
 		text-align: left;
 		font-family: var(--font-sans);
 	}
 
 	.prose :global(thead th) {
-		padding: 10px 16px 12px 0;
+		padding: 10px 14px 10px 0;
 		font-size: 0.78125rem;
 		font-weight: 600;
 		letter-spacing: 0.02em;
@@ -359,90 +255,32 @@
 		border-bottom: 1px solid var(--border-default);
 	}
 
-	.prose :global(thead th:last-child),
-	.prose :global(tbody td:last-child) {
-		padding-right: 0;
-	}
-
 	.prose :global(tbody tr) {
 		border-bottom: 1px solid var(--border-subtle);
 	}
 
 	.prose :global(tbody td) {
-		padding: 13px 16px 13px 0;
+		padding: 12px 14px 12px 0;
 		vertical-align: top;
 		font-size: 0.875rem;
 		line-height: 1.55;
 		color: var(--text-secondary);
 	}
 
+	.prose :global(tbody td:first-child) {
+		font-weight: 550;
+		color: var(--text-primary);
+	}
+
 	.article-footer {
-		margin-top: 44px;
-		padding-top: 28px;
-		border-top: 1px solid var(--border-subtle);
-		display: flex;
-		flex-direction: column;
-		gap: 22px;
-	}
-
-	.footer-heading {
-		margin: 0;
-		font-family: var(--font-serif);
-		font-size: 1.25rem;
-		font-weight: 400;
-		letter-spacing: -0.02em;
-		color: var(--text-primary);
-	}
-
-	.cta-row {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 10px;
-	}
-
-	.cta-primary,
-	.cta-secondary {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		padding: 9px 15px;
-		border-radius: 12px;
-		font-family: var(--font-sans);
-		font-size: 0.875rem;
-		font-weight: 500;
-		transition:
-			background-color 140ms ease,
-			border-color 140ms ease,
-			color 140ms ease;
-	}
-
-	.cta-primary {
-		background-color: var(--accent);
-		color: var(--accent-text);
-	}
-
-	.cta-primary:hover {
-		background-color: var(--accent-hover);
-	}
-
-	.cta-secondary {
-		border: 1px solid var(--border-default);
-		background-color: var(--bg-primary);
-		color: var(--text-primary);
-	}
-
-	.cta-secondary:hover {
-		background-color: var(--bg-hover);
-	}
-
-	.related-block {
-		padding-top: 18px;
+		max-width: 600px;
+		margin: 56px auto 0;
+		padding-top: 24px;
 		border-top: 1px solid var(--border-subtle);
 	}
 
-	.related-label {
-		margin: 0 0 12px;
+	.related-heading {
+		margin: 0 0 14px;
 		font-family: var(--font-sans);
 		font-size: 0.8125rem;
 		font-weight: 600;
@@ -460,14 +298,15 @@
 
 	.related-link {
 		display: flex;
-		flex-direction: column;
-		gap: 3px;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 16px;
+		font-family: var(--font-sans);
 	}
 
 	.related-title {
-		font-family: var(--font-sans);
-		font-size: 0.9375rem;
-		font-weight: 550;
+		font-size: 0.90625rem;
+		font-weight: 500;
 		color: var(--text-primary);
 	}
 
@@ -477,19 +316,19 @@
 	}
 
 	.related-meta {
-		font-family: var(--font-sans);
 		font-size: 0.8125rem;
-		color: var(--text-muted);
+		color: var(--text-faint);
+		flex-shrink: 0;
 	}
 
 	@media (max-width: 768px) {
-		.doc-wrap {
-			padding: 16px 12px 12px;
+		.article-page {
+			padding: 24px 16px 64px;
 		}
 
-		.doc-sheet {
-			border-radius: 16px;
-			padding: 28px 20px 40px;
+		.related-link {
+			flex-direction: column;
+			gap: 2px;
 		}
 	}
 </style>

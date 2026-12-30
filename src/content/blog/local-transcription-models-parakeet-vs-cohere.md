@@ -1,7 +1,7 @@
 ---
-title: "Choosing a Local Transcription Model: Parakeet TDT 0.6B v3 vs. Cohere Transcribe 2.0 Nano"
+title: "Parakeet vs. Cohere Transcribe"
 slug: "local-transcription-models-parakeet-vs-cohere"
-description: "How Komma's verified on-device transcription, diarization, and note enhancement models compare by footprint, hardware acceleration, and workflow fit on Windows and macOS."
+description: "Comparing Komma's local transcription models on Windows and macOS."
 publishedAt: "2026-12-22"
 updatedAt: "2026-12-22"
 author: "Komma Team"

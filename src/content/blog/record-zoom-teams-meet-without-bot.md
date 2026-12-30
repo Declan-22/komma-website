@@ -1,0 +1,60 @@
+---
+title: "Record Meetings Without a Bot"
+slug: "record-zoom-teams-meet-without-bot"
+description: "How native system audio capture replaces cloud meeting bots on Zoom, Meet, and Teams."
+publishedAt: "2026-12-28"
+updatedAt: "2026-12-28"
+author: "Komma Team"
+tags:
+  - "Meeting Notes"
+  - "Privacy"
+  - "Audio"
+draft: false
+---
+
+Nothing changes the tone of a candid conversation faster than an uninvited bot joining the call. Whether it is a client discovery call, a sensitive 1:1, a clinical consultation, or a legal discussion, having `"OtterPilot"` or `"Fireflies Notetaker"` sit in the participant list creates friction and often gets blocked by the host's organization.
+
+Fortunately, you do not need a cloud bot to record and transcribe Zoom, Google Meet, Microsoft Teams, or Discord calls. Both Windows and macOS expose native operating-system audio APIs that capture meetings cleanly on your own device.
+
+## Why meeting bots exist (and why they are obsolete)
+
+Cloud meeting recorders use calendar bots because web apps cannot access your computer's audio stack. To get a copy of the call, a cloud service has to dial into the meeting URL as a fake participant, record the stream on its own servers, run cloud transcription, and email a link afterward.
+
+That architecture introduces four problems:
+
+1. **Social friction:** Guests pause and ask who the bot belongs to, or refuse to admit it from the waiting room.
+2. **Platform lock-in:** Bots only work on supported video platforms and fail completely on phone calls, Discord huddles, Slack huddles, or in-person meetings.
+3. **Third-party audio storage:** Every word of the meeting is uploaded to someone else's cloud infrastructure.
+4. **Calendar write permissions:** Many bot tools ask for full read/write OAuth access to your Google or Microsoft account just to auto-join calls.
+
+## How bot-free system audio capture works
+
+A native desktop app can capture both sides of any conversation directly from the operating system, completely independent of the video app you are using.
+
+| Platform | System audio API | Microphone API | Works with |
+| :--- | :--- | :--- | :--- |
+| Windows 10 / 11 | WASAPI Loopback | WASAPI Capture | Zoom, Meet, Teams, Discord, Slack, browser audio |
+| macOS 13+ | Core Audio / System Audio Capture | Core Audio | Zoom, Meet, Teams, Discord, FaceTime, browser audio |
+
+Because your microphone and your computer's output stream are captured on separate channels, the app immediately knows which audio came from you and which audio came from remote participants. That separation dramatically improves transcription accuracy and makes speaker labeling far cleaner than recording through a room microphone.
+
+## Bot-free does not automatically mean private
+
+One important distinction: skipping the meeting bot only hides the recorder from the call UI. Several popular "bot-free" desktop notetakers still stream your captured audio or full transcripts to cloud LLM providers for processing.
+
+If confidentiality matters for your work, check two things:
+
+- **Where transcription runs:** Does audio stay on your SSD/RAM, or is it sent to a cloud speech API?
+- **Where summarization runs:** Does note generation use a local model on your GPU/CPU, or does it upload the full transcript to a remote endpoint?
+
+True privacy requires both bot-free capture and 100% local processing.
+
+## Pairing native capture with local meeting notes
+
+When capture, transcription, speaker diarization, and note enhancement all run on-device:
+
+- You can record any call on any platform without asking IT to approve a third-party Zoom app.
+- Your notes work on flights, in secure offices, or in person with zero internet connection.
+- You still stay fully respectful of recording laws and participant consent, while guaranteeing that the audio never leaves your own computer.
+
+To see how Komma implements native WASAPI and Core Audio capture alongside local diarization and rough-note synthesis, read our [architecture deep dive](/blog/bot-free-meeting-capture-wasapi-core-audio) or compare bot-free local notes against cloud tools in our [comparisons](/vs).

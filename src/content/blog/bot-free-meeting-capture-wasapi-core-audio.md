@@ -1,7 +1,7 @@
 ---
-title: "Bot-Free Local Meeting Notes: Native Audio Capture with WASAPI and Core Audio"
+title: "Bot-Free Meeting Notes"
 slug: "bot-free-meeting-capture-wasapi-core-audio"
-description: "How Komma captures microphone and system audio natively via WASAPI on Windows and Core Audio on macOS—combining live speaker diarization, local note synthesis, and zero meeting bots."
+description: "Native WASAPI and Core Audio capture with zero meeting bots."
 publishedAt: "2026-12-14"
 updatedAt: "2026-12-14"
 author: "Komma Team"
