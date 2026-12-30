@@ -120,7 +120,7 @@
 						</span>
 					</div>
 
-					<a href="#download" class="card-cta">Purchase</a>
+					<a href="/api/checkout" class="card-cta">Purchase</a>
 
 					<ul class="features-list">
 						{#each INCLUDED_FEATURES as feat (feat.label)}

@@ -1,0 +1,18 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "komma-website",
+	"main": ".svelte-kit/cloudflare/_worker.js",
+	"compatibility_date": "2026-04-01",
+	"compatibility_flags": ["nodejs_compat"],
+	"assets": {
+		"binding": "ASSETS",
+		"directory": ".svelte-kit/cloudflare"
+	},
+	"vars": {
+		"POLAR_ENVIRONMENT": "production",
+		"POLAR_ORGANIZATION_ID": "97567633-8b51-41a5-9259-55a928d0a294"
+	}
+	// Optional: bind a Cloudflare KV namespace named KOMMA_TRIALS in the Cloudflare dashboard
+	// (Workers & Pages -> komma-website -> Settings -> Bindings) for server-side trial anchoring
+	// so reinstalling the desktop app can never reset the 7-day trial.
+}
