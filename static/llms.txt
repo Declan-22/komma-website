@@ -73,3 +73,10 @@ Komma runs 100% locally on your own hardware using native Rust and GPUI. It uplo
 - [Komma for Software Engineers](https://komma.so/use-cases/engineers): Native Rust + GPUI (~30 MB idle RAM) dictation into IDEs and bot-free architecture review notes.
 - [Komma for Journalists & Reporters](https://komma.so/use-cases/journalists): Air-gapped interview transcription, source protection, and verbatim quote citations.
 - [Komma for Academic & UX Researchers](https://komma.so/use-cases/researchers): Local qualitative interview transcription, speaker memory, and verbatim citations for $39 one-time.
+
+## Blog
+
+- [Komma Blog](https://komma.so/blog): Engineering essays, local model evaluations, and architecture notes from the Komma team ([RSS Feed](https://komma.so/rss.xml)).
+- [Choosing a Local Transcription Model: Parakeet TDT 0.6B v3 vs. Cohere Transcribe 2.0 Nano](https://komma.so/blog/local-transcription-models-parakeet-vs-cohere): Comparing Komma's verified on-device transcription, diarization, and note enhancement models by size, hardware acceleration, and workflow fit.
+- [Why We Built Komma in Native Rust and GPUI for a 30 MB Idle Footprint](https://komma.so/blog/rust-gpui-30mb-idle-memory-architecture): How native Rust + GPUI, on-demand model unloading, and SHA-256 verification keep Komma around 30 MB idle RAM and under 200 MB active.
+- [Bot-Free Local Meeting Notes: Native Audio Capture with WASAPI and Core Audio](https://komma.so/blog/bot-free-meeting-capture-wasapi-core-audio): Native Windows WASAPI and macOS Core Audio capture paired with live speaker diarization, local voiceprint memory, and verbatim transcript citations.
