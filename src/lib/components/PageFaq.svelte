@@ -70,11 +70,11 @@
 	}
 
 	.faq-heading {
-		margin: 0 0 24px;
-		font-family: var(--font-serif);
-		font-size: clamp(1.375rem, 2.4vw, 1.75rem);
-		font-weight: 400;
-		line-height: 1.18;
+		margin: 0 0 16px;
+		font-family: var(--font-sans);
+		font-size: clamp(1.25rem, 2.2vw, 1.5rem);
+		font-weight: 700;
+		line-height: 1.25;
 		letter-spacing: -0.025em;
 		color: var(--text-primary);
 	}
@@ -89,7 +89,7 @@
 
 	.faq-trigger {
 		width: 100%;
-		padding: 20px 0;
+		padding: 16px 0;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
@@ -99,11 +99,11 @@
 	}
 
 	.faq-question {
-		font-family: var(--font-serif);
-		font-size: clamp(1rem, 1.4vw, 1.125rem);
-		font-weight: 400;
-		line-height: 1.38;
-		letter-spacing: -0.015em;
+		font-family: var(--font-sans);
+		font-size: 0.9375rem;
+		font-weight: 550;
+		line-height: 1.45;
+		letter-spacing: -0.01em;
 		color: var(--text-primary);
 	}
 
@@ -112,8 +112,8 @@
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
-		color: var(--text-secondary);
-		transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+		color: var(--text-muted);
+		transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
 	}
 
 	.faq-chevron.open {
@@ -123,11 +123,15 @@
 	.faq-panel {
 		display: grid;
 		grid-template-rows: 0fr;
-		transition: grid-template-rows 240ms cubic-bezier(0.22, 1, 0.36, 1);
+		opacity: 0;
+		transition:
+			grid-template-rows 220ms cubic-bezier(0.22, 1, 0.36, 1),
+			opacity 160ms ease;
 	}
 
 	.faq-panel.open {
 		grid-template-rows: 1fr;
+		opacity: 1;
 	}
 
 	.faq-panel-inner {
@@ -136,23 +140,11 @@
 
 	.faq-answer {
 		margin: 0;
-		padding-bottom: 22px;
+		padding: 0 28px 18px 0;
 		font-family: var(--font-sans);
-		font-size: 0.9375rem;
+		font-size: 0.90625rem;
 		font-weight: 450;
-		line-height: 1.65;
+		line-height: 1.62;
 		color: var(--text-secondary);
-		max-width: 68ch;
-	}
-
-	@media (max-width: 768px) {
-		.faq-trigger {
-			padding: 16px 0;
-		}
-
-		.faq-answer {
-			font-size: 0.875rem;
-			padding-bottom: 18px;
-		}
 	}
 </style>

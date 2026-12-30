@@ -121,20 +121,6 @@
 				Features
 			</a>
 			<a
-				href="/vs"
-				class={['nav-link', { active: page.url.pathname.startsWith('/vs') }]}
-				aria-current={page.url.pathname === '/vs' ? 'page' : undefined}
-			>
-				Comparisons
-			</a>
-			<a
-				href="/use-cases"
-				class={['nav-link', { active: page.url.pathname.startsWith('/use-cases') }]}
-				aria-current={page.url.pathname === '/use-cases' ? 'page' : undefined}
-			>
-				Use Cases
-			</a>
-			<a
 				href="/blog"
 				class={['nav-link', { active: page.url.pathname === '/blog' }]}
 				aria-current={page.url.pathname === '/blog' ? 'page' : undefined}
@@ -215,12 +201,6 @@
 				tabindex={menuOpen ? 0 : -1}
 			>
 				Features
-			</a>
-			<a href="/vs" class="mobile-nav-item" onclick={closeMenu} tabindex={menuOpen ? 0 : -1}>
-				Comparisons
-			</a>
-			<a href="/use-cases" class="mobile-nav-item" onclick={closeMenu} tabindex={menuOpen ? 0 : -1}>
-				Use Cases
 			</a>
 			<a href="/blog" class="mobile-nav-item" onclick={closeMenu} tabindex={menuOpen ? 0 : -1}>
 				Blog

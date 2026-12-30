@@ -43,6 +43,18 @@ Komma runs 100% locally on your own hardware using native Rust and GPUI. It uplo
 - [Terms of Service](https://komma.so/terms)
 - [Blog](https://komma.so/blog)
 - [Support](https://komma.so/support)
+- [Comparisons](https://komma.so/vs)
+- [Komma vs Otter.ai](https://komma.so/vs/otter-ai)
+- [Komma vs Fireflies.ai](https://komma.so/vs/fireflies-ai)
+- [Komma vs Granola](https://komma.so/vs/granola)
+- [Komma vs Wispr Flow](https://komma.so/vs/wispr-flow)
+- [Komma vs Superwhisper](https://komma.so/vs/superwhisper)
+- [Use Cases](https://komma.so/use-cases)
+- [Komma for Lawyers](https://komma.so/use-cases/lawyers)
+- [Komma for Doctors & Clinicians](https://komma.so/use-cases/doctors)
+- [Komma for Software Engineers](https://komma.so/use-cases/engineers)
+- [Komma for Journalists](https://komma.so/use-cases/journalists)
+- [Komma for Researchers](https://komma.so/use-cases/researchers)
 
 ## Comparisons
 

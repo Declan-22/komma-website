@@ -77,7 +77,7 @@ export const USE_CASES: UseCasePage[] = [
 			{
 				title: '0 KB cloud upload for privileged conversations',
 				detail:
-					'Audio, transcripts, and speaker voiceprints never leave your computer—no third-party transcription APIs, no cloud retention policies, and no model training on client matters.'
+					'Audio, transcripts, and speaker voiceprints never leave your computer: no third-party transcription APIs, no cloud retention policies, and no model training on client matters.'
 			},
 			{
 				title: 'Zero bots in client calls or opposing counsel meetings',
@@ -109,7 +109,7 @@ export const USE_CASES: UseCasePage[] = [
 				step: '03',
 				title: 'Dictate memos, emails, and briefs into any app',
 				description:
-					'Hold your global shortcut to dictate directly into Word, Outlook, case management tools, or email—with custom text replacements for citations and recurring legal phrases.',
+					'Hold your global shortcut to dictate directly into Word, Outlook, case management tools, or email, with custom text replacements for citations and recurring legal phrases.',
 				kommaFeature: 'System-wide offline voice typing + custom replacements'
 			}
 		],
@@ -192,7 +192,7 @@ export const USE_CASES: UseCasePage[] = [
 				step: '01',
 				title: 'Dictate directly into EHRs, portals, and notes',
 				description:
-					'Hold a global keyboard shortcut to speak clinical observations straight into any focused desktop window—or copy automatically to your clipboard when no text field is active.',
+					'Hold a global keyboard shortcut to speak clinical observations straight into any focused desktop window, or copy automatically to your clipboard when no text field is active.',
 				kommaFeature: 'System-wide offline voice typing + clipboard fallback'
 			},
 			{
@@ -274,7 +274,7 @@ export const USE_CASES: UseCasePage[] = [
 					'Architecture reviews, incident postmortems, and proprietary system details are processed 100% locally with 0 KB uploaded to external transcription or LLM APIs.'
 			},
 			{
-				title: 'Native Rust + GPUI — not another Electron app',
+				title: 'Native Rust + GPUI, not another Electron app',
 				detail:
 					'Komma idles around 30 MB of RAM, stays under 200 MB while transcribing or enhancing, and unloads local models automatically so your compiler and containers keep their memory.'
 			},
@@ -289,7 +289,7 @@ export const USE_CASES: UseCasePage[] = [
 				step: '01',
 				title: 'Voice-type prompts, PR reviews, and docs in any window',
 				description:
-					'Hold your global shortcut to dictate directly into VS Code, Zed, Cursor, Slack, Linear, or your terminal—or fall back to clipboard when no input is focused.',
+					'Hold your global shortcut to dictate directly into VS Code, Zed, Cursor, Slack, Linear, or your terminal, or fall back to clipboard when no input is focused.',
 				kommaFeature: 'System-wide offline voice typing'
 			},
 			{
@@ -356,7 +356,7 @@ export const USE_CASES: UseCasePage[] = [
 		badge: 'Journalism',
 		headline: 'Air-gapped interview transcription and source protection for journalists',
 		subtitle:
-			'Transcribe interviews offline, separate speakers locally, and verify every quote with verbatim transcript citations—without uploading sensitive recordings to the cloud.',
+			'Transcribe interviews offline, separate speakers locally, and verify every quote with verbatim transcript citations without uploading sensitive recordings to the cloud.',
 		cardSummary:
 			'Protect confidential sources with 0 KB cloud upload, offline multi-speaker transcription, and quote-linked notes.',
 		metaTitle: 'Komma for Journalists: Offline Interview Transcription & Notes',
@@ -400,7 +400,7 @@ export const USE_CASES: UseCasePage[] = [
 				step: '03',
 				title: 'Draft articles faster with offline voice typing',
 				description:
-					'Hold your global shortcut to dictate rough drafts, ledes, and emails directly into your editor—even when completely offline.',
+					'Hold your global shortcut to dictate rough drafts, ledes, and emails directly into your editor, even when completely offline.',
 				kommaFeature: 'System-wide offline voice typing'
 			}
 		],
@@ -453,7 +453,7 @@ export const USE_CASES: UseCasePage[] = [
 		badge: 'Research',
 		headline: 'Local interview transcription and speaker memory for researchers',
 		subtitle:
-			'Honor participant consent and IRB data-handling rules with 0 KB cloud upload, real-time speaker diarization, and verbatim citations—for $39 one-time.',
+			'Honor participant consent and IRB data-handling rules with 0 KB cloud upload, real-time speaker diarization, and verbatim citations for $39 one-time.',
 		cardSummary:
 			'Keep qualitative interviews and participant voiceprints strictly on-device with unlimited local transcription and cited synthesis.',
 		metaTitle: 'Komma for Researchers: Offline Qualitative Transcription & Notes',

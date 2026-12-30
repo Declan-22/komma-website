@@ -86,7 +86,7 @@ export const COMPARISONS: ComparisonPage[] = [
 			{
 				title: 'Zero bots in your calls',
 				description:
-					'OtterPilot joins calls as a visible participant. Komma captures microphone and system audio natively through WASAPI on Windows and Core Audio on macOS—no bot ever joins Zoom, Meet, Teams, or Discord.'
+					'OtterPilot joins calls as a visible participant. Komma captures microphone and system audio natively through WASAPI on Windows and Core Audio on macOS, so no bot ever joins Zoom, Meet, Teams, or Discord.'
 			},
 			{
 				title: '0 KB uploaded to the cloud',
@@ -210,7 +210,7 @@ export const COMPARISONS: ComparisonPage[] = [
 			{
 				title: 'One-time license for 2 personal computers',
 				description:
-					'Pay $39 once after a 7-day free trial—no recurring seat fees, no cloud storage caps, and you keep using your version forever.'
+					'Pay $39 once after a 7-day free trial, with no recurring seat fees, no cloud storage caps, and your version stays yours forever.'
 			}
 		],
 		whenCompetitorFits:
@@ -270,7 +270,7 @@ export const COMPARISONS: ComparisonPage[] = [
 				id: 'fireflies-oauth',
 				question: 'Does Komma need full OAuth access to my Google or Outlook calendar?',
 				answer:
-					'No. Komma subscribes to standard read-only .ics calendar feeds (Google Calendar, Apple Calendar, or Outlook) locally and lets you export .ics events directly from your notes—without granting third-party servers write access to your calendar.'
+					'No. Komma subscribes to standard read-only .ics calendar feeds (Google Calendar, Apple Calendar, or Outlook) locally and lets you export .ics events directly from your notes, without granting third-party servers write access to your calendar.'
 			},
 			{
 				id: 'fireflies-citations',
@@ -296,7 +296,7 @@ export const COMPARISONS: ComparisonPage[] = [
 		verifiedAt: VERIFIED_DATE,
 		headline: 'Komma vs Granola',
 		subtitle:
-			'Both tools skip meeting bots and turn rough notes into structured summaries—here is how Komma’s 100% local, $39 one-time Windows & macOS app compares to Granola’s cloud AI notepad.',
+			'Both tools skip meeting bots and turn rough notes into structured summaries. Here is how Komma’s 100% local, $39 one-time Windows & macOS app compares to Granola’s cloud AI notepad.',
 		cardSummary:
 			'Keep the bot-free rough-notes workflow while moving transcription and note synthesis 100% on-device for $39 one-time on Windows and macOS.',
 		metaTitle: 'Komma vs Granola: Local Offline AI Meeting Notes | Komma',
@@ -378,13 +378,13 @@ export const COMPARISONS: ComparisonPage[] = [
 				id: 'granola-notes',
 				question: 'Does Komma enhance my rough meeting notes like Granola?',
 				answer:
-					'Yes. Jot rough bullets during your meeting while Komma records microphone and system audio locally. When you finish, Komma Brief 1.7B or Komma Jot 0.6B synthesizes your notes with verbatim transcript citations—entirely on your device.'
+					'Yes. Jot rough bullets during your meeting while Komma records microphone and system audio locally. When you finish, Komma Brief 1.7B or Komma Jot 0.6B synthesizes your notes with verbatim transcript citations, entirely on your device.'
 			},
 			{
 				id: 'granola-privacy',
 				question: 'Why does local processing matter if neither app uses a meeting bot?',
 				answer:
-					'Avoiding a bot only hides the recorder from the call UI—it does not stop audio or transcripts from leaving your computer. Komma guarantees 0 KB cloud upload so confidential client, patient, or internal engineering discussions never touch third-party servers.'
+					'Avoiding a bot only hides the recorder from the call UI; it does not stop audio or transcripts from leaving your computer. Komma guarantees 0 KB cloud upload so confidential client, patient, or internal engineering discussions never touch third-party servers.'
 			},
 			{
 				id: 'granola-ram',
@@ -464,7 +464,7 @@ export const COMPARISONS: ComparisonPage[] = [
 			},
 			{
 				feature: 'Local AI meeting notes',
-				komma: 'Included — bot-free capture, live speaker diarization, verbatim citations, .ics calendar sync',
+				komma: 'Included: bot-free capture, live speaker diarization, verbatim citations, .ics calendar sync',
 				competitor: 'Focused on dictation rather than full meeting transcription & diarization',
 				verifiedAt: VERIFIED_DATE
 			},
@@ -566,13 +566,13 @@ export const COMPARISONS: ComparisonPage[] = [
 			},
 			{
 				feature: 'Local AI meeting notes',
-				komma: 'Built-in — system audio capture, rough-note synthesis, verbatim transcript citations, .ics calendar sync',
+				komma: 'Built-in: system audio capture, rough-note synthesis, verbatim transcript citations, .ics calendar sync',
 				competitor: 'Primarily focused on voice dictation and audio file transcription',
 				verifiedAt: VERIFIED_DATE
 			},
 			{
 				feature: 'Live speaker diarization',
-				komma: 'Included — PyAnnote Segmentation 3.0 + WeSpeaker ResNet34-LM (32 MB, saved voiceprints)',
+				komma: 'Included: PyAnnote Segmentation 3.0 + WeSpeaker ResNet34-LM (32 MB, saved voiceprints)',
 				competitor: 'Not built around live multi-speaker meeting diarization & voiceprint memory',
 				verifiedAt: VERIFIED_DATE
 			},

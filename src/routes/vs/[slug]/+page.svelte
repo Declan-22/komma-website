@@ -1,9 +1,6 @@
 <script lang="ts">
 	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
-	import CtaBanner from '#lib/components/CtaBanner.svelte';
-	import DownloadButton from '#lib/components/DownloadButton.svelte';
 	import PageFaq from '#lib/components/PageFaq.svelte';
-	import { KOMMA_SPECS } from '#lib/data/kommaSpecs.js';
 	import { buildPageStructuredData, type BreadcrumbItem } from '#lib/data/seo.js';
 	import type { PageProps } from './$types';
 
@@ -32,315 +29,216 @@
 	<svelte:element this={'script'} type="application/ld+json">{jsonLd}</svelte:element>
 </svelte:head>
 
-<article class="vs-page">
-	<div class="vs-container">
-		<header class="vs-header">
-			<Breadcrumbs items={breadcrumbs} />
-			<div class="header-meta">
-				<span class="category-pill">{comparison.categoryLabel}</span>
-				<span class="verified-pill">Specs verified {comparison.verifiedAt}</span>
-			</div>
-			<h1 class="vs-title">{comparison.headline}</h1>
-			<p class="vs-subtitle">{comparison.subtitle}</p>
+<div class="doc-wrap">
+	<article class="doc-sheet">
+		<div class="doc-content">
+			<header class="doc-header">
+				<Breadcrumbs items={breadcrumbs} />
+				<h1 class="doc-title">{comparison.headline}</h1>
+				<p class="doc-intro">{comparison.subtitle}</p>
+			</header>
 
-			<div class="hero-actions">
-				<DownloadButton href="/download" />
-				<a href="/pricing" class="secondary-btn">Pricing ({KOMMA_SPECS.price})</a>
-			</div>
+			<div class="doc-body">
+				<section class="doc-section" aria-labelledby="comparison-matrix-heading">
+					<h2 id="comparison-matrix-heading" class="section-title">
+						Feature &amp; privacy comparison
+					</h2>
+					<p class="section-desc">
+						Verified against Komma's native Windows and macOS release. {comparison.competitorName}
+						details last verified {comparison.verifiedAt}.
+					</p>
 
-			<ul class="quick-facts" aria-label="Verified Komma highlights">
-				<li><strong>{KOMMA_SPECS.price}</strong> · no subscription</li>
-				<li><strong>7-day free trial</strong> · no account or card</li>
-				<li><strong>0 KB</strong> cloud upload</li>
-				<li><strong>No bots</strong> · ~30 MB idle RAM</li>
-			</ul>
-		</header>
-
-		<section class="matrix-section" aria-labelledby="comparison-matrix-heading">
-			<div class="section-head">
-				<h2 id="comparison-matrix-heading" class="section-title">
-					Feature &amp; privacy comparison
-				</h2>
-				<p class="section-desc">
-					Komma specifications are verified against our native Windows and macOS desktop release;
-					{comparison.competitorName} details were last verified on {comparison.verifiedAt}.
-				</p>
-			</div>
-
-			<div class="table-wrap">
-				<table class="comparison-table">
-					<thead>
-						<tr>
-							<th scope="col" class="col-feature">Feature</th>
-							<th scope="col" class="col-komma">Komma</th>
-							<th scope="col" class="col-competitor">{comparison.competitorName}</th>
-						</tr>
-					</thead>
-					<tbody>
-						{#each comparison.rows as row (row.feature)}
-							<tr>
-								<th scope="row" class="cell-feature">
-									<span class="feature-name">{row.feature}</span>
-									<span class="feature-date">Verified {row.verifiedAt}</span>
-								</th>
-								<td class="cell-komma">{row.komma}</td>
-								<td class="cell-competitor">{row.competitor}</td>
-							</tr>
-						{/each}
-					</tbody>
-				</table>
-			</div>
-		</section>
-
-		<section class="differences-section" aria-labelledby="key-differences-heading">
-			<h2 id="key-differences-heading" class="section-title">
-				Why people switch from {comparison.competitorName} to Komma
-			</h2>
-
-			<div class="points-grid">
-				{#each comparison.summaryPoints as point (point.title)}
-					<div class="point-card">
-						<h3 class="point-title">{point.title}</h3>
-						<p class="point-desc">{point.description}</p>
+					<div class="table-scroll">
+						<table class="clean-table">
+							<thead>
+								<tr>
+									<th scope="col" class="col-feature">Feature</th>
+									<th scope="col" class="col-komma">Komma</th>
+									<th scope="col" class="col-competitor">{comparison.competitorName}</th>
+								</tr>
+							</thead>
+							<tbody>
+								{#each comparison.rows as row (row.feature)}
+									<tr>
+										<th scope="row" class="cell-feature">{row.feature}</th>
+										<td class="cell-komma">{row.komma}</td>
+										<td class="cell-competitor">{row.competitor}</td>
+									</tr>
+								{/each}
+							</tbody>
+						</table>
 					</div>
-				{/each}
-			</div>
+				</section>
 
-			<div class="fit-note">
-				<h3 class="fit-title">When {comparison.competitorName} might still fit</h3>
-				<p class="fit-desc">{comparison.whenCompetitorFits}</p>
-			</div>
-		</section>
+				<section class="doc-section" aria-labelledby="key-differences-heading">
+					<h2 id="key-differences-heading" class="section-title">
+						Why people switch from {comparison.competitorName}
+					</h2>
 
-		<PageFaq
-			heading="{comparison.headline} FAQs"
-			idPrefix="vs-{comparison.slug}-faq"
-			items={comparison.faqs}
-		/>
-
-		<CtaBanner
-			title="Test Komma alongside {comparison.competitorName}"
-			description="Start your 7-day free trial with no account or credit card. Then pay $39 once for up to 2 personal computers across Windows and macOS."
-		/>
-
-		<section class="related-section" aria-labelledby="related-heading">
-			<h2 id="related-heading" class="section-title">Explore more</h2>
-
-			<div class="related-columns">
-				<div class="related-col">
-					<h3 class="related-col-title">More comparisons</h3>
-					<ul class="related-list">
-						{#each relatedComparisons as item (item.slug)}
-							<li>
-								<a href="/vs/{item.slug}" class="related-link">
-									<span class="related-link-title">{item.headline}</span>
-									<span class="related-link-arrow" aria-hidden="true">&rarr;</span>
-								</a>
-							</li>
+					<div class="editorial-list">
+						{#each comparison.summaryPoints as point (point.title)}
+							<div class="editorial-block">
+								<h3 class="sub-title">{point.title}</h3>
+								<p class="body-copy">{point.description}</p>
+							</div>
 						{/each}
-						<li>
-							<a href="/vs" class="related-link related-all">
-								<span class="related-link-title">View all comparisons</span>
-								<span class="related-link-arrow" aria-hidden="true">&rarr;</span>
-							</a>
-						</li>
-					</ul>
-				</div>
 
-				<div class="related-col">
-					<h3 class="related-col-title">Related use cases</h3>
-					<ul class="related-list">
-						{#each relatedUseCases as item (item.slug)}
-							<li>
-								<a href="/use-cases/{item.slug}" class="related-link">
-									<span class="related-link-title">Komma for {item.role}</span>
-									<span class="related-link-arrow" aria-hidden="true">&rarr;</span>
-								</a>
-							</li>
-						{/each}
-						<li>
-							<a href="/use-cases" class="related-link related-all">
-								<span class="related-link-title">View all use cases</span>
-								<span class="related-link-arrow" aria-hidden="true">&rarr;</span>
-							</a>
-						</li>
-					</ul>
-				</div>
+						<div class="editorial-block">
+							<h3 class="sub-title">When {comparison.competitorName} might still fit</h3>
+							<p class="body-copy">{comparison.whenCompetitorFits}</p>
+						</div>
+					</div>
+				</section>
+
+				<PageFaq
+					heading="{comparison.headline} FAQs"
+					idPrefix="vs-{comparison.slug}-faq"
+					items={comparison.faqs}
+				/>
+
+				<section class="doc-section" aria-labelledby="related-heading">
+					<h2 id="related-heading" class="section-title">Explore more</h2>
+
+					<div class="related-grid">
+						<div class="related-col">
+							<h3 class="related-label">More comparisons</h3>
+							<ul class="related-list">
+								{#each relatedComparisons as item (item.slug)}
+									<li>
+										<a href="/vs/{item.slug}" class="related-link">{item.headline}</a>
+									</li>
+								{/each}
+								<li>
+									<a href="/vs" class="related-link related-all">All comparisons &rarr;</a>
+								</li>
+							</ul>
+						</div>
+
+						<div class="related-col">
+							<h3 class="related-label">Related use cases</h3>
+							<ul class="related-list">
+								{#each relatedUseCases as item (item.slug)}
+									<li>
+										<a href="/use-cases/{item.slug}" class="related-link">Komma for {item.role}</a>
+									</li>
+								{/each}
+								<li>
+									<a href="/use-cases" class="related-link related-all">All use cases &rarr;</a>
+								</li>
+							</ul>
+						</div>
+					</div>
+				</section>
 			</div>
-		</section>
-	</div>
-</article>
+		</div>
+	</article>
+</div>
 
 <style>
-	.vs-page {
+	.doc-wrap {
 		width: var(--rail-width);
 		max-width: 100%;
 		margin: 0 auto;
-		padding: clamp(40px, 7vh, 76px) clamp(16px, 3vw, 32px) clamp(48px, 7vh, 80px);
+		padding: clamp(24px, 3.5vw, 40px) clamp(16px, 3vw, 32px) clamp(12px, 2vw, 24px);
 	}
 
-	.vs-container {
-		max-width: 860px;
-		margin: 0 auto;
-		display: flex;
-		flex-direction: column;
-		gap: clamp(40px, 6vh, 60px);
+	.doc-sheet {
+		background-color: var(--bg-secondary);
+		border-radius: 20px;
+		padding: clamp(32px, 5vw, 56px) clamp(24px, 5vw, 56px) clamp(44px, 6vw, 72px);
 	}
 
-	.header-meta {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		flex-wrap: wrap;
-		margin-bottom: 12px;
+	.doc-content {
+		max-width: 740px;
 	}
 
-	.category-pill {
-		display: inline-flex;
-		align-items: center;
-		padding: 3px 10px;
-		border-radius: 999px;
-		font-size: 0.75rem;
-		font-weight: 500;
-		background-color: var(--accent-soft);
-		color: var(--text-primary);
-	}
-
-	.verified-pill {
-		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-		font-size: 0.75rem;
-		color: var(--text-muted);
-	}
-
-	.vs-title {
+	.doc-title {
 		margin: 0;
 		font-family: var(--font-serif);
-		font-size: clamp(2rem, 4.2vw, 2.85rem);
+		font-size: clamp(2.125rem, 4.4vw, 3rem);
 		font-weight: 400;
 		line-height: 1.08;
 		letter-spacing: -0.035em;
 		color: var(--text-primary);
 	}
 
-	.vs-subtitle {
+	.doc-intro {
 		margin: 14px 0 0;
 		font-family: var(--font-sans);
-		font-size: clamp(0.9375rem, 0.88rem + 0.2vw, 1.03125rem);
-		font-weight: 450;
-		line-height: 1.6;
-		color: var(--text-secondary);
-		max-width: 66ch;
-	}
-
-	.hero-actions {
-		margin-top: 22px;
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		flex-wrap: wrap;
-	}
-
-	.secondary-btn {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		height: 36px;
-		padding: 0 15px;
-		border-radius: 12px;
 		font-size: 0.9375rem;
-		font-weight: 500;
-		color: var(--text-primary);
-		background-color: var(--bg-secondary);
-		border: 1px solid var(--border-default);
-		transition: background-color 140ms ease;
-	}
-
-	.secondary-btn:hover {
-		background-color: var(--bg-hover);
-	}
-
-	.quick-facts {
-		margin: 22px 0 0;
-		padding: 14px 0 0;
-		list-style: none;
-		border-top: 1px solid var(--border-subtle);
-		display: flex;
-		flex-wrap: wrap;
-		gap: 10px 22px;
-		font-size: 0.84375rem;
+		font-weight: 450;
+		line-height: 1.62;
 		color: var(--text-secondary);
+		max-width: 62ch;
 	}
 
-	.quick-facts strong {
-		font-weight: 600;
-		color: var(--text-primary);
-	}
-
-	.section-head {
+	.doc-body {
+		margin-top: 40px;
 		display: flex;
 		flex-direction: column;
-		gap: 6px;
-		margin-bottom: 18px;
+		gap: 42px;
+	}
+
+	.doc-section {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
 	}
 
 	.section-title {
 		margin: 0;
-		font-family: var(--font-serif);
-		font-size: clamp(1.375rem, 2.3vw, 1.7rem);
-		font-weight: 400;
-		line-height: 1.18;
+		font-family: var(--font-sans);
+		font-size: clamp(1.25rem, 2.2vw, 1.5rem);
+		font-weight: 700;
 		letter-spacing: -0.025em;
+		line-height: 1.25;
 		color: var(--text-primary);
 	}
 
 	.section-desc {
-		margin: 0;
+		margin: 0 0 6px;
+		font-family: var(--font-sans);
 		font-size: 0.90625rem;
-		line-height: 1.55;
+		font-weight: 450;
+		line-height: 1.6;
 		color: var(--text-secondary);
-		max-width: 66ch;
 	}
 
-	.table-wrap {
+	/* Clean hairline typographic table (no outer box or column tinting) */
+	.table-scroll {
 		width: 100%;
 		overflow-x: auto;
-		border: 1px solid var(--border-subtle);
-		border-radius: 16px;
-		background-color: var(--bg-elevated);
 	}
 
-	.comparison-table {
+	.clean-table {
 		width: 100%;
 		border-collapse: collapse;
 		text-align: left;
-		min-width: 580px;
+		min-width: 540px;
+		font-family: var(--font-sans);
 	}
 
-	.comparison-table thead th {
-		padding: 14px 18px;
-		font-family: var(--font-serif);
-		font-size: 0.9375rem;
-		font-weight: 400;
-		color: var(--text-primary);
-		background-color: var(--bg-secondary);
+	.clean-table thead th {
+		padding: 10px 16px 12px 0;
+		font-size: 0.78125rem;
+		font-weight: 600;
+		letter-spacing: 0.02em;
+		color: var(--text-muted);
+		border-bottom: 1px solid var(--border-default);
+	}
+
+	.clean-table thead th:last-child,
+	.clean-table tbody td:last-child {
+		padding-right: 0;
+	}
+
+	.clean-table tbody tr {
 		border-bottom: 1px solid var(--border-subtle);
 	}
 
-	.comparison-table thead th.col-komma {
-		background-color: var(--accent-soft);
-	}
-
-	.comparison-table tbody tr {
-		border-bottom: 1px solid var(--border-subtle);
-	}
-
-	.comparison-table tbody tr:last-child {
-		border-bottom: none;
-	}
-
-	.comparison-table th,
-	.comparison-table td {
-		padding: 15px 18px;
+	.clean-table tbody th,
+	.clean-table tbody td {
+		padding: 13px 16px 13px 0;
 		vertical-align: top;
 		font-size: 0.875rem;
 		line-height: 1.55;
@@ -356,111 +254,67 @@
 	}
 
 	.cell-feature {
-		font-weight: 500;
+		font-weight: 600;
 		color: var(--text-primary);
-		display: flex;
-		flex-direction: column;
-		gap: 3px;
-	}
-
-	.feature-date {
-		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-		font-size: 0.71875rem;
-		font-weight: 400;
-		color: var(--text-muted);
 	}
 
 	.cell-komma {
+		font-weight: 450;
 		color: var(--text-primary);
-		background-color: color-mix(in srgb, var(--accent-soft) 32%, transparent);
 	}
 
 	.cell-competitor {
+		font-weight: 450;
 		color: var(--text-secondary);
 	}
 
-	.differences-section {
+	.editorial-list {
+		margin-top: 4px;
 		display: flex;
 		flex-direction: column;
-		gap: 18px;
+		gap: 22px;
 	}
 
-	.points-grid {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 14px;
-	}
-
-	.point-card {
-		background-color: var(--bg-secondary);
-		border: 1px solid var(--border-subtle);
-		border-radius: 16px;
-		padding: 20px;
+	.editorial-block {
 		display: flex;
 		flex-direction: column;
-		gap: 8px;
+		gap: 6px;
 	}
 
-	.point-title {
+	.sub-title {
 		margin: 0;
-		font-family: var(--font-serif);
-		font-size: 1.0625rem;
-		font-weight: 400;
-		line-height: 1.3;
+		font-family: var(--font-sans);
+		font-size: 1rem;
+		font-weight: 600;
 		letter-spacing: -0.015em;
+		line-height: 1.35;
 		color: var(--text-primary);
 	}
 
-	.point-desc {
+	.body-copy {
 		margin: 0;
-		font-size: 0.875rem;
-		line-height: 1.58;
-		color: var(--text-secondary);
-	}
-
-	.fit-note {
-		background-color: var(--bg-elevated);
-		border: 1px solid var(--border-subtle);
-		border-radius: 14px;
-		padding: 18px 20px;
-	}
-
-	.fit-title {
-		margin: 0 0 6px;
+		font-family: var(--font-sans);
 		font-size: 0.90625rem;
-		font-weight: 550;
-		color: var(--text-primary);
-	}
-
-	.fit-desc {
-		margin: 0;
-		font-size: 0.875rem;
-		line-height: 1.6;
+		font-weight: 450;
+		line-height: 1.62;
 		color: var(--text-secondary);
+		max-width: 64ch;
 	}
 
-	.related-section {
-		display: flex;
-		flex-direction: column;
-		gap: 18px;
-	}
-
-	.related-columns {
+	.related-grid {
+		margin-top: 4px;
+		padding-top: 20px;
+		border-top: 1px solid var(--border-subtle);
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 20px;
+		gap: 24px 36px;
 	}
 
-	.related-col {
-		display: flex;
-		flex-direction: column;
-		gap: 10px;
-	}
-
-	.related-col-title {
-		margin: 0;
-		font-size: 0.875rem;
-		font-weight: 500;
+	.related-label {
+		margin: 0 0 10px;
+		font-family: var(--font-sans);
+		font-size: 0.8125rem;
+		font-weight: 600;
 		color: var(--text-muted);
 	}
 
@@ -468,41 +322,41 @@
 		margin: 0;
 		padding: 0;
 		list-style: none;
-		border-top: 1px solid var(--border-subtle);
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
 	}
 
 	.related-link {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 12px;
-		padding: 12px 0;
-		border-bottom: 1px solid var(--border-subtle);
+		font-family: var(--font-sans);
 		font-size: 0.90625rem;
-		color: var(--text-primary);
+		font-weight: 450;
+		color: var(--text-secondary);
 		transition: color 140ms ease;
 	}
 
 	.related-link:hover {
-		color: var(--text-secondary);
+		color: var(--text-primary);
+		text-decoration: underline;
+		text-underline-offset: 3px;
 	}
 
 	.related-all {
-		color: var(--text-muted);
-	}
-
-	.related-link-arrow {
-		color: var(--text-muted);
-		flex-shrink: 0;
+		color: var(--text-primary);
+		font-weight: 500;
 	}
 
 	@media (max-width: 768px) {
-		.vs-page {
-			padding: 32px 16px 48px;
+		.doc-wrap {
+			padding: 16px 12px 12px;
 		}
 
-		.points-grid,
-		.related-columns {
+		.doc-sheet {
+			border-radius: 16px;
+			padding: 28px 20px 40px;
+		}
+
+		.related-grid {
 			grid-template-columns: 1fr;
 		}
 	}

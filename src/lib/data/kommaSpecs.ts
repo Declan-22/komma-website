@@ -14,7 +14,7 @@ export const KOMMA_SPECS = {
 	updates: '1 year of updates included; keep using your version forever',
 	checkout: 'Instant emailed license key via Polar; activate once, then work offline',
 	cloudUpload: '0 KB uploaded to the cloud (100% on-device)',
-	meetingBots: 'Never — native WASAPI (Windows) and Core Audio (macOS) capture',
+	meetingBots: 'Never (native WASAPI on Windows and Core Audio on macOS)',
 	idleRam: '~30 MB idle RAM (<200 MB while transcribing or enhancing)',
 	runtime: 'Native Rust + GPUI (no Electron), Vulkan on Windows & Metal on macOS',
 	platforms: 'Windows 10/11 (x64 & ARM64) and macOS 13+ (Apple Silicon & Intel)',
