@@ -1,0 +1,58 @@
+---
+title: "Bot-Free Local Meeting Notes: Native Audio Capture with WASAPI and Core Audio"
+slug: "bot-free-meeting-capture-wasapi-core-audio"
+description: "How Komma captures microphone and system audio natively via WASAPI on Windows and Core Audio on macOS—combining live speaker diarization, local note synthesis, and zero meeting bots."
+publishedAt: "2026-12-14"
+updatedAt: "2026-12-14"
+author: "Komma Team"
+tags:
+  - "Meeting Notes"
+  - "Privacy"
+  - "Audio"
+draft: false
+---
+
+Cloud meeting recorders usually work by injecting a virtual participant bot into your Zoom, Google Meet, or Microsoft Teams call. That bot announces itself to every attendee, streams raw audio to third-party cloud servers, and breaks down completely during in-person conversations, lectures, or air-gapped calls.
+
+Komma captures meetings without ever joining a call as a bot. Instead, it taps directly into native operating system audio APIs and runs the entire transcription, diarization, and note-synthesis pipeline locally on your computer.
+
+## Native OS capture instead of call bots
+
+Because Komma captures audio at the operating system level, it works uniformly alongside **Zoom, Google Meet, Microsoft Teams, Discord, recorded lectures, and in-person conversations**—without requiring calendar OAuth tokens or platform-specific plugins.
+
+| Pipeline Stage | Local Mechanism in Komma | Data Boundary |
+| :--- | :--- | :--- |
+| **Audio capture (Windows)** | Native **WASAPI** microphone + system audio capture | Stays on device (0 KB uploaded) |
+| **Audio capture (macOS)** | Native **Core Audio** microphone + system audio capture | Stays on device (0 KB uploaded) |
+| **Speech recognition** | Parakeet TDT 0.6B v3 (710 MB), Cohere Transcribe 2.0 Nano (504 MB), or Nano Lite (367 MB) | Local Vulkan / Metal / CPU inference |
+| **Speaker diarization** | PyAnnote Segmentation 3.0 + WeSpeaker ResNet34-LM (32 MB, ONNX Runtime) | Local voiceprints stored in user profile |
+| **Note synthesis** | Komma Brief 1.7B (1.85 GB) or Komma Jot 0.6B (400 MB) | Structured notes + verbatim transcript citations |
+| **Calendar context** | Read-only `.ics` feed subscriptions (Google, Apple, Outlook) + `.ics` export | Local calendar sync, no bot invites |
+
+## Live speaker diarization and persistent speaker memory
+
+Capturing both your microphone and system audio is only half the problem. When multiple colleagues speak on a call, an unlabeled transcript is hard to scan later.
+
+Komma runs **PyAnnote Segmentation 3.0 + WeSpeaker ResNet34-LM** (32 MB via ONNX Runtime) locally alongside transcription to separate speakers in real time. When you assign a name to a speaker, Komma saves that voiceprint strictly on your device so future meetings recognize returning voices automatically—without ever sending biometric voice data to a remote server.
+
+## Rough notes synthesized with verbatim citations
+
+During a meeting, you still want to jot down quick bullet points, decisions, and follow-ups in your own words. Komma combines your rough notes with the local diarized transcript using a fine-tuned on-device model:
+
+- **Komma Brief 1.7B (1.85 GB):** Fine-tuned for longer, multi-topic meetings where structured detail matters.
+- **Komma Jot 0.6B (400 MB):** Built for fast local note enhancement and lower-memory machines.
+
+Every synthesized note links back to **verbatim transcript citations**, so you can verify exact wording in seconds instead of trusting an ungrounded summary.
+
+## Minimal permissions and transparent privacy boundaries
+
+Native capture does not require broad, always-on surveillance:
+
+- **Strict recording scope:** Microphone and system audio permissions are used strictly while you actively hold your voice-typing shortcut or run a note transcription.
+- **Scoped input simulation:** Accessibility permissions are used solely to paste dictated text into your currently focused application when using system-wide voice typing.
+- **Read-only calendar sync:** Subscribe to `.ics` feeds from Google Calendar, Apple Calendar, or Outlook to keep meeting titles organized, and export `.ics` events directly from your notes.
+- **One-time ownership:** Komma is a **$39 USD one-time purchase** covering up to 2 personal computers across Windows and macOS (including 1 year of updates, and you keep using your version forever), with no monthly subscription or per-minute cloud fees.
+
+## Try bot-free local notes on your next call
+
+Inspect the on-device models powering Komma on the [Models](/models) page, see how Komma compares with cloud recorders on [Comparisons](/vs), or [download Komma](/download) to start a 7-day free trial with no account and no credit card required.

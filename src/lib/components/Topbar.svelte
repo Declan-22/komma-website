@@ -122,7 +122,10 @@
 			</a>
 			<a
 				href="/blog"
-				class={['nav-link', { active: page.url.pathname === '/blog' }]}
+				class={[
+					'nav-link',
+					{ active: page.url.pathname === '/blog' || page.url.pathname.startsWith('/blog/') }
+				]}
 				aria-current={page.url.pathname === '/blog' ? 'page' : undefined}
 			>
 				Blog
