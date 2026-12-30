@@ -68,7 +68,7 @@ function buildReceiptEmailHtml(params: {
           </tr>
           <tr>
             <td width="78" style="color:#141413;font-weight:600;letter-spacing:0.03em;">SEATS</td>
-            <td style="color:#2b2b29;">2 personal computers (Windows &amp; macOS)</td>
+            <td style="color:#2b2b29;">2 personal computers</td>
           </tr>
           <tr>
             <td width="78" style="color:#141413;font-weight:600;letter-spacing:0.03em;">EMAIL</td>
