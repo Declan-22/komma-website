@@ -15,11 +15,41 @@
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
+
+	let canonicalUrl = $derived(
+		`https://komma.so${page.url.pathname === '/' ? '/' : page.url.pathname.replace(/\/$/, '')}`
+	);
+
+	const siteStructuredData = JSON.stringify({
+		'@context': 'https://schema.org',
+		'@graph': [
+			{
+				'@type': 'Organization',
+				name: 'Komma',
+				url: 'https://komma.so',
+				sameAs: ['https://x.com/komma_so']
+			},
+			{
+				'@type': 'WebSite',
+				name: 'Komma',
+				url: 'https://komma.so',
+				description:
+					'Offline-first desktop app for system-wide voice typing, local AI meeting notes, live speaker diarization, and calendar sync.'
+			}
+		]
+	});
 </script>
 
 <svelte:head>
-	<title>Komma</title>
+	<title>Komma | Offline Voice Typing &amp; Local AI Meeting Notes</title>
 	<link rel="icon" href={kommaLogo} />
+	<link rel="canonical" href={canonicalUrl} />
+	<meta property="og:site_name" content="Komma" />
+	<meta property="og:type" content="website" />
+	<meta property="og:url" content={canonicalUrl} />
+	<meta name="twitter:card" content="summary" />
+	<meta name="twitter:site" content="@komma_so" />
+	<svelte:element this={'script'} type="application/ld+json">{siteStructuredData}</svelte:element>
 </svelte:head>
 
 <div class="site-shell">

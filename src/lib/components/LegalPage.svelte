@@ -11,7 +11,10 @@
 </script>
 
 <svelte:head>
-	<title>{title} · Komma</title>
+	<title>{title} | Komma</title>
+	<meta name="description" content={intro} />
+	<meta property="og:title" content="{title} | Komma" />
+	<meta property="og:description" content={intro} />
 </svelte:head>
 
 <div class="legal-wrap">
