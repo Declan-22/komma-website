@@ -148,7 +148,7 @@ async function sendLicenseEmailViaResend(
 }
 
 export const POST: RequestHandler = async ({ request, platform }) => {
-	const webhookSecret = getEnvVar(platform, 'POLAR_WEBHOOK_SECRET');
+	const webhookSecret = await getEnvVar(platform, 'POLAR_WEBHOOK_SECRET');
 	if (!webhookSecret) {
 		return Response.json({ error: 'POLAR_WEBHOOK_SECRET not configured' }, { status: 500 });
 	}
@@ -177,7 +177,7 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 	}
 
 	if (event.type === 'benefit_grant.created') {
-		const resendApiKey = getEnvVar(platform, 'RESEND_API_KEY');
+		const resendApiKey = await getEnvVar(platform, 'RESEND_API_KEY');
 		if (resendApiKey) {
 			const grant = event.data as unknown as {
 				id?: string;
@@ -190,7 +190,7 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 
 			if (licenseKeyId) {
 				try {
-					const polar = getPolarClient(platform);
+					const polar = await getPolarClient(platform);
 					const lk = (await (
 						polar as unknown as {
 							licenseKeys: { get: (id: string) => Promise<{ key?: string }> };

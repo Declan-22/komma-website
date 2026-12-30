@@ -1,5 +1,5 @@
 import type { RequestHandler } from './$types';
-import { getEnvVar } from '#lib/server/polar.ts';
+import { getEnvVar, getKvNamespace } from '#lib/server/polar.ts';
 
 const TRIAL_DURATION_SECS = 7 * 24 * 60 * 60;
 
@@ -46,7 +46,7 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 	const serverNow = Math.floor(Date.now() / 1000);
 	let startedAt = serverNow;
 
-	const kv = platform?.env?.KOMMA_TRIALS;
+	const kv = await getKvNamespace(platform, 'KOMMA_TRIALS');
 	if (kv) {
 		const kvKey = `trial:v1:${machineId.toLowerCase()}`;
 		const existing = await kv.get(kvKey);
@@ -61,7 +61,7 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 	}
 
 	const expiresAt = startedAt + TRIAL_DURATION_SECS;
-	const secret = getEnvVar(platform, 'KOMMA_TRIAL_SECRET');
+	const secret = await getEnvVar(platform, 'KOMMA_TRIAL_SECRET');
 	const sig = secret
 		? await signTrialPayload(secret, machineId.toLowerCase(), startedAt, expiresAt, serverNow)
 		: '';

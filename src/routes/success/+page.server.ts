@@ -66,13 +66,13 @@ export const load: PageServerLoad = async ({ url, platform }): Promise<{ receipt
 		status: 'pending'
 	};
 
-	const accessToken = getEnvVar(platform, 'POLAR_ACCESS_TOKEN');
+	const accessToken = await getEnvVar(platform, 'POLAR_ACCESS_TOKEN');
 	if (!accessToken) {
 		return { receipt: fallbackReceipt };
 	}
 
 	try {
-		const polar = getPolarClient(platform);
+		const polar = await getPolarClient(platform);
 		const checkout = (await polar.checkouts.get(checkoutId)) as unknown as Record<string, unknown>;
 
 		const customerEmail =
@@ -94,7 +94,7 @@ export const load: PageServerLoad = async ({ url, platform }): Promise<{ receipt
 		let activationsLimit = 2;
 
 		if (customerId) {
-			const orgId = getEnvVar(platform, 'POLAR_ORGANIZATION_ID') ?? POLAR_ORGANIZATION_ID;
+			const orgId = (await getEnvVar(platform, 'POLAR_ORGANIZATION_ID')) ?? POLAR_ORGANIZATION_ID;
 			const keysResp = (await (
 				polar as unknown as {
 					licenseKeys: {

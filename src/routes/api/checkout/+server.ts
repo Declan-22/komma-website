@@ -5,7 +5,7 @@ export const GET: RequestHandler = async ({ request, platform }) => {
 	const url = new URL(request.url);
 	const queryProducts = url.searchParams.getAll('products').filter(Boolean);
 	const defaultProductId =
-		getEnvVar(platform, 'POLAR_PRODUCT_ID') ?? '5fa4f9c1-eee7-4c39-8dae-c9273fa911c8';
+		(await getEnvVar(platform, 'POLAR_PRODUCT_ID')) ?? '5fa4f9c1-eee7-4c39-8dae-c9273fa911c8';
 	const products = queryProducts.length > 0 ? queryProducts : [defaultProductId];
 
 	if (products.length === 0) {
@@ -29,8 +29,16 @@ export const GET: RequestHandler = async ({ request, platform }) => {
 	const returnUrl = `${origin}/pricing`;
 	const theme = url.searchParams.get('theme');
 
+	const accessToken = await getEnvVar(platform, 'POLAR_ACCESS_TOKEN');
+	if (!accessToken) {
+		return Response.json(
+			{ error: 'POLAR_ACCESS_TOKEN is not configured in Cloudflare Workers Secrets.' },
+			{ status: 503 }
+		);
+	}
+
 	try {
-		const polar = getPolarClient(platform);
+		const polar = await getPolarClient(platform);
 		const checkout = await polar.checkouts.create({
 			products,
 			success_url: successUrl,
