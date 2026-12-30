@@ -3,7 +3,7 @@
 		href?: string;
 	}
 
-	let { href = '#download' }: Props = $props();
+	let { href = '/download' }: Props = $props();
 
 	let os = $state<'windows' | 'macos'>('windows');
 

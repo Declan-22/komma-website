@@ -4,22 +4,25 @@
 	import DownloadButton from '#lib/components/DownloadButton.svelte';
 	import KommaMockup from '#lib/components/KommaMockup.svelte';
 	import ModesSection from '#lib/components/ModesSection.svelte';
+	import PricingSection from '#lib/components/PricingSection.svelte';
+	import FaqSection from '#lib/components/FaqSection.svelte';
 </script>
 
 <section class="hero" aria-labelledby="hero-headline">
 	<h1 id="hero-headline" class="headline">
 		<span class="headline-line">
-			<span>The new</span>
+			<span>Speak</span>
 			<img src={kommaGraphic} alt="" aria-hidden="true" class="inline-graphic" />
-			<span>home for</span>
+			<span>to type.</span>
 		</span>
 		<span class="headline-line">
-			<em class="serif-italic">spoken</em> thought.
+			<span>Record to</span>
+			<em class="serif-italic">remember.</em>
 		</span>
 	</h1>
 
 	<div class="hero-intro">
-		<p class="intro-title">Offline dictation and meetings notes</p>
+		<p class="intro-title">Offline dictation and meeting notes</p>
 		<p class="intro-desc">
 			Dictate directly into any app or record a conversation locally. Komma transcribes, separates
 			speakers, and synthesizes your rough notes into structured writing without ever sending audio
@@ -105,10 +108,21 @@
 			<KommaMockup />
 		</div>
 	</div>
-	<div class="band-dash bottom" aria-hidden="true"></div>
 </section>
 
+<div class="hatch-divider" aria-hidden="true"></div>
+
 <ModesSection />
+
+<div class="hatch-divider" aria-hidden="true"></div>
+
+<PricingSection />
+
+<div class="hatch-divider" aria-hidden="true"></div>
+
+<FaqSection />
+
+<div class="hatch-divider" aria-hidden="true"></div>
 
 <style>
 	.hero {
@@ -150,7 +164,7 @@
 		display: inline-block;
 		vertical-align: middle;
 		margin: -0.44em -0.2em -0.26em;
-		transform: translateY(-0.1em);
+		transform: translateY(calc(-0.1em - 5px));
 		user-select: none;
 		pointer-events: none;
 	}
@@ -278,7 +292,7 @@
 	.mockup-band {
 		position: relative;
 		width: 100%;
-		padding: 3px 0;
+		padding: 3px 0 0;
 	}
 
 	.band-dash {
@@ -297,10 +311,6 @@
 
 	.band-dash.top {
 		top: 0;
-	}
-
-	.band-dash.bottom {
-		bottom: 0;
 	}
 
 	.mockup-band::before,
@@ -337,8 +347,11 @@
 
 	.mockup-bg-img {
 		position: absolute;
-		inset: 0;
-		width: 100%;
+		top: 0;
+		bottom: 0;
+		left: 1px;
+		right: 1px;
+		width: calc(100% - 2px);
 		height: 100%;
 		object-fit: cover;
 		object-position: left top;
@@ -351,6 +364,18 @@
 		position: relative;
 		z-index: 1;
 		padding: 28px 32px 0;
+	}
+
+	.hatch-divider {
+		width: 100%;
+		height: 18px;
+		border-top: 1px solid var(--border-subtle);
+		border-bottom: 1px solid var(--border-subtle);
+		background-image: repeating-linear-gradient(
+			45deg,
+			var(--hatch-color) 0 1px,
+			transparent 1px 8px
+		);
 	}
 
 	@media (max-width: 768px) {

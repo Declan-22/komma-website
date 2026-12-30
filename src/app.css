@@ -5,6 +5,7 @@
 	/* Backgrounds — slightly off-white, close to neutral */
 	--bg-primary: #fefdf9;
 	--bg-secondary: #f6f6f3;
+	--bg-elevated: #ffffff;
 	--bg-hover: #efefec;
 	--bg-active: #e6e6e2;
 
@@ -42,10 +43,11 @@
 		color-scheme: dark;
 
 		/* Backgrounds — near-neutral dark */
-		--bg-primary: #151514;
-		--bg-secondary: #1d1d1b;
-		--bg-hover: #272725;
-		--bg-active: #32322f;
+		--bg-primary: #141413;
+		--bg-secondary: #21211f;
+		--bg-elevated: #292926;
+		--bg-hover: #2c2c29;
+		--bg-active: #363632;
 
 		/* Text */
 		--text-primary: #f5f5f2;
@@ -54,8 +56,8 @@
 		--text-faint: #5c5c58;
 
 		/* Accent */
-		--accent: #8cc5e4;
-		--accent-hover: #9ed0ec;
+		--accent: #7ab7d9;
+		--accent-hover: #8cc3e2;
 		--accent-soft: rgba(140, 197, 228, 0.18);
 		--accent-text: #151514;
 
@@ -76,10 +78,11 @@
 	color-scheme: dark;
 
 	/* Backgrounds — near-neutral dark */
-	--bg-primary: #151514;
-	--bg-secondary: #1d1d1b;
-	--bg-hover: #272725;
-	--bg-active: #32322f;
+	--bg-primary: #141413;
+	--bg-secondary: #21211f;
+	--bg-elevated: #292926;
+	--bg-hover: #2c2c29;
+	--bg-active: #363632;
 
 	/* Text */
 	--text-primary: #f5f5f2;
@@ -88,8 +91,8 @@
 	--text-faint: #5c5c58;
 
 	/* Accent */
-	--accent: #8cc5e4;
-	--accent-hover: #9ed0ec;
+	--accent: #7ab7d9;
+	--accent-hover: #8cc3e2;
 	--accent-soft: rgba(140, 197, 228, 0.18);
 	--accent-text: #151514;
 
@@ -109,6 +112,16 @@
 *::before,
 *::after {
 	box-sizing: border-box;
+}
+
+html {
+	scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
 }
 
 html,
@@ -139,9 +152,9 @@ body::before {
 	pointer-events: none;
 	opacity: var(--grain-opacity);
 	mix-blend-mode: var(--grain-blend);
-	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.58' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
 	background-repeat: repeat;
-	background-size: 260px 260px;
+	background-size: 170px 170px;
 }
 
 a {

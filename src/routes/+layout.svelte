@@ -6,6 +6,7 @@
 	import '@fontsource/libre-baskerville/700.css';
 	import '../app.css';
 
+	import { page } from '$app/state';
 	import kommaLogo from '#lib/assets/komma-logo.png';
 	import paperTopLeft from '#lib/assets/paper-top-left.png';
 	import paperTopRight from '#lib/assets/paper-top-right.png';
@@ -22,13 +23,17 @@
 </svelte:head>
 
 <div class="site-shell">
-	<div class="page-rails" aria-hidden="true"></div>
-	<img src={paperTopLeft} alt="" aria-hidden="true" class="corner-paper corner-paper-left" />
-	<img src={paperTopRight} alt="" aria-hidden="true" class="corner-paper corner-paper-right" />
+	{#if page.url.pathname === '/'}
+		<img src={paperTopLeft} alt="" aria-hidden="true" class="corner-paper corner-paper-left" />
+		<img src={paperTopRight} alt="" aria-hidden="true" class="corner-paper corner-paper-right" />
+	{/if}
 
 	<Topbar />
 
 	<main class="site-main">
+		{#if page.url.pathname === '/'}
+			<div class="page-rails" aria-hidden="true"></div>
+		{/if}
 		{@render children()}
 	</main>
 
@@ -47,7 +52,7 @@
 
 	.page-rails {
 		position: absolute;
-		top: 0;
+		top: -69px;
 		bottom: 0;
 		left: 50%;
 		transform: translateX(-50%);

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import kommaWordmark from '#lib/assets/komma-wordmark.png';
 	import DownloadButton from '#lib/components/DownloadButton.svelte';
 	import Tooltip from '#lib/components/Tooltip.svelte';
@@ -64,6 +65,18 @@
 	function closeMenu() {
 		menuOpen = false;
 	}
+
+	function handleSectionClick(event: MouseEvent, id: string) {
+		menuOpen = false;
+		if (page.url.pathname === '/') {
+			const target = document.getElementById(id);
+			if (target) {
+				event.preventDefault();
+				target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+				history.replaceState(null, '', `/#${id}`);
+			}
+		}
+	}
 </script>
 
 <header class={['topbar', { 'menu-open': menuOpen }]}>
@@ -104,10 +117,30 @@
 				</button>
 			</Tooltip>
 
-			<a href="#features" class="nav-link">Features</a>
-			<a href="#blog" class="nav-link">Blog</a>
-			<a href="#support" class="nav-link">Support</a>
-			<a href="#pricing" class="nav-link">Pricing</a>
+			<a href="/#features" class="nav-link" onclick={(e) => handleSectionClick(e, 'features')}>
+				Features
+			</a>
+			<a
+				href="/blog"
+				class={['nav-link', { active: page.url.pathname === '/blog' }]}
+				aria-current={page.url.pathname === '/blog' ? 'page' : undefined}
+			>
+				Blog
+			</a>
+			<a
+				href="/support"
+				class={['nav-link', { active: page.url.pathname === '/support' }]}
+				aria-current={page.url.pathname === '/support' ? 'page' : undefined}
+			>
+				Support
+			</a>
+			<a
+				href="/pricing"
+				class={['nav-link', { active: page.url.pathname === '/pricing' }]}
+				aria-current={page.url.pathname === '/pricing' ? 'page' : undefined}
+			>
+				Pricing
+			</a>
 			<span class="nav-download">
 				<DownloadButton />
 			</span>
@@ -161,19 +194,29 @@
 			<button type="button" class="mobile-nav-item" onclick={toggleTheme} tabindex={menuOpen ? 0 : -1}>
 				Toggle Theme
 			</button>
-			<a href="#features" class="mobile-nav-item" onclick={closeMenu} tabindex={menuOpen ? 0 : -1}>
+			<a
+				href="/#features"
+				class="mobile-nav-item"
+				onclick={(e) => handleSectionClick(e, 'features')}
+				tabindex={menuOpen ? 0 : -1}
+			>
 				Features
 			</a>
-			<a href="#blog" class="mobile-nav-item" onclick={closeMenu} tabindex={menuOpen ? 0 : -1}>
+			<a href="/blog" class="mobile-nav-item" onclick={closeMenu} tabindex={menuOpen ? 0 : -1}>
 				Blog
 			</a>
-			<a href="#support" class="mobile-nav-item" onclick={closeMenu} tabindex={menuOpen ? 0 : -1}>
+			<a href="/support" class="mobile-nav-item" onclick={closeMenu} tabindex={menuOpen ? 0 : -1}>
 				Support
 			</a>
-			<a href="#pricing" class="mobile-nav-item" onclick={closeMenu} tabindex={menuOpen ? 0 : -1}>
+			<a
+				href="/pricing"
+				class="mobile-nav-item"
+				onclick={closeMenu}
+				tabindex={menuOpen ? 0 : -1}
+			>
 				Pricing
 			</a>
-			<a href="#download" class="mobile-nav-item" onclick={closeMenu} tabindex={menuOpen ? 0 : -1}>
+			<a href="/download" class="mobile-nav-item" onclick={closeMenu} tabindex={menuOpen ? 0 : -1}>
 				Download
 			</a>
 		</nav>
@@ -185,17 +228,17 @@
 				<h2 class="mobile-col-title">Resources</h2>
 				<ul class="mobile-col-list">
 					<li>
-						<a href="#blog" class="mobile-col-link" onclick={closeMenu} tabindex={menuOpen ? 0 : -1}>
+						<a href="/models" class="mobile-col-link" onclick={closeMenu} tabindex={menuOpen ? 0 : -1}>
+							Models
+						</a>
+					</li>
+					<li>
+						<a href="/blog" class="mobile-col-link" onclick={closeMenu} tabindex={menuOpen ? 0 : -1}>
 							Blog
 						</a>
 					</li>
 					<li>
-						<a href="#changelog" class="mobile-col-link" onclick={closeMenu} tabindex={menuOpen ? 0 : -1}>
-							Changelog
-						</a>
-					</li>
-					<li>
-						<a href="#support" class="mobile-col-link" onclick={closeMenu} tabindex={menuOpen ? 0 : -1}>
+						<a href="/support" class="mobile-col-link" onclick={closeMenu} tabindex={menuOpen ? 0 : -1}>
 							Support
 						</a>
 					</li>
@@ -206,17 +249,17 @@
 				<h2 class="mobile-col-title">Terms &amp; Privacy</h2>
 				<ul class="mobile-col-list">
 					<li>
-						<a href="#privacy" class="mobile-col-link" onclick={closeMenu} tabindex={menuOpen ? 0 : -1}>
+						<a href="/privacy" class="mobile-col-link" onclick={closeMenu} tabindex={menuOpen ? 0 : -1}>
 							Privacy Policy
 						</a>
 					</li>
 					<li>
-						<a href="#terms" class="mobile-col-link" onclick={closeMenu} tabindex={menuOpen ? 0 : -1}>
+						<a href="/terms" class="mobile-col-link" onclick={closeMenu} tabindex={menuOpen ? 0 : -1}>
 							Terms of Service
 						</a>
 					</li>
 					<li>
-						<a href="#security" class="mobile-col-link" onclick={closeMenu} tabindex={menuOpen ? 0 : -1}>
+						<a href="/security" class="mobile-col-link" onclick={closeMenu} tabindex={menuOpen ? 0 : -1}>
 							Security
 						</a>
 					</li>
@@ -274,9 +317,9 @@
 		z-index: 0;
 		opacity: var(--grain-opacity);
 		mix-blend-mode: var(--grain-blend);
-		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.58' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
 		background-repeat: repeat;
-		background-size: 260px 260px;
+		background-size: 170px 170px;
 	}
 
 	.topbar.menu-open {
@@ -364,7 +407,8 @@
 			color 140ms ease;
 	}
 
-	.nav-link:hover {
+	.nav-link:hover,
+	.nav-link.active {
 		color: var(--text-primary);
 		background-color: var(--bg-hover);
 	}

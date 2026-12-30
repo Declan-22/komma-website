@@ -43,18 +43,19 @@
 			<div class="footer-col">
 				<h2 class="col-title">Resources</h2>
 				<ul class="col-list">
-					<li><a href="#blog" class="col-link">Blog</a></li>
-					<li><a href="#changelog" class="col-link">Changelog</a></li>
-					<li><a href="#support" class="col-link">Support</a></li>
+					<li><a href="/pricing" class="col-link">Pricing</a></li>
+					<li><a href="/models" class="col-link">Models</a></li>
+					<li><a href="/blog" class="col-link">Blog</a></li>
+					<li><a href="/support" class="col-link">Support</a></li>
 				</ul>
 			</div>
 
 			<div class="footer-col">
 				<h2 class="col-title">Terms &amp; Privacy</h2>
 				<ul class="col-list">
-					<li><a href="#privacy" class="col-link">Privacy Policy</a></li>
-					<li><a href="#terms" class="col-link">Terms of Service</a></li>
-					<li><a href="#security" class="col-link">Security</a></li>
+					<li><a href="/privacy" class="col-link">Privacy Policy</a></li>
+					<li><a href="/terms" class="col-link">Terms of Service</a></li>
+					<li><a href="/security" class="col-link">Security</a></li>
 				</ul>
 			</div>
 		</div>
@@ -63,15 +64,15 @@
 
 <style>
 	.footer-wrap {
-		width: 100%;
-		max-width: var(--rail-width);
+		width: var(--rail-width);
+		max-width: 100%;
 		margin: 0 auto;
-		padding: 48px 24px 0;
+		padding: clamp(24px, 3.5vw, 40px) clamp(16px, 3vw, 32px) 0;
 	}
 
 	.footer-card {
 		background-color: var(--bg-secondary);
-		border-radius: 24px 24px 0 0;
+		border-radius: 20px 20px 0 0;
 		padding: 52px 56px max(64px, env(safe-area-inset-bottom));
 		display: flex;
 		align-items: flex-start;
@@ -177,14 +178,14 @@
 
 	@media (max-width: 768px) {
 		.footer-wrap {
-			padding: 32px 16px 0;
+			padding: 20px 12px 0;
 		}
 
 		.footer-card {
 			flex-direction: column;
 			padding: 36px 24px max(44px, env(safe-area-inset-bottom));
 			gap: 36px;
-			border-radius: 20px 20px 0 0;
+			border-radius: 16px 16px 0 0;
 		}
 
 		.footer-columns {
