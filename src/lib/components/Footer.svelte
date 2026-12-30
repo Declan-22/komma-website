@@ -45,6 +45,8 @@
 				<ul class="col-list">
 					<li><a href="/pricing" class="col-link">Pricing</a></li>
 					<li><a href="/models" class="col-link">Models</a></li>
+					<li><a href="/vs" class="col-link">Comparisons</a></li>
+					<li><a href="/use-cases" class="col-link">Use Cases</a></li>
 					<li><a href="/blog" class="col-link">Blog</a></li>
 					<li><a href="/support" class="col-link">Support</a></li>
 				</ul>
