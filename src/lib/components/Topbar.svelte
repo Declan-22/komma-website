@@ -121,6 +121,20 @@
 				Features
 			</a>
 			<a
+				href="/vs"
+				class={['nav-link', { active: page.url.pathname.startsWith('/vs') }]}
+				aria-current={page.url.pathname === '/vs' ? 'page' : undefined}
+			>
+				Comparisons
+			</a>
+			<a
+				href="/use-cases"
+				class={['nav-link', { active: page.url.pathname.startsWith('/use-cases') }]}
+				aria-current={page.url.pathname === '/use-cases' ? 'page' : undefined}
+			>
+				Use Cases
+			</a>
+			<a
 				href="/blog"
 				class={['nav-link', { active: page.url.pathname === '/blog' }]}
 				aria-current={page.url.pathname === '/blog' ? 'page' : undefined}
@@ -202,6 +216,12 @@
 			>
 				Features
 			</a>
+			<a href="/vs" class="mobile-nav-item" onclick={closeMenu} tabindex={menuOpen ? 0 : -1}>
+				Comparisons
+			</a>
+			<a href="/use-cases" class="mobile-nav-item" onclick={closeMenu} tabindex={menuOpen ? 0 : -1}>
+				Use Cases
+			</a>
 			<a href="/blog" class="mobile-nav-item" onclick={closeMenu} tabindex={menuOpen ? 0 : -1}>
 				Blog
 			</a>
@@ -230,6 +250,16 @@
 					<li>
 						<a href="/models" class="mobile-col-link" onclick={closeMenu} tabindex={menuOpen ? 0 : -1}>
 							Models
+						</a>
+					</li>
+					<li>
+						<a href="/vs" class="mobile-col-link" onclick={closeMenu} tabindex={menuOpen ? 0 : -1}>
+							Comparisons
+						</a>
+					</li>
+					<li>
+						<a href="/use-cases" class="mobile-col-link" onclick={closeMenu} tabindex={menuOpen ? 0 : -1}>
+							Use Cases
 						</a>
 					</li>
 					<li>
@@ -331,14 +361,14 @@
 	.topbar-inner {
 		position: relative;
 		z-index: 1;
-		max-width: min(840px, var(--rail-width));
+		max-width: min(980px, var(--rail-width));
 		height: 68px;
 		margin: 0 auto;
 		padding: 0 24px;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 24px;
+		gap: 20px;
 	}
 
 	.brand {
@@ -396,10 +426,11 @@
 		align-items: center;
 		justify-content: center;
 		height: 36px;
-		padding: 0 14px;
+		padding: 0 12px;
 		border-radius: 12px;
 		font-size: 0.9375rem;
 		font-weight: 500;
+		white-space: nowrap;
 		color: var(--text-muted);
 		background-color: transparent;
 		transition:
@@ -613,6 +644,17 @@
 
 	.mobile-social-link:hover {
 		color: var(--text-primary);
+	}
+
+	@media (max-width: 960px) {
+		.nav {
+			gap: 2px;
+		}
+
+		.nav-link {
+			padding: 0 9px;
+			font-size: 0.875rem;
+		}
 	}
 
 	@media (max-width: 768px) {

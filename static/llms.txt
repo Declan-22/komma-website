@@ -36,8 +36,28 @@ Komma runs 100% locally on your own hardware using native Rust and GPUI. It uplo
 - [Download](https://komma.so/download)
 - [Pricing](https://komma.so/pricing)
 - [Models](https://komma.so/models)
+- [Comparisons](https://komma.so/vs)
+- [Use Cases](https://komma.so/use-cases)
 - [Security](https://komma.so/security)
 - [Privacy Policy](https://komma.so/privacy)
 - [Terms of Service](https://komma.so/terms)
 - [Blog](https://komma.so/blog)
 - [Support](https://komma.so/support)
+
+## Comparisons
+
+- [All Comparisons](https://komma.so/vs): Side-by-side comparisons against cloud dictation tools and bot-based meeting recorders.
+- [Komma vs Otter.ai](https://komma.so/vs/otter-ai): Offline, bot-free local meeting notes and voice typing for $39 one-time vs Otter.ai’s cloud subscription and OtterPilot bot.
+- [Komma vs Fireflies.ai](https://komma.so/vs/fireflies-ai): Native local capture with 0 KB cloud upload and no Fred meeting bot for $39 one-time.
+- [Komma vs Granola](https://komma.so/vs/granola): Bot-free rough-notes synthesis running 100% locally on Windows and macOS with voice typing included.
+- [Komma vs Wispr Flow](https://komma.so/vs/wispr-flow): 100% offline system-wide voice typing plus local meeting notes for $39 one-time vs monthly cloud dictation.
+- [Komma vs Superwhisper](https://komma.so/vs/superwhisper): Native Windows and macOS offline dictation plus local AI meeting notes and speaker diarization for $39 one-time.
+
+## Use Cases
+
+- [All Use Cases](https://komma.so/use-cases): Role-based workflows for private offline voice typing and bot-free local AI meeting notes.
+- [Komma for Lawyers & Legal Teams](https://komma.so/use-cases/lawyers): Protect attorney-client privilege with 0 KB cloud upload, bot-free capture, and verbatim citations.
+- [Komma for Doctors & Clinicians](https://komma.so/use-cases/doctors): Local voice typing into desktop apps and private session notes with 0 KB cloud upload.
+- [Komma for Software Engineers](https://komma.so/use-cases/engineers): Native Rust + GPUI (~30 MB idle RAM) dictation into IDEs and bot-free architecture review notes.
+- [Komma for Journalists & Reporters](https://komma.so/use-cases/journalists): Air-gapped interview transcription, source protection, and verbatim quote citations.
+- [Komma for Academic & UX Researchers](https://komma.so/use-cases/researchers): Local qualitative interview transcription, speaker memory, and verbatim citations for $39 one-time.
