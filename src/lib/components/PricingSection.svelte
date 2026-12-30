@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Tooltip from '#lib/components/Tooltip.svelte';
+
 	let { standalone = false }: { standalone?: boolean } = $props();
 
 	type FeatureIcon = 'voice' | 'notes' | 'diarization' | 'calendar' | 'platform' | 'updates';
@@ -120,7 +122,11 @@
 						</span>
 					</div>
 
-					<a href="/api/checkout" class="card-cta">Purchase</a>
+					<div class="card-cta-wrap">
+						<Tooltip text="Komma is almost ready for download" delay={80}>
+							<button type="button" class="card-cta blocked" aria-disabled="true">Purchase</button>
+						</Tooltip>
+					</div>
 
 					<ul class="features-list">
 						{#each INCLUDED_FEATURES as feat (feat.label)}
@@ -437,8 +443,16 @@
 		color: var(--text-primary);
 	}
 
-	.card-cta {
+	.card-cta-wrap {
 		margin-top: 26px;
+		width: 100%;
+	}
+
+	.card-cta-wrap :global(.tooltip-root) {
+		width: 100%;
+	}
+
+	.card-cta {
 		width: 100%;
 		height: 44px;
 		border-radius: 13px;
@@ -454,12 +468,15 @@
 			transform 160ms ease;
 	}
 
-	.card-cta:hover {
-		filter: brightness(1.1);
+	.card-cta.blocked {
+		opacity: 0.72;
+		cursor: not-allowed;
 	}
 
-	.card-cta:active {
-		transform: scale(0.99);
+	.card-cta.blocked:hover,
+	.card-cta.blocked:active {
+		filter: none;
+		transform: none;
 	}
 
 	@media (prefers-color-scheme: dark) {
