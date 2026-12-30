@@ -21,7 +21,13 @@
 		<h1 class="page-title">Support</h1>
 		<p class="empty-state">
 			Support documentation is coming soon. Need help now? Email
-			<a href="mailto:support@komma.so" class="support-link">support@komma.so</a>.
+			<a href="mailto:support@komma.so" class="support-link">support@komma.so</a> or join our
+			<a
+				href="https://discord.gg/4KpVJ7TFXc"
+				target="_blank"
+				rel="noopener noreferrer"
+				class="support-link">Discord server</a
+			>.
 		</p>
 	</div>
 </article>
