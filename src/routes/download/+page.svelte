@@ -103,6 +103,16 @@
 		name="description"
 		content="Download Komma for Windows and macOS. Start your 7-day free trial with offline voice typing, local meeting notes, and live speaker diarization."
 	/>
+	<meta property="og:title" content="Download Komma" />
+	<meta
+		property="og:description"
+		content="Download Komma for Windows and macOS. Start your 7-day free trial with offline voice typing, local meeting notes, and live speaker diarization."
+	/>
+	<meta name="twitter:title" content="Download Komma" />
+	<meta
+		name="twitter:description"
+		content="Download Komma for Windows and macOS. Start your 7-day free trial with offline voice typing, local meeting notes, and live speaker diarization."
+	/>
 	<svelte:element this={'script'} type="application/ld+json">{jsonLd}</svelte:element>
 </svelte:head>
 

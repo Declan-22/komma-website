@@ -99,6 +99,16 @@
 		name="description"
 		content="Komma is a $39 one-time purchase for Windows and macOS. Includes offline voice typing, unlimited local meeting notes, live speaker diarization, calendar sync, 2 personal computers, and a 7-day free trial."
 	/>
+	<meta property="og:title" content="Pricing | Komma" />
+	<meta
+		property="og:description"
+		content="$39 one-time purchase for Windows and macOS. Up to 2 personal computers, 1 year of updates, and a 7-day free trial."
+	/>
+	<meta name="twitter:title" content="Pricing | Komma" />
+	<meta
+		name="twitter:description"
+		content="$39 one-time purchase for Windows and macOS. Up to 2 personal computers, 1 year of updates, and a 7-day free trial."
+	/>
 	<svelte:element this={'script'} type="application/ld+json">{jsonLd}</svelte:element>
 </svelte:head>
 

@@ -83,8 +83,8 @@
 			<ul>
 				<li>
 					<strong>Report a Vulnerability:</strong> If you discover a security issue in the Komma
-					application or website, please contact us directly on
-					<a href="https://x.com/komma_so" target="_blank" rel="noopener noreferrer">X (@komma_so)</a>.
+					application or website, please email us directly at
+					<a href="mailto:support@komma.so">support@komma.so</a>.
 				</li>
 				<li>
 					<strong>Prompt Response:</strong> We review every security report promptly and work to verify

@@ -4,6 +4,16 @@
 		name="description"
 		content="Updates, release notes, and engineering essays from the Komma team."
 	/>
+	<meta property="og:title" content="Blog | Komma" />
+	<meta
+		property="og:description"
+		content="Updates, release notes, and engineering essays from the Komma team."
+	/>
+	<meta name="twitter:title" content="Blog | Komma" />
+	<meta
+		name="twitter:description"
+		content="Updates, release notes, and engineering essays from the Komma team."
+	/>
 </svelte:head>
 
 <article class="empty-page">

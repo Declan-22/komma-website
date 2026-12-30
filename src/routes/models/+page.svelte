@@ -102,6 +102,16 @@
 		name="description"
 		content="Explore the local on-device models inside Komma: Parakeet TDT 0.6B v3, Cohere Transcribe 2.0 Nano, PyAnnote + WeSpeaker diarization, and fine-tuned Komma Brief and Jot note models."
 	/>
+	<meta property="og:title" content="Models | Komma" />
+	<meta
+		property="og:description"
+		content="On-device transcription, speaker diarization, and fine-tuned meeting note models running locally via Vulkan and Metal."
+	/>
+	<meta name="twitter:title" content="Models | Komma" />
+	<meta
+		name="twitter:description"
+		content="On-device transcription, speaker diarization, and fine-tuned meeting note models running locally via Vulkan and Metal."
+	/>
 	<svelte:element this={'script'} type="application/ld+json">{jsonLd}</svelte:element>
 </svelte:head>
 

@@ -27,6 +27,7 @@
 				'@type': 'Organization',
 				name: 'Komma',
 				url: 'https://komma.so',
+				logo: 'https://komma.so/og-banner.png',
 				sameAs: ['https://x.com/komma_so']
 			},
 			{
@@ -47,8 +48,16 @@
 	<meta property="og:site_name" content="Komma" />
 	<meta property="og:type" content="website" />
 	<meta property="og:url" content={canonicalUrl} />
-	<meta name="twitter:card" content="summary" />
+	<meta property="og:image" content="https://komma.so/og-banner.png" />
+	<meta property="og:image:secure_url" content="https://komma.so/og-banner.png" />
+	<meta property="og:image:type" content="image/png" />
+	<meta property="og:image:width" content="1600" />
+	<meta property="og:image:height" content="840" />
+	<meta property="og:image:alt" content="Komma: Offline voice typing and local AI meeting notes" />
+	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:site" content="@komma_so" />
+	<meta name="twitter:image" content="https://komma.so/og-banner.png" />
+	<meta name="twitter:image:alt" content="Komma: Offline voice typing and local AI meeting notes" />
 	<svelte:element this={'script'} type="application/ld+json">{siteStructuredData}</svelte:element>
 </svelte:head>
 

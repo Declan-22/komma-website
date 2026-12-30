@@ -96,8 +96,8 @@
 					time directly inside Komma or by removing your local data directory.
 				</li>
 				<li>
-					<strong>Contact Us:</strong> If you have questions about this Privacy Policy, reach out on
-					<a href="https://x.com/komma_so" target="_blank" rel="noopener noreferrer">X (@komma_so)</a>.
+					<strong>Contact Us:</strong> If you have questions about this Privacy Policy, email us at
+					<a href="mailto:support@komma.so">support@komma.so</a>.
 				</li>
 			</ul>
 		</div>

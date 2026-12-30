@@ -4,12 +4,25 @@
 		name="description"
 		content="Help, troubleshooting, and licensing support for Komma on Windows and macOS."
 	/>
+	<meta property="og:title" content="Support | Komma" />
+	<meta
+		property="og:description"
+		content="Help, troubleshooting, and licensing support for Komma on Windows and macOS."
+	/>
+	<meta name="twitter:title" content="Support | Komma" />
+	<meta
+		name="twitter:description"
+		content="Help, troubleshooting, and licensing support for Komma on Windows and macOS."
+	/>
 </svelte:head>
 
 <article class="empty-page">
 	<div class="empty-inner">
 		<h1 class="page-title">Support</h1>
-		<p class="empty-state">Support documentation is coming soon.</p>
+		<p class="empty-state">
+			Support documentation is coming soon. Need help now? Email
+			<a href="mailto:support@komma.so" class="support-link">support@komma.so</a>.
+		</p>
 	</div>
 </article>
 
@@ -45,6 +58,12 @@
 		font-weight: 450;
 		line-height: 1.6;
 		color: var(--text-muted);
+	}
+
+	.support-link {
+		color: var(--text-primary);
+		text-decoration: underline;
+		text-underline-offset: 3px;
 	}
 
 	@media (max-width: 768px) {

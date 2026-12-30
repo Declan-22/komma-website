@@ -15,6 +15,8 @@
 	<meta name="description" content={intro} />
 	<meta property="og:title" content="{title} | Komma" />
 	<meta property="og:description" content={intro} />
+	<meta name="twitter:title" content="{title} | Komma" />
+	<meta name="twitter:description" content={intro} />
 </svelte:head>
 
 <div class="legal-wrap">
