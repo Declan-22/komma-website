@@ -1,17 +1,17 @@
 export type DesktopOs = 'macos' | 'windows' | 'linux';
 
 /** Flip to `true` once your first release is live on Cloudflare R2 (`releases.komma.so`). */
-export const DOWNLOADS_LIVE = false;
+export const DOWNLOADS_LIVE = true;
 
 export const RELEASES_BASE_URL = 'https://releases.komma.so';
 
 export const DOWNLOAD_URLS = {
-	macosArm64: `${RELEASES_BASE_URL}/latest/Komma-macos-arm64.dmg`,
-	macosX64: `${RELEASES_BASE_URL}/latest/Komma-macos-x64.dmg`,
-	windowsX64: `${RELEASES_BASE_URL}/latest/Komma-Setup-windows-x64.exe`,
-	windowsArm64: `${RELEASES_BASE_URL}/latest/Komma-Setup-windows-arm64.exe`,
-	linuxX64: `${RELEASES_BASE_URL}/latest/Komma-linux-x64.tar.gz`,
-	linuxArm64: `${RELEASES_BASE_URL}/latest/Komma-linux-arm64.tar.gz`,
+	macosArm64: '/api/download/macos-arm64',
+	macosX64: '/api/download/macos-x64',
+	windowsX64: '/api/download/windows-x64',
+	windowsArm64: '/api/download/windows-arm64',
+	linuxX64: '/api/download/linux-x64',
+	linuxArm64: '/api/download/linux-arm64',
 	linuxInstallScript: `${RELEASES_BASE_URL}/install.sh`
 } as const;
 

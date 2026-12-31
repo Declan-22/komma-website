@@ -219,17 +219,9 @@
 			>
 				Pricing
 			</a>
-			<Tooltip text="Komma is almost ready for download" delay={80}>
-				<button
-					type="button"
-					class="mobile-nav-item"
-					aria-disabled="true"
-					style="opacity: 0.55; cursor: not-allowed;"
-					tabindex={menuOpen ? 0 : -1}
-				>
-					Download
-				</button>
-			</Tooltip>
+			<a href="/download" class="mobile-nav-item" onclick={closeMenu} tabindex={menuOpen ? 0 : -1}>
+				Download
+			</a>
 		</nav>
 
 		<div class="mobile-divider" role="separator"></div>
