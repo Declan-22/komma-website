@@ -54,13 +54,15 @@ function createMockAnalytics() {
 async function runThroughHook(
 	request: Request,
 	platform: App.Platform | undefined,
-	resolver: () => Promise<Response> | Response
+	resolver: () => Promise<Response> | Response,
+	routeId?: string | null
 ): Promise<Response> {
 	const url = new URL(request.url);
 	const event = {
 		request,
 		url,
 		platform,
+		...(routeId !== undefined ? { route: { id: routeId } } : {}),
 		getClientAddress: () => '127.0.0.1'
 	} as unknown as Parameters<typeof handle>[0]['event'];
 
@@ -989,5 +991,237 @@ test('GET /api/download/[target] cannot bypass 30-request rate limit by rotating
 			} as unknown as Parameters<typeof downloadGet>[0])
 		);
 		assert.equal(response.status, 429);
+	}
+});
+
+test('percent-encoded /api/%74rial shares the trial rate-limit bucket with /api/trial', async () => {
+	resetInMemoryRateLimiter();
+	const { kv } = createMockKv();
+	const platform: App.Platform = {
+		env: {
+			KOMMA_TRIALS: kv,
+			KOMMA_TRIAL_SECRET: 'test-trial-secret'
+		}
+	};
+
+	for (let i = 1; i <= RATE_LIMIT_POLICIES.trial.limit; i++) {
+		const request = new Request('https://komma.so/api/trial', {
+			method: 'POST',
+			headers: {
+				'content-type': 'application/json',
+				'cf-connecting-ip': '203.0.113.71'
+			},
+			body: JSON.stringify({ machine_id: String(i).padStart(32, '0') })
+		});
+		const response = await runThroughHook(
+			request,
+			platform,
+			() =>
+				trialPost({
+					request,
+					platform
+				} as unknown as Parameters<typeof trialPost>[0]),
+			'/api/trial'
+		);
+		assert.equal(response.status, 200);
+	}
+
+	// Encoded path with route.id === null (decoded pathname fallback) returns 429.
+	const encodedFallbackReq = new Request('https://komma.so/api/%74rial', {
+		method: 'POST',
+		headers: {
+			'content-type': 'application/json',
+			'cf-connecting-ip': '203.0.113.71'
+		},
+		body: JSON.stringify({ machine_id: '9'.repeat(32) })
+	});
+	const encodedFallbackRes = await runThroughHook(
+		encodedFallbackReq,
+		platform,
+		() =>
+			trialPost({
+				request: encodedFallbackReq,
+				platform
+			} as unknown as Parameters<typeof trialPost>[0]),
+		null
+	);
+	assert.equal(encodedFallbackRes.status, 429);
+
+	// Encoded path with matched route.id === '/api/trial' also returns 429.
+	const encodedRouteReq = new Request('https://komma.so/api/%74rial', {
+		method: 'POST',
+		headers: {
+			'content-type': 'application/json',
+			'cf-connecting-ip': '203.0.113.71'
+		},
+		body: JSON.stringify({ machine_id: '8'.repeat(32) })
+	});
+	const encodedRouteRes = await runThroughHook(
+		encodedRouteReq,
+		platform,
+		() =>
+			trialPost({
+				request: encodedRouteReq,
+				platform
+			} as unknown as Parameters<typeof trialPost>[0]),
+		'/api/trial'
+	);
+	assert.equal(encodedRouteRes.status, 429);
+});
+
+test('percent-encoded /api/%63heckout shares the checkout rate-limit bucket with /api/checkout', async (t) => {
+	resetInMemoryRateLimiter();
+	const originalFetch = globalThis.fetch;
+	let polarCreateCalls = 0;
+
+	globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+		const req = input instanceof Request ? input : new Request(input, init);
+		const url = new URL(req.url);
+		if (req.method === 'POST' && url.pathname === '/v1/checkouts/') {
+			polarCreateCalls += 1;
+			return new Response(
+				JSON.stringify({
+					id: `chk_encoded_${polarCreateCalls}`,
+					url: `https://checkout.polar.sh/chk_encoded_${polarCreateCalls}`
+				}),
+				{ status: 200, headers: { 'content-type': 'application/json' } }
+			);
+		}
+		throw new Error(`Unexpected Polar API request: ${req.method} ${url.toString()}`);
+	}) as typeof fetch;
+
+	t.after(() => {
+		globalThis.fetch = originalFetch;
+	});
+
+	const platform: App.Platform = {
+		env: {
+			POLAR_ACCESS_TOKEN: 'polar_test_token',
+			POLAR_PRODUCT_ID: '11111111-2222-3333-4444-555555555555'
+		}
+	};
+
+	for (let i = 1; i <= RATE_LIMIT_POLICIES.checkout.limit; i++) {
+		const request = new Request('https://komma.so/api/checkout', {
+			method: 'GET',
+			headers: { 'cf-connecting-ip': '203.0.113.72' }
+		});
+		const response = await runThroughHook(
+			request,
+			platform,
+			() =>
+				checkoutGet({
+					request,
+					platform
+				} as unknown as Parameters<typeof checkoutGet>[0]),
+			'/api/checkout'
+		);
+		assert.equal(response.status, 302);
+	}
+
+	const encodedFallbackReq = new Request('https://komma.so/api/%63heckout', {
+		method: 'GET',
+		headers: { 'cf-connecting-ip': '203.0.113.72' }
+	});
+	const encodedFallbackRes = await runThroughHook(
+		encodedFallbackReq,
+		platform,
+		() =>
+			checkoutGet({
+				request: encodedFallbackReq,
+				platform
+			} as unknown as Parameters<typeof checkoutGet>[0]),
+		null
+	);
+	assert.equal(encodedFallbackRes.status, 429);
+
+	const encodedRouteReq = new Request('https://komma.so/api/%63heckout', {
+		method: 'GET',
+		headers: { 'cf-connecting-ip': '203.0.113.72' }
+	});
+	const encodedRouteRes = await runThroughHook(
+		encodedRouteReq,
+		platform,
+		() =>
+			checkoutGet({
+				request: encodedRouteReq,
+				platform
+			} as unknown as Parameters<typeof checkoutGet>[0]),
+		'/api/checkout'
+	);
+	assert.equal(encodedRouteRes.status, 429);
+	assert.equal(polarCreateCalls, RATE_LIMIT_POLICIES.checkout.limit);
+});
+
+test('percent-encoded /api/%64ownload/windows-x64 shares the download rate-limit bucket with /api/download/windows-x64', async () => {
+	resetInMemoryRateLimiter();
+
+	for (let i = 0; i < RATE_LIMIT_POLICIES.download.limit; i++) {
+		const request = new Request('https://komma.so/api/download/windows-x64', {
+			method: 'GET',
+			headers: { 'cf-connecting-ip': '203.0.113.73' }
+		});
+		const response = await runThroughHook(
+			request,
+			{ env: {} },
+			() =>
+				downloadGet({
+					params: { target: 'windows-x64' },
+					platform: undefined,
+					request
+				} as unknown as Parameters<typeof downloadGet>[0]),
+			'/api/download/[target]'
+		);
+		assert.equal(response.status, 302);
+	}
+
+	const encodedFallbackReq = new Request('https://komma.so/api/%64ownload/windows-x64', {
+		method: 'GET',
+		headers: { 'cf-connecting-ip': '203.0.113.73' }
+	});
+	const encodedFallbackRes = await runThroughHook(
+		encodedFallbackReq,
+		{ env: {} },
+		() =>
+			downloadGet({
+				params: { target: 'windows-x64' },
+				platform: undefined,
+				request: encodedFallbackReq
+			} as unknown as Parameters<typeof downloadGet>[0]),
+		null
+	);
+	assert.equal(encodedFallbackRes.status, 429);
+
+	const encodedRouteReq = new Request('https://komma.so/api/%64ownload/windows-x64', {
+		method: 'GET',
+		headers: { 'cf-connecting-ip': '203.0.113.73' }
+	});
+	const encodedRouteRes = await runThroughHook(
+		encodedRouteReq,
+		{ env: {} },
+		() =>
+			downloadGet({
+				params: { target: 'windows-x64' },
+				platform: undefined,
+				request: encodedRouteReq
+			} as unknown as Parameters<typeof downloadGet>[0]),
+		'/api/download/[target]'
+	);
+	assert.equal(encodedRouteRes.status, 429);
+});
+
+test('hooks.server.ts handles malformed percent-encoding without throwing', async () => {
+	resetInMemoryRateLimiter();
+	const malformedPaths = ['/%E0%A4%A', '/api/%E0%A4%A', '/api/%64ownload/%E0%A4%A'];
+
+	for (const path of malformedPaths) {
+		const request = new Request(`https://komma.so${path}`, { method: 'GET' });
+		const response = await runThroughHook(
+			request,
+			undefined,
+			() => new Response('ok', { status: 200 }),
+			null
+		);
+		assert.equal(response.status, 200, `expected 200 for ${path}`);
 	}
 });
