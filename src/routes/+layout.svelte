@@ -21,7 +21,11 @@
 	import paperTopRight from '#lib/assets/paper-top-right.png';
 	import Topbar from '#lib/components/Topbar.svelte';
 	import Footer from '#lib/components/Footer.svelte';
-	import { buildSiteGraph, serializeJsonLd } from '#lib/seo/structuredData.js';
+	import {
+		buildSiteGraph,
+		serializeJsonLd,
+		shouldEmitIndexableHeadMetadata
+	} from '#lib/seo/structuredData.js';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -112,6 +116,14 @@
 		`https://komma.so${page.url.pathname === '/' ? '/' : page.url.pathname.replace(/\/$/, '')}`
 	);
 
+	let emitIndexableHeadMetadata = $derived(
+		shouldEmitIndexableHeadMetadata({
+			pathname: page.url.pathname,
+			routeId: page.route.id,
+			error: page.error
+		})
+	);
+
 	let isBlogArticle = $derived(page.route.id === '/blog/[slug]' && !page.error);
 
 	const siteStructuredData = serializeJsonLd(buildSiteGraph());
@@ -120,7 +132,9 @@
 <svelte:head>
 	<title>Komma | Offline Voice Typing &amp; Local AI Meeting Notes</title>
 	<link rel="icon" href={kommaLogo} />
-	<link rel="canonical" href={canonicalUrl} />
+	{#if emitIndexableHeadMetadata}
+		<link rel="canonical" href={canonicalUrl} />
+	{/if}
 	<link
 		rel="alternate"
 		type="application/rss+xml"
@@ -128,7 +142,9 @@
 		href="https://komma.so/rss.xml"
 	/>
 	<meta property="og:site_name" content="Komma" />
-	<meta property="og:url" content={canonicalUrl} />
+	{#if emitIndexableHeadMetadata}
+		<meta property="og:url" content={canonicalUrl} />
+	{/if}
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:site" content="@komma_so" />
 	{#if !isBlogArticle}
@@ -142,7 +158,9 @@
 		<meta name="twitter:image" content="https://komma.so/og-banner.png" />
 		<meta name="twitter:image:alt" content="Komma: Offline voice typing and local AI meeting notes" />
 	{/if}
-	<svelte:element this={'script'} type="application/ld+json">{siteStructuredData}</svelte:element>
+	{#if emitIndexableHeadMetadata}
+		<svelte:element this={'script'} type="application/ld+json">{siteStructuredData}</svelte:element>
+	{/if}
 </svelte:head>
 
 <div class="site-shell">

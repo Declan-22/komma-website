@@ -5,20 +5,32 @@ Disallow: /success
 
 User-agent: GPTBot
 Allow: /
+Disallow: /api/
+Disallow: /success
 
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /api/
+Disallow: /success
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /api/
+Disallow: /success
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /api/
+Disallow: /success
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /api/
+Disallow: /success
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /api/
+Disallow: /success
 
 Sitemap: https://komma.so/sitemap.xml
