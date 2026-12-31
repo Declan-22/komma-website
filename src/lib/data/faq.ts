@@ -1,9 +1,14 @@
+import type { FaqEntry } from '../seo/structuredData.ts';
+
 export interface HomeFaqItem {
 	id: string;
 	question: string;
 	answer: string;
 	links?: boolean;
 }
+
+export const HOME_FAQ_PRIVACY_SECURITY_SUFFIX =
+	'See our Privacy Policy and Security pages for full details.';
 
 export const HOME_FAQ_ITEMS: readonly HomeFaqItem[] = [
 	{
@@ -44,3 +49,12 @@ export const HOME_FAQ_ITEMS: readonly HomeFaqItem[] = [
 			'Komma runs natively on Windows 10 and 11 as well as macOS (Apple Silicon and Intel). Your voice typing shortcut works system-wide across every desktop app, or copies straight to your clipboard when no text field is focused.'
 	}
 ];
+
+export function getHomeFaqStructuredDataEntries(
+	items: readonly HomeFaqItem[] = HOME_FAQ_ITEMS
+): FaqEntry[] {
+	return items.map((item) => ({
+		question: item.question,
+		answer: item.links ? `${item.answer} ${HOME_FAQ_PRIVACY_SECURITY_SUFFIX}` : item.answer
+	}));
+}

@@ -5,6 +5,17 @@ export const ORGANIZATION_ID = `${SITE_ORIGIN}/#organization`;
 export const WEBSITE_ID = `${SITE_ORIGIN}/#website`;
 export const SOFTWARE_ID = `${SITE_ORIGIN}/#software`;
 export const ORGANIZATION_LOGO_URL = `${SITE_ORIGIN}/komma-logo.png`;
+export const SITE_OG_IMAGE_URL = `${SITE_ORIGIN}/og-banner.png`;
+
+export interface ImageObjectSchema {
+	'@type': 'ImageObject';
+	url: string;
+}
+
+export const ORGANIZATION_LOGO: ImageObjectSchema = {
+	'@type': 'ImageObject',
+	url: ORGANIZATION_LOGO_URL
+};
 
 export const SOFTWARE_OPERATING_SYSTEM = 'Windows 10, Windows 11, macOS 13+';
 
@@ -36,7 +47,7 @@ export interface OrganizationSchema {
 	'@id': string;
 	name: string;
 	url: string;
-	logo: string;
+	logo: ImageObjectSchema;
 	sameAs: string[];
 }
 
@@ -123,6 +134,7 @@ export interface CollectionPageOptions {
 	name: string;
 	description: string;
 	pathname: string;
+	about?: SchemaIdRef | Record<string, unknown>;
 	mainEntity?: Record<string, unknown>;
 }
 
@@ -133,6 +145,7 @@ export interface CollectionPageSchema {
 	name: string;
 	description: string;
 	isPartOf: SchemaIdRef;
+	about?: SchemaIdRef | Record<string, unknown>;
 	mainEntity?: Record<string, unknown>;
 }
 
@@ -211,7 +224,7 @@ export function buildOrganization(): OrganizationSchema {
 		'@id': ORGANIZATION_ID,
 		name: 'Komma',
 		url: SITE_ORIGIN,
-		logo: ORGANIZATION_LOGO_URL,
+		logo: { ...ORGANIZATION_LOGO },
 		sameAs: ['https://x.com/komma_so']
 	};
 }
@@ -324,6 +337,10 @@ export function buildCollectionPage(options: CollectionPageOptions): CollectionP
 		description: options.description,
 		isPartOf: { '@id': WEBSITE_ID }
 	};
+
+	if (options.about) {
+		schema.about = options.about;
+	}
 
 	if (options.mainEntity) {
 		schema.mainEntity = options.mainEntity;

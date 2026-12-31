@@ -1,34 +1,9 @@
 <script lang="ts">
 	import kommaModelsGraphic from '#lib/assets/kommagraphicmodels.png';
 	import { MODEL_GROUPS } from '#lib/data/models.ts';
-	import {
-		ORGANIZATION_ID,
-		SITE_ORIGIN,
-		WEBSITE_ID,
-		buildBreadcrumbList,
-		buildSoftwareApplication,
-		serializeJsonLd
-	} from '#lib/seo/structuredData.js';
+	import { buildModelsStructuredData } from '#lib/data/seo.js';
 
-	const jsonLd = serializeJsonLd({
-		'@context': 'https://schema.org',
-		'@graph': [
-			{
-				'@type': 'TechArticle',
-				headline: 'Komma Local AI Models',
-				description:
-					'On-device speech recognition, speaker diarization, and note enhancement models supported by Komma on Windows and macOS.',
-				url: `${SITE_ORIGIN}/models`,
-				isPartOf: { '@id': WEBSITE_ID },
-				publisher: { '@id': ORGANIZATION_ID },
-				about: buildSoftwareApplication()
-			},
-			buildBreadcrumbList([
-				{ name: 'Home', href: '/' },
-				{ name: 'Models', href: '/models' }
-			])
-		]
-	});
+	const jsonLd = buildModelsStructuredData();
 </script>
 
 <svelte:head>
