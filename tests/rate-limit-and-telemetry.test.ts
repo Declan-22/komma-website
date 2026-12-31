@@ -136,6 +136,7 @@ test('POST /api/trial isolates rate limits per cf-connecting-ip and honors Cloud
 	const platform: App.Platform = {
 		env: {
 			KOMMA_TRIALS: kv,
+			KOMMA_TRIAL_SECRET: 'test-trial-secret',
 			TRIAL_RATE_LIMITER: mockLimiter
 		}
 	};
@@ -170,7 +171,7 @@ test('POST /api/trial isolates rate limits per cf-connecting-ip and honors Cloud
 	]);
 });
 
-test('POST /api/trial degrades safely when KOMMA_TRIALS KV throws quota errors', async () => {
+test('POST /api/trial fails closed with 503 when KOMMA_TRIALS kv.get throws', async () => {
 	const failingKv: KVNamespaceLike = {
 		async get() {
 			throw new Error('KV put/get limit exceeded for the day');
@@ -197,6 +198,156 @@ test('POST /api/trial degrades safely when KOMMA_TRIALS KV throws quota errors',
 		}
 	} as unknown as Parameters<typeof trialPost>[0]);
 
+	assert.equal(response.status, 503);
+	assert.equal(response.headers.get('cache-control'), 'no-store');
+	assert.equal(response.headers.get('retry-after'), '60');
+	const body = (await response.json()) as Record<string, unknown>;
+	assert.equal(body.error, 'Trial service temporarily unavailable');
+	assert.equal(body.sig, undefined);
+	assert.equal(body.expired, undefined);
+});
+
+test('POST /api/trial fails closed with 503 when KOMMA_TRIALS kv.put throws', async () => {
+	const failingPutKv: KVNamespaceLike = {
+		async get() {
+			return null;
+		},
+		async put() {
+			throw new Error('KV put limit exceeded for the day');
+		}
+	};
+
+	const request = new Request('https://komma.so/api/trial', {
+		method: 'POST',
+		headers: { 'content-type': 'application/json' },
+		body: JSON.stringify({ machine_id: 'c'.repeat(32) })
+	});
+
+	const response = await trialPost({
+		request,
+		platform: {
+			env: {
+				KOMMA_TRIALS: failingPutKv,
+				KOMMA_TRIAL_SECRET: 'quota-fallback-secret'
+			}
+		}
+	} as unknown as Parameters<typeof trialPost>[0]);
+
+	assert.equal(response.status, 503);
+	assert.equal(response.headers.get('cache-control'), 'no-store');
+	assert.equal(response.headers.get('retry-after'), '60');
+	const body = (await response.json()) as Record<string, unknown>;
+	assert.equal(body.error, 'Trial service temporarily unavailable');
+	assert.equal(body.sig, undefined);
+});
+
+test('POST /api/trial fails closed with 503 when KOMMA_TRIALS binding is missing', async () => {
+	const request = new Request('https://komma.so/api/trial', {
+		method: 'POST',
+		headers: { 'content-type': 'application/json' },
+		body: JSON.stringify({ machine_id: 'd'.repeat(32) })
+	});
+
+	const response = await trialPost({
+		request,
+		platform: {
+			env: {
+				KOMMA_TRIAL_SECRET: 'quota-fallback-secret'
+			}
+		}
+	} as unknown as Parameters<typeof trialPost>[0]);
+
+	assert.equal(response.status, 503);
+	assert.equal(response.headers.get('cache-control'), 'no-store');
+	assert.equal(response.headers.get('retry-after'), '60');
+	const body = (await response.json()) as Record<string, unknown>;
+	assert.equal(body.error, 'Trial service temporarily unavailable');
+	assert.equal(body.sig, undefined);
+});
+
+test('POST /api/trial fails closed with 503 when KOMMA_TRIAL_SECRET is missing', async () => {
+	const { kv, getCalls, putCalls } = createMockKv();
+	const request = new Request('https://komma.so/api/trial', {
+		method: 'POST',
+		headers: { 'content-type': 'application/json' },
+		body: JSON.stringify({ machine_id: 'e'.repeat(32) })
+	});
+
+	const response = await trialPost({
+		request,
+		platform: {
+			env: {
+				KOMMA_TRIALS: kv
+			}
+		}
+	} as unknown as Parameters<typeof trialPost>[0]);
+
+	assert.equal(response.status, 503);
+	assert.equal(response.headers.get('cache-control'), 'no-store');
+	assert.equal(response.headers.get('retry-after'), '60');
+	const body = (await response.json()) as Record<string, unknown>;
+	assert.equal(body.error, 'Trial service temporarily unavailable');
+	assert.equal(body.sig, undefined);
+	assert.equal(getCalls.length, 0);
+	assert.equal(putCalls.length, 0);
+});
+
+test('POST /api/trial fails closed with 503 when KOMMA_TRIALS contains a corrupted anchor value', async () => {
+	const machineId = 'f'.repeat(32);
+	const kvKey = `trial:v1:${machineId}`;
+
+	for (const corruptedValue of ['', 'not-a-timestamp', '0', '-42', '12345abc']) {
+		const { kv, store, putCalls } = createMockKv();
+		store.set(kvKey, corruptedValue);
+
+		const request = new Request('https://komma.so/api/trial', {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ machine_id: machineId })
+		});
+
+		const response = await trialPost({
+			request,
+			platform: {
+				env: {
+					KOMMA_TRIALS: kv,
+					KOMMA_TRIAL_SECRET: 'test-trial-secret'
+				}
+			}
+		} as unknown as Parameters<typeof trialPost>[0]);
+
+		assert.equal(response.status, 503);
+		assert.equal(response.headers.get('cache-control'), 'no-store');
+		assert.equal(response.headers.get('retry-after'), '60');
+		const body = (await response.json()) as Record<string, unknown>;
+		assert.equal(body.error, 'Trial service temporarily unavailable');
+		assert.equal(body.sig, undefined);
+		assert.equal(putCalls.length, 0);
+	}
+});
+
+test('POST /api/trial preserves existing expired anchor in healthy KOMMA_TRIALS KV', async () => {
+	const machineId = '1'.repeat(32);
+	const expiredStartedAt = Math.floor(Date.now() / 1000) - 10 * 24 * 60 * 60;
+	const { kv, store, putCalls } = createMockKv();
+	store.set(`trial:v1:${machineId}`, String(expiredStartedAt));
+
+	const request = new Request('https://komma.so/api/trial', {
+		method: 'POST',
+		headers: { 'content-type': 'application/json' },
+		body: JSON.stringify({ machine_id: machineId })
+	});
+
+	const response = await trialPost({
+		request,
+		platform: {
+			env: {
+				KOMMA_TRIALS: kv,
+				KOMMA_TRIAL_SECRET: 'test-trial-secret'
+			}
+		}
+	} as unknown as Parameters<typeof trialPost>[0]);
+
 	assert.equal(response.status, 200);
 	const body = (await response.json()) as {
 		machine_id: string;
@@ -207,10 +358,11 @@ test('POST /api/trial degrades safely when KOMMA_TRIALS KV throws quota errors',
 		sig: string;
 	};
 	assert.equal(body.machine_id, machineId);
-	assert.equal(body.started_at, body.server_now);
-	assert.equal(body.expires_at, body.started_at + 7 * 24 * 60 * 60);
-	assert.equal(body.expired, false);
+	assert.equal(body.started_at, expiredStartedAt);
+	assert.equal(body.expires_at, expiredStartedAt + 7 * 24 * 60 * 60);
+	assert.equal(body.expired, true);
 	assert.equal(body.sig.length, 64);
+	assert.equal(putCalls.length, 0);
 });
 
 test('GET /api/download/[target] writes zero keys to KOMMA_TRIALS and records privacy-first Analytics Engine points', async () => {
