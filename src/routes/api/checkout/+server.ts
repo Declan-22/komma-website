@@ -3,16 +3,14 @@ import { getEnvVar, getPolarClient } from '#lib/server/polar.ts';
 
 export const GET: RequestHandler = async ({ request, platform }) => {
 	const url = new URL(request.url);
-	const queryProducts = url.searchParams.getAll('products').filter(Boolean);
 	const defaultProductId =
 		(await getEnvVar(platform, 'POLAR_PRODUCT_ID')) ?? '5fa4f9c1-eee7-4c39-8dae-c9273fa911c8';
-	const products = queryProducts.length > 0 ? queryProducts : [defaultProductId];
+	const products = [defaultProductId];
 
 	if (products.length === 0) {
 		return Response.json(
 			{
-				error:
-					'Polar checkout is not configured yet. Set POLAR_PRODUCT_ID (or pass ?products=<id>) in environment variables.'
+				error: 'Polar checkout is not configured yet. Set POLAR_PRODUCT_ID in environment variables.'
 			},
 			{ status: 503 }
 		);
@@ -45,8 +43,7 @@ export const GET: RequestHandler = async ({ request, platform }) => {
 			return_url: returnUrl,
 			allow_discount_codes: true,
 			customer_email: url.searchParams.get('customer_email') ?? undefined,
-			customer_ip_address: ipAddress,
-			discount_id: url.searchParams.get('discount_id') ?? undefined
+			customer_ip_address: ipAddress
 		});
 
 		const redirectUrl = new URL(checkout.url);
