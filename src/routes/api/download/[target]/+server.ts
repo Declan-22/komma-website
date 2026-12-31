@@ -1,5 +1,5 @@
 import type { RequestHandler } from './$types';
-import { getEnvVar, getKvNamespace, type KVNamespaceLike } from '#lib/server/polar.ts';
+import { getAnalyticsEngineDataset, getEnvVar } from '#lib/server/polar.ts';
 
 const VALID_TARGETS = [
 	'windows-x64',
@@ -32,16 +32,10 @@ function isValidTarget(value: string): value is DownloadTarget {
 	return (VALID_TARGETS as readonly string[]).includes(value);
 }
 
-async function incrementKey(kv: KVNamespaceLike, key: string): Promise<void> {
-	const current = await kv.get(key);
-	const next = (Number.parseInt(current ?? '0', 10) || 0) + 1;
-	await kv.put(key, String(next));
-}
-
 /**
  * Privacy-first server-side download tracker + redirect.
- * Counts aggregate downloads per platform and per day in Cloudflare KV (no IPs or PII stored),
- * then 302-redirects to the hosted installer binary on releases.komma.so.
+ * Records aggregate download events per platform and day in Cloudflare Workers Analytics Engine
+ * (no IPs or PII stored), then 302-redirects to the hosted installer binary on releases.komma.so.
  */
 export const GET: RequestHandler = async ({ params, platform }) => {
 	const target = (params.target ?? '').toLowerCase();
@@ -60,14 +54,19 @@ export const GET: RequestHandler = async ({ params, platform }) => {
 		);
 	}
 
-	const kv = await getKvNamespace(platform, 'KOMMA_TRIALS');
-	if (kv) {
-		const today = new Date().toISOString().slice(0, 10);
-		await Promise.allSettled([
-			incrementKey(kv, 'downloads:v1:total'),
-			incrementKey(kv, `downloads:v1:target:${target}`),
-			incrementKey(kv, `downloads:v1:day:${today}`)
-		]);
+	try {
+		const analytics = await getAnalyticsEngineDataset(platform, 'DOWNLOAD_ANALYTICS');
+		if (analytics) {
+			const today = new Date().toISOString().slice(0, 10);
+			analytics.writeDataPoint({
+				blobs: [target, today],
+				doubles: [1],
+				indexes: [target]
+			});
+		}
+	} catch (err) {
+		console.error('Failed to record download telemetry:', err);
+		// Never block installer redirects if telemetry fails.
 	}
 
 	return new Response(null, {

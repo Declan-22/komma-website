@@ -1,0 +1,360 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { handle } from '../src/hooks.server.ts';
+import type {
+	AnalyticsEngineDataPoint,
+	AnalyticsEngineDatasetLike,
+	KVNamespaceLike,
+	KVPutOptions,
+	RateLimiterLike
+} from '../src/lib/server/polar.ts';
+import { resetInMemoryRateLimiter } from '../src/lib/server/rate-limit.ts';
+import { GET as downloadGet } from '../src/routes/api/download/[target]/+server.ts';
+import { GET as statsGet } from '../src/routes/api/stats/downloads/+server.ts';
+import { POST as trialPost } from '../src/routes/api/trial/+server.ts';
+
+interface KvPutCall {
+	key: string;
+	value: string;
+	options?: KVPutOptions;
+}
+
+function createMockKv() {
+	const store = new Map<string, string>();
+	const putCalls: KvPutCall[] = [];
+	const getCalls: string[] = [];
+
+	const kv: KVNamespaceLike = {
+		async get(key: string) {
+			getCalls.push(key);
+			return store.get(key) ?? null;
+		},
+		async put(key: string, value: string, options?: KVPutOptions) {
+			putCalls.push({ key, value, options });
+			store.set(key, value);
+		}
+	};
+
+	return { kv, store, putCalls, getCalls };
+}
+
+function createMockAnalytics() {
+	const points: AnalyticsEngineDataPoint[] = [];
+	const dataset: AnalyticsEngineDatasetLike = {
+		writeDataPoint(event?: AnalyticsEngineDataPoint) {
+			if (event) {
+				points.push(event);
+			}
+		}
+	};
+	return { dataset, points };
+}
+
+async function runThroughHook(
+	request: Request,
+	platform: App.Platform | undefined,
+	resolver: () => Promise<Response> | Response
+): Promise<Response> {
+	const url = new URL(request.url);
+	const event = {
+		request,
+		url,
+		platform,
+		getClientAddress: () => '127.0.0.1'
+	} as unknown as Parameters<typeof handle>[0]['event'];
+
+	return handle({
+		event,
+		resolve: async () => resolver()
+	});
+}
+
+test('POST /api/trial enforces per-IP rate limit and sets expirationTtl on every kv.put', async () => {
+	resetInMemoryRateLimiter();
+	const { kv, putCalls } = createMockKv();
+	const platform: App.Platform = {
+		env: {
+			KOMMA_TRIALS: kv,
+			KOMMA_TRIAL_SECRET: 'test-trial-secret'
+		}
+	};
+
+	const statuses: number[] = [];
+	for (let i = 1; i <= 20; i++) {
+		const machineId = String(i).padStart(32, '0');
+		const request = new Request('https://komma.so/api/trial', {
+			method: 'POST',
+			headers: {
+				'content-type': 'application/json',
+				'cf-connecting-ip': '203.0.113.10'
+			},
+			body: JSON.stringify({ machine_id: machineId })
+		});
+
+		const response = await runThroughHook(request, platform, () =>
+			trialPost({
+				request,
+				platform
+			} as unknown as Parameters<typeof trialPost>[0])
+		);
+		statuses.push(response.status);
+
+		if (response.status === 200) {
+			const payload = (await response.json()) as Record<string, unknown>;
+			assert.equal(payload.machine_id, machineId);
+			assert.equal(typeof payload.started_at, 'number');
+			assert.equal(typeof payload.expires_at, 'number');
+			assert.equal(typeof payload.server_now, 'number');
+			assert.equal(payload.expired, false);
+			assert.equal(typeof payload.sig, 'string');
+			assert.ok((payload.sig as string).length === 64);
+		} else {
+			assert.equal(response.status, 429);
+			assert.ok(response.headers.get('retry-after'));
+		}
+	}
+
+	assert.equal(statuses.filter((s) => s === 200).length, 10);
+	assert.equal(statuses.filter((s) => s === 429).length, 10);
+	assert.equal(putCalls.length, 10);
+	for (const call of putCalls) {
+		assert.equal(call.options?.expirationTtl, 180 * 24 * 60 * 60);
+	}
+});
+
+test('POST /api/trial isolates rate limits per cf-connecting-ip and honors Cloudflare rate limiter binding', async () => {
+	resetInMemoryRateLimiter();
+	const seenKeys: string[] = [];
+	const mockLimiter: RateLimiterLike = {
+		async limit({ key }) {
+			seenKeys.push(key);
+			return { success: seenKeys.filter((k) => k === key).length <= 2 };
+		}
+	};
+
+	const { kv } = createMockKv();
+	const platform: App.Platform = {
+		env: {
+			KOMMA_TRIALS: kv,
+			TRIAL_RATE_LIMITER: mockLimiter
+		}
+	};
+
+	const sendFromIp = async (ip: string, idx: number) => {
+		const request = new Request('https://komma.so/api/trial', {
+			method: 'POST',
+			headers: {
+				'content-type': 'application/json',
+				'cf-connecting-ip': ip
+			},
+			body: JSON.stringify({ machine_id: String(idx).padStart(32, 'a') })
+		});
+		return runThroughHook(request, platform, () =>
+			trialPost({
+				request,
+				platform
+			} as unknown as Parameters<typeof trialPost>[0])
+		);
+	};
+
+	assert.equal((await sendFromIp('198.51.100.1', 1)).status, 200);
+	assert.equal((await sendFromIp('198.51.100.1', 2)).status, 200);
+	assert.equal((await sendFromIp('198.51.100.1', 3)).status, 429);
+	// Different IP is still allowed.
+	assert.equal((await sendFromIp('198.51.100.2', 4)).status, 200);
+	assert.deepEqual(seenKeys, [
+		'trial:198.51.100.1',
+		'trial:198.51.100.1',
+		'trial:198.51.100.1',
+		'trial:198.51.100.2'
+	]);
+});
+
+test('POST /api/trial degrades safely when KOMMA_TRIALS KV throws quota errors', async () => {
+	const failingKv: KVNamespaceLike = {
+		async get() {
+			throw new Error('KV put/get limit exceeded for the day');
+		},
+		async put() {
+			throw new Error('KV put limit exceeded for the day');
+		}
+	};
+
+	const machineId = 'b'.repeat(32);
+	const request = new Request('https://komma.so/api/trial', {
+		method: 'POST',
+		headers: { 'content-type': 'application/json' },
+		body: JSON.stringify({ machine_id: machineId })
+	});
+
+	const response = await trialPost({
+		request,
+		platform: {
+			env: {
+				KOMMA_TRIALS: failingKv,
+				KOMMA_TRIAL_SECRET: 'quota-fallback-secret'
+			}
+		}
+	} as unknown as Parameters<typeof trialPost>[0]);
+
+	assert.equal(response.status, 200);
+	const body = (await response.json()) as {
+		machine_id: string;
+		started_at: number;
+		expires_at: number;
+		server_now: number;
+		expired: boolean;
+		sig: string;
+	};
+	assert.equal(body.machine_id, machineId);
+	assert.equal(body.started_at, body.server_now);
+	assert.equal(body.expires_at, body.started_at + 7 * 24 * 60 * 60);
+	assert.equal(body.expired, false);
+	assert.equal(body.sig.length, 64);
+});
+
+test('GET /api/download/[target] writes zero keys to KOMMA_TRIALS and records privacy-first Analytics Engine points', async () => {
+	resetInMemoryRateLimiter();
+	const { kv, putCalls, getCalls } = createMockKv();
+	const { dataset, points } = createMockAnalytics();
+	const platform: App.Platform = {
+		env: {
+			KOMMA_TRIALS: kv,
+			DOWNLOAD_ANALYTICS: dataset
+		}
+	};
+
+	for (let i = 0; i < 10; i++) {
+		const request = new Request('https://komma.so/api/download/windows-x64', {
+			method: 'GET',
+			headers: { 'cf-connecting-ip': '203.0.113.10' }
+		});
+		const response = await runThroughHook(request, platform, () =>
+			downloadGet({
+				params: { target: 'windows-x64' },
+				platform
+			} as unknown as Parameters<typeof downloadGet>[0])
+		);
+
+		assert.equal(response.status, 302);
+		assert.equal(
+			response.headers.get('location'),
+			'https://releases.komma.so/v0.1.1/Komma-Setup-windows-x64.exe'
+		);
+	}
+
+	assert.equal(putCalls.length, 0);
+	assert.equal(getCalls.length, 0);
+	assert.equal(points.length, 10);
+	for (const point of points) {
+		assert.equal(point.blobs?.[0], 'windows-x64');
+		assert.match(point.blobs?.[1] ?? '', /^\d{4}-\d{2}-\d{2}$/);
+		assert.deepEqual(point.doubles, [1]);
+		assert.deepEqual(point.indexes, ['windows-x64']);
+		// Ensure no raw IP address is stored in telemetry data points.
+		assert.equal(JSON.stringify(point).includes('203.0.113.10'), false);
+	}
+});
+
+test('GET /api/download/[target] still redirects when Analytics Engine writeDataPoint throws', async () => {
+	const failingAnalytics: AnalyticsEngineDatasetLike = {
+		writeDataPoint() {
+			throw new Error('Analytics Engine unavailable');
+		}
+	};
+
+	const response = await downloadGet({
+		params: { target: 'macos-arm64' },
+		platform: {
+			env: {
+				DOWNLOAD_ANALYTICS: failingAnalytics
+			}
+		}
+	} as unknown as Parameters<typeof downloadGet>[0]);
+
+	assert.equal(response.status, 302);
+	assert.equal(
+		response.headers.get('location'),
+		'https://releases.komma.so/v0.1.1/Komma-macos-arm64.dmg'
+	);
+});
+
+test('GET /api/stats/downloads queries Analytics Engine SQL API instead of KOMMA_TRIALS KV', async (t) => {
+	const { kv, getCalls, putCalls } = createMockKv();
+	const originalFetch = globalThis.fetch;
+	const queries: string[] = [];
+
+	globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+		const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+		assert.equal(
+			url,
+			'https://api.cloudflare.com/client/v4/accounts/acct_123/analytics_engine/sql'
+		);
+		const sql = String(init?.body ?? '');
+		queries.push(sql);
+		if (sql.includes('GROUP BY target')) {
+			return new Response(
+				JSON.stringify({
+					data: [
+						{ target: 'windows-x64', count: '12' },
+						{ target: 'macos-arm64', count: 5 }
+					]
+				}),
+				{ status: 200, headers: { 'content-type': 'application/json' } }
+			);
+		}
+		if (sql.includes('GROUP BY day')) {
+			return new Response(
+				JSON.stringify({
+					data: [
+						{ day: '2026-12-31', count: 10 },
+						{ day: '2026-12-30', count: '7' }
+					]
+				}),
+				{ status: 200, headers: { 'content-type': 'application/json' } }
+			);
+		}
+		throw new Error(`Unexpected SQL query: ${sql}`);
+	}) as typeof fetch;
+
+	t.after(() => {
+		globalThis.fetch = originalFetch;
+	});
+
+	const request = new Request('https://komma.so/api/stats/downloads', {
+		method: 'GET',
+		headers: {
+			authorization: 'Bearer super-secret-stats-token'
+		}
+	});
+
+	const response = await statsGet({
+		request,
+		platform: {
+			env: {
+				KOMMA_TRIALS: kv,
+				STATS_SECRET: 'super-secret-stats-token',
+				CF_ACCOUNT_ID: 'acct_123',
+				CF_ANALYTICS_API_TOKEN: 'cf-token-xyz'
+			}
+		}
+	} as unknown as Parameters<typeof statsGet>[0]);
+
+	assert.equal(response.status, 200);
+	const body = (await response.json()) as {
+		total: number;
+		by_target: Record<string, number>;
+		last_14_days: Record<string, number>;
+	};
+	assert.equal(body.total, 17);
+	assert.equal(body.by_target['windows-x64'], 12);
+	assert.equal(body.by_target['macos-arm64'], 5);
+	assert.equal(body.by_target['linux-x64'], 0);
+	assert.deepEqual(body.last_14_days, {
+		'2026-12-31': 10,
+		'2026-12-30': 7
+	});
+	assert.equal(queries.length, 2);
+	assert.equal(getCalls.length, 0);
+	assert.equal(putCalls.length, 0);
+});

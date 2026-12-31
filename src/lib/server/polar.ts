@@ -45,9 +45,28 @@ export async function getEnvVar(
 	return undefined;
 }
 
+export interface KVPutOptions {
+	expiration?: number;
+	expirationTtl?: number;
+}
+
 export interface KVNamespaceLike {
 	get(key: string): Promise<string | null>;
-	put(key: string, value: string): Promise<void>;
+	put(key: string, value: string, options?: KVPutOptions): Promise<void>;
+}
+
+export interface RateLimiterLike {
+	limit(options: { key: string }): Promise<{ success: boolean }>;
+}
+
+export interface AnalyticsEngineDataPoint {
+	blobs?: string[];
+	doubles?: number[];
+	indexes?: string[];
+}
+
+export interface AnalyticsEngineDatasetLike {
+	writeDataPoint(event?: AnalyticsEngineDataPoint): void;
 }
 
 export async function getKvNamespace(
@@ -60,6 +79,30 @@ export async function getKvNamespace(
 	const cfEnv = await getCloudflareEnv();
 	const binding = cfEnv?.[key] as KVNamespaceLike | undefined;
 	return binding && typeof binding.get === 'function' ? binding : undefined;
+}
+
+export async function getRateLimiter(
+	platform: App.Platform | undefined,
+	key: 'TRIAL_RATE_LIMITER' | 'DOWNLOAD_RATE_LIMITER'
+): Promise<RateLimiterLike | undefined> {
+	if (platform?.env?.[key]) {
+		return platform.env[key];
+	}
+	const cfEnv = await getCloudflareEnv();
+	const binding = cfEnv?.[key] as RateLimiterLike | undefined;
+	return binding && typeof binding.limit === 'function' ? binding : undefined;
+}
+
+export async function getAnalyticsEngineDataset(
+	platform: App.Platform | undefined,
+	key: 'DOWNLOAD_ANALYTICS'
+): Promise<AnalyticsEngineDatasetLike | undefined> {
+	if (platform?.env?.[key]) {
+		return platform.env[key];
+	}
+	const cfEnv = await getCloudflareEnv();
+	const binding = cfEnv?.[key] as AnalyticsEngineDatasetLike | undefined;
+	return binding && typeof binding.writeDataPoint === 'function' ? binding : undefined;
 }
 
 export async function getPolarClient(platform: App.Platform | undefined) {

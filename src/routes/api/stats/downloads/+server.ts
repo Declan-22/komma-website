@@ -1,5 +1,5 @@
 import type { RequestHandler } from './$types';
-import { getEnvVar, getKvNamespace } from '#lib/server/polar.ts';
+import { getEnvVar } from '#lib/server/polar.ts';
 
 const TARGETS = [
 	'windows-x64',
@@ -10,14 +10,50 @@ const TARGETS = [
 	'linux-arm64'
 ] as const;
 
-function getLastNDays(days: number): string[] {
-	const out: string[] = [];
-	const now = new Date();
-	for (let i = 0; i < days; i++) {
-		const d = new Date(now.getTime() - i * 86_400_000);
-		out.push(d.toISOString().slice(0, 10));
+const DEFAULT_ANALYTICS_DATASET = 'komma_downloads';
+
+interface AnalyticsEngineSqlResponse<Row> {
+	data?: Row[];
+}
+
+interface TargetCountRow {
+	target?: string;
+	count?: number | string;
+}
+
+interface DayCountRow {
+	day?: string;
+	count?: number | string;
+}
+
+function parseCount(value: number | string | undefined): number {
+	const parsed = typeof value === 'number' ? value : Number(value);
+	return Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed) : 0;
+}
+
+async function queryAnalyticsEngine<Row>(
+	accountId: string,
+	apiToken: string,
+	sql: string
+): Promise<Row[]> {
+	const response = await fetch(
+		`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/analytics_engine/sql`,
+		{
+			method: 'POST',
+			headers: {
+				Authorization: `Bearer ${apiToken}`,
+				'Content-Type': 'text/plain'
+			},
+			body: sql
+		}
+	);
+
+	if (!response.ok) {
+		throw new Error(`Analytics Engine SQL query failed with status ${response.status}`);
 	}
-	return out;
+
+	const payload = (await response.json()) as AnalyticsEngineSqlResponse<Row>;
+	return Array.isArray(payload.data) ? payload.data : [];
 }
 
 /**
@@ -43,34 +79,61 @@ export const GET: RequestHandler = async ({ request, platform }) => {
 		return Response.json({ error: 'Unauthorized' }, { status: 401 });
 	}
 
-	const kv = await getKvNamespace(platform, 'KOMMA_TRIALS');
-	if (!kv) {
-		return Response.json({ error: 'KV namespace is not bound' }, { status: 503 });
+	const accountId = await getEnvVar(platform, 'CF_ACCOUNT_ID');
+	const apiToken = await getEnvVar(platform, 'CF_ANALYTICS_API_TOKEN');
+	if (!accountId || !apiToken) {
+		return Response.json(
+			{ error: 'Download analytics query credentials are not configured' },
+			{ status: 503 }
+		);
 	}
 
-	const days = getLastNDays(14);
-	const [totalRaw, targetRaws, dayRaws] = await Promise.all([
-		kv.get('downloads:v1:total'),
-		Promise.all(TARGETS.map((t) => kv.get(`downloads:v1:target:${t}`))),
-		Promise.all(days.map((d) => kv.get(`downloads:v1:day:${d}`)))
-	]);
+	const configuredDataset =
+		(await getEnvVar(platform, 'DOWNLOAD_ANALYTICS_DATASET')) ?? DEFAULT_ANALYTICS_DATASET;
+	if (!/^[a-zA-Z0-9_]+$/.test(configuredDataset)) {
+		return Response.json({ error: 'Invalid analytics dataset name' }, { status: 500 });
+	}
+
+	const targetSql = `SELECT blob1 AS target, SUM(_sample_interval * double1) AS count FROM ${configuredDataset} GROUP BY target FORMAT JSON`;
+	const dailySql = `SELECT blob2 AS day, SUM(_sample_interval * double1) AS count FROM ${configuredDataset} WHERE timestamp >= NOW() - INTERVAL '14' DAY GROUP BY day ORDER BY day DESC FORMAT JSON`;
+
+	let targetRows: TargetCountRow[];
+	let dayRows: DayCountRow[];
+	try {
+		[targetRows, dayRows] = await Promise.all([
+			queryAnalyticsEngine<TargetCountRow>(accountId, apiToken, targetSql),
+			queryAnalyticsEngine<DayCountRow>(accountId, apiToken, dailySql)
+		]);
+	} catch (err) {
+		console.error('Failed to query download analytics:', err);
+		return Response.json({ error: 'Failed to query download analytics' }, { status: 503 });
+	}
 
 	const byTarget: Record<string, number> = {};
-	TARGETS.forEach((t, idx) => {
-		byTarget[t] = Number.parseInt(targetRaws[idx] ?? '0', 10) || 0;
-	});
+	for (const target of TARGETS) {
+		byTarget[target] = 0;
+	}
+
+	let total = 0;
+	for (const row of targetRows) {
+		const count = parseCount(row.count);
+		total += count;
+		if (row.target && row.target in byTarget) {
+			byTarget[row.target] = count;
+		}
+	}
 
 	const last14Days: Record<string, number> = {};
-	days.forEach((d, idx) => {
-		const count = Number.parseInt(dayRaws[idx] ?? '0', 10) || 0;
-		if (count > 0) {
-			last14Days[d] = count;
+	for (const row of dayRows) {
+		const count = parseCount(row.count);
+		if (row.day && count > 0) {
+			last14Days[row.day] = count;
 		}
-	});
+	}
 
 	return Response.json(
 		{
-			total: Number.parseInt(totalRaw ?? '0', 10) || 0,
+			total,
 			by_target: byTarget,
 			last_14_days: last14Days
 		},

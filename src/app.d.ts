@@ -1,8 +1,31 @@
 // See https://svelte.dev/docs/kit/types#app.d.ts
 // for information about these interfaces
+interface CloudflareKVPutOptions {
+	expiration?: number;
+	expirationTtl?: number;
+}
+
 interface CloudflareKV {
 	get(key: string): Promise<string | null>;
-	put(key: string, value: string): Promise<void>;
+	put(key: string, value: string, options?: CloudflareKVPutOptions): Promise<void>;
+}
+
+interface CloudflareRateLimitResult {
+	success: boolean;
+}
+
+interface CloudflareRateLimiter {
+	limit(options: { key: string }): Promise<CloudflareRateLimitResult>;
+}
+
+interface CloudflareAnalyticsEngineDataPoint {
+	blobs?: string[];
+	doubles?: number[];
+	indexes?: string[];
+}
+
+interface CloudflareAnalyticsEngineDataset {
+	writeDataPoint(event?: CloudflareAnalyticsEngineDataPoint): void;
 }
 
 declare global {
@@ -17,8 +40,16 @@ declare global {
 				POLAR_PRODUCT_ID?: string;
 				POLAR_ENVIRONMENT?: string;
 				POLAR_ORGANIZATION_ID?: string;
+				POLAR_WEBHOOK_SECRET?: string;
 				KOMMA_TRIAL_SECRET?: string;
 				KOMMA_TRIALS?: CloudflareKV;
+				TRIAL_RATE_LIMITER?: CloudflareRateLimiter;
+				DOWNLOAD_RATE_LIMITER?: CloudflareRateLimiter;
+				DOWNLOAD_ANALYTICS?: CloudflareAnalyticsEngineDataset;
+				STATS_SECRET?: string;
+				CF_ACCOUNT_ID?: string;
+				CF_ANALYTICS_API_TOKEN?: string;
+				DOWNLOAD_ANALYTICS_DATASET?: string;
 			};
 		}
 	}
