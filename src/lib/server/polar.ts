@@ -51,6 +51,13 @@ async function getCloudflareEnv(): Promise<Record<string, unknown> | undefined> 
 	return cfEnvPromise;
 }
 
+export async function isCloudflareRuntime(platform: App.Platform | undefined): Promise<boolean> {
+	if (platform?.env) {
+		return true;
+	}
+	return Boolean(await getCloudflareEnv());
+}
+
 export async function getEnvVar(
 	platform: App.Platform | undefined,
 	key: string

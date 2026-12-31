@@ -1,7 +1,8 @@
 import type { RequestHandler } from './$types';
 import { getEnvVar, getPolarClient, getSiteOrigin } from '#lib/server/polar.ts';
+import { resolveClientIp } from '#lib/server/rate-limit.ts';
 
-export const GET: RequestHandler = async ({ request, platform }) => {
+export const GET: RequestHandler = async ({ request, platform, getClientAddress }) => {
 	const url = new URL(request.url);
 	const defaultProductId =
 		(await getEnvVar(platform, 'POLAR_PRODUCT_ID')) ?? '5fa4f9c1-eee7-4c39-8dae-c9273fa911c8';
@@ -16,11 +17,15 @@ export const GET: RequestHandler = async ({ request, platform }) => {
 		);
 	}
 
-	const ipAddress =
-		request.headers.get('cf-connecting-ip') ??
-		request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
-		request.headers.get('x-real-ip') ??
-		undefined;
+	let fallbackAddress: string | undefined;
+	try {
+		fallbackAddress = typeof getClientAddress === 'function' ? getClientAddress() : undefined;
+	} catch {
+		fallbackAddress = undefined;
+	}
+
+	const resolvedIp = await resolveClientIp(request, platform, fallbackAddress);
+	const ipAddress = resolvedIp === 'unknown' ? undefined : resolvedIp;
 
 	const origin = await getSiteOrigin(platform);
 	const successUrl = `${origin}/success?checkout_id={CHECKOUT_ID}`;

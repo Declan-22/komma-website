@@ -1,4 +1,4 @@
-import { getRateLimiter } from '#lib/server/polar.ts';
+import { getEnvVar, getRateLimiter, isCloudflareRuntime } from '#lib/server/polar.ts';
 
 export interface RateLimitPolicy {
 	binding: 'TRIAL_RATE_LIMITER' | 'DOWNLOAD_RATE_LIMITER' | 'CHECKOUT_RATE_LIMITER';
@@ -40,22 +40,76 @@ export function resetInMemoryRateLimiter(): void {
 	inMemoryBuckets.clear();
 }
 
-export function getClientIp(request: Request, fallbackAddress?: string): string {
-	const cfIp = request.headers.get('cf-connecting-ip')?.trim();
-	if (cfIp) {
-		return cfIp;
+export interface GetClientIpOptions {
+	platform?: App.Platform;
+	trustCloudflareHeaders?: boolean;
+	trustedProxyHops?: number;
+}
+
+export function parseTrustedProxyHops(value: string | number | undefined): number {
+	if (typeof value === 'number') {
+		return Number.isSafeInteger(value) && value > 0 ? value : 0;
+	}
+	if (typeof value === 'string') {
+		const trimmed = value.trim();
+		if (!/^\d+$/.test(trimmed)) {
+			return 0;
+		}
+		const parsed = Number.parseInt(trimmed, 10);
+		return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : 0;
+	}
+	return 0;
+}
+
+export function getClientIp(
+	request: Request,
+	fallbackAddress?: string,
+	options?: GetClientIpOptions
+): string {
+	const trustCloudflare =
+		typeof options?.trustCloudflareHeaders === 'boolean'
+			? options.trustCloudflareHeaders
+			: Boolean(options?.platform?.env);
+
+	if (trustCloudflare) {
+		const cfIp = request.headers.get('cf-connecting-ip')?.trim();
+		if (cfIp) {
+			return cfIp;
+		}
 	}
 
-	const forwardedFor = request.headers.get('x-forwarded-for');
-	if (forwardedFor) {
-		const first = forwardedFor.split(',')[0]?.trim();
-		if (first) {
-			return first;
+	const trustedProxyHops = parseTrustedProxyHops(
+		options?.trustedProxyHops ?? options?.platform?.env?.TRUSTED_PROXY_HOPS
+	);
+	if (trustedProxyHops > 0) {
+		const forwardedFor = request.headers.get('x-forwarded-for');
+		if (forwardedFor) {
+			const hops = forwardedFor
+				.split(',')
+				.map((part) => part.trim())
+				.filter((part) => part.length > 0);
+			if (hops.length >= trustedProxyHops) {
+				return hops[hops.length - trustedProxyHops];
+			}
 		}
 	}
 
 	const fallback = fallbackAddress?.trim();
 	return fallback || 'unknown';
+}
+
+export async function resolveClientIp(
+	request: Request,
+	platform: App.Platform | undefined,
+	fallbackAddress?: string
+): Promise<string> {
+	const trustCloudflareHeaders = await isCloudflareRuntime(platform);
+	const trustedProxyHops = parseTrustedProxyHops(await getEnvVar(platform, 'TRUSTED_PROXY_HOPS'));
+	return getClientIp(request, fallbackAddress, {
+		platform,
+		trustCloudflareHeaders,
+		trustedProxyHops
+	});
 }
 
 function checkInMemoryRateLimit(
@@ -110,7 +164,7 @@ export async function checkRateLimit(
 	policy: RateLimitPolicy,
 	fallbackAddress?: string
 ): Promise<RateLimitCheckResult> {
-	const clientIp = getClientIp(request, fallbackAddress);
+	const clientIp = await resolveClientIp(request, platform, fallbackAddress);
 	const limiter = await getRateLimiter(platform, policy.binding);
 
 	if (limiter) {
