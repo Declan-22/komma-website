@@ -6,7 +6,7 @@
 	import ModesSection from '#lib/components/ModesSection.svelte';
 	import PricingSection from '#lib/components/PricingSection.svelte';
 	import FaqSection from '#lib/components/FaqSection.svelte';
-	import { HOME_FAQ_ITEMS } from '#lib/data/faq.ts';
+	import { HOME_FAQ_ITEMS, getHomeFaqStructuredDataEntries } from '#lib/data/faq.ts';
 	import {
 		buildBreadcrumbList,
 		buildFaqPage,
@@ -19,7 +19,7 @@
 		'@graph': [
 			buildSoftwareApplication(),
 			buildBreadcrumbList([{ name: 'Home', href: '/' }]),
-			buildFaqPage(HOME_FAQ_ITEMS)
+			buildFaqPage(getHomeFaqStructuredDataEntries(HOME_FAQ_ITEMS))
 		]
 	});
 </script>

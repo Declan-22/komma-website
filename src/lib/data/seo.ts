@@ -1,14 +1,19 @@
-import type { BlogPostSummary } from './blogFormat.js';
+import type { BlogPostSummary } from './blogFormat.ts';
 import {
 	ORGANIZATION_ID,
-	ORGANIZATION_LOGO_URL,
+	ORGANIZATION_LOGO,
+	SITE_OG_IMAGE_URL,
 	SITE_ORIGIN,
+	SOFTWARE_ID,
+	WEBSITE_ID,
 	buildBreadcrumbList,
 	buildCollectionPage,
 	buildFaqPage,
+	buildSoftwareApplication,
+	buildWebPage,
 	serializeJsonLd,
 	type BreadcrumbItem
-} from '../seo/structuredData.js';
+} from '../seo/structuredData.ts';
 
 export type { BreadcrumbItem };
 
@@ -18,15 +23,19 @@ export interface FaqItem {
 	answer: string;
 }
 
+export interface PageStructuredDataOptions {
+	name: string;
+	description: string;
+	pathname: string;
+	pageType?: 'WebPage' | 'CollectionPage';
+}
+
 const KOMMA_PUBLISHER = {
 	'@type': 'Organization',
 	'@id': ORGANIZATION_ID,
 	name: 'Komma',
 	url: SITE_ORIGIN,
-	logo: {
-		'@type': 'ImageObject',
-		url: ORGANIZATION_LOGO_URL
-	}
+	logo: { ...ORGANIZATION_LOGO }
 };
 
 export { serializeJsonLd };
@@ -39,10 +48,70 @@ export function buildFaqJsonLd(faqs: FaqItem[]) {
 	return buildFaqPage(faqs);
 }
 
-export function buildPageStructuredData(breadcrumbs: BreadcrumbItem[], faqs: FaqItem[]) {
+export function buildPageStructuredData(
+	breadcrumbs: BreadcrumbItem[],
+	faqs: FaqItem[],
+	page?: PageStructuredDataOptions
+) {
+	const graph: Array<Record<string, unknown>> = [];
+
+	if (page) {
+		const pageOptions = {
+			name: page.name,
+			description: page.description,
+			pathname: page.pathname,
+			about: { '@id': SOFTWARE_ID }
+		};
+		const pageNode =
+			page.pageType === 'CollectionPage'
+				? buildCollectionPage(pageOptions)
+				: buildWebPage(pageOptions);
+		graph.push(pageNode as unknown as Record<string, unknown>);
+	}
+
+	graph.push(buildBreadcrumbJsonLd(breadcrumbs) as unknown as Record<string, unknown>);
+
+	if (faqs.length > 0) {
+		graph.push(buildFaqJsonLd(faqs) as unknown as Record<string, unknown>);
+	}
+
 	return serializeJsonLd({
 		'@context': 'https://schema.org',
-		'@graph': [buildBreadcrumbJsonLd(breadcrumbs), buildFaqJsonLd(faqs)]
+		'@graph': graph
+	});
+}
+
+export const MODELS_ARTICLE_PUBLISHED_AT = '2026-12-29';
+export const MODELS_ARTICLE_MODIFIED_AT = '2026-12-31';
+
+export function buildModelsStructuredData() {
+	const canonicalUrl = `${SITE_ORIGIN}/models`;
+	return serializeJsonLd({
+		'@context': 'https://schema.org',
+		'@graph': [
+			{
+				'@type': 'TechArticle',
+				headline: 'Komma Local AI Models',
+				description:
+					'On-device speech recognition, speaker diarization, and note enhancement models supported by Komma on Windows and macOS.',
+				url: canonicalUrl,
+				mainEntityOfPage: {
+					'@type': 'WebPage',
+					'@id': canonicalUrl
+				},
+				image: SITE_OG_IMAGE_URL,
+				datePublished: MODELS_ARTICLE_PUBLISHED_AT,
+				dateModified: MODELS_ARTICLE_MODIFIED_AT,
+				author: { '@id': ORGANIZATION_ID },
+				isPartOf: { '@id': WEBSITE_ID },
+				publisher: { '@id': ORGANIZATION_ID },
+				about: buildSoftwareApplication()
+			},
+			buildBreadcrumbList([
+				{ name: 'Home', href: '/' },
+				{ name: 'Models', href: '/models' }
+			])
+		]
 	});
 }
 
@@ -108,6 +177,7 @@ export function buildBlogPostStructuredData(
 				dateModified: post.updatedAt,
 				author: {
 					'@type': 'Organization',
+					'@id': ORGANIZATION_ID,
 					name: post.author,
 					url: SITE_ORIGIN
 				},

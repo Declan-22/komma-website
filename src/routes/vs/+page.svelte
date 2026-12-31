@@ -16,7 +16,15 @@
 	);
 	let dictationComparisons = $derived(data.comparisons.filter((c) => c.category === 'dictation'));
 
-	let jsonLd = $derived(buildPageStructuredData(breadcrumbs, data.faqs));
+	let jsonLd = $derived(
+		buildPageStructuredData(breadcrumbs, data.faqs, {
+			name: 'Comparisons | Komma vs Cloud Dictation & Meeting Note Tools',
+			description:
+				"Compare Komma's $39 one-time offline desktop app for Windows and macOS against Otter.ai, Fireflies.ai, Granola, Wispr Flow, and Superwhisper. 0 KB cloud upload and zero meeting bots.",
+			pathname: '/vs',
+			pageType: 'CollectionPage'
+		})
+	);
 </script>
 
 <svelte:head>

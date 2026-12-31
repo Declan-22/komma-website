@@ -16,7 +16,14 @@
 		{ name: useCase.role, href: `/use-cases/${useCase.slug}` }
 	]);
 
-	let jsonLd = $derived(buildPageStructuredData(breadcrumbs, useCase.faqs));
+	let jsonLd = $derived(
+		buildPageStructuredData(breadcrumbs, useCase.faqs, {
+			name: useCase.metaTitle,
+			description: useCase.metaDescription,
+			pathname: `/use-cases/${useCase.slug}`,
+			pageType: 'WebPage'
+		})
+	);
 </script>
 
 <svelte:head>

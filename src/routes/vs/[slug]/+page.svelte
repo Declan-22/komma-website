@@ -16,7 +16,14 @@
 		{ name: comparison.headline, href: `/vs/${comparison.slug}` }
 	]);
 
-	let jsonLd = $derived(buildPageStructuredData(breadcrumbs, comparison.faqs));
+	let jsonLd = $derived(
+		buildPageStructuredData(breadcrumbs, comparison.faqs, {
+			name: comparison.metaTitle,
+			description: comparison.metaDescription,
+			pathname: `/vs/${comparison.slug}`,
+			pageType: 'WebPage'
+		})
+	);
 </script>
 
 <svelte:head>

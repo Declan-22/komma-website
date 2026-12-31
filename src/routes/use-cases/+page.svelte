@@ -11,7 +11,15 @@
 		{ name: 'Use Cases', href: '/use-cases' }
 	];
 
-	let jsonLd = $derived(buildPageStructuredData(breadcrumbs, data.faqs));
+	let jsonLd = $derived(
+		buildPageStructuredData(breadcrumbs, data.faqs, {
+			name: 'Use Cases | Offline Voice Typing & Local Meeting Notes by Role | Komma',
+			description:
+				'See how lawyers, doctors, software engineers, journalists, and researchers use Komma for 100% local voice typing and bot-free AI meeting notes with 0 KB cloud upload.',
+			pathname: '/use-cases',
+			pageType: 'CollectionPage'
+		})
+	);
 </script>
 
 <svelte:head>
