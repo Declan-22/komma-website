@@ -1,16 +1,45 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Resvg } from '@resvg/resvg-js';
+import ts from 'typescript';
 import { parse as parseYaml } from 'yaml';
-import { COMPARISONS } from '../src/lib/server/comparisons.ts';
-import { USE_CASES } from '../src/lib/server/useCases.ts';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = resolve(__dirname, '..');
 const BLOG_DIR = join(ROOT_DIR, 'src/content/blog');
 const OUTPUT_DIR = join(ROOT_DIR, 'static/og');
 const LOGO_PATH = join(ROOT_DIR, 'static/komma-logo.png');
+
+function loadTsModule(filePath) {
+	const resolved = resolve(filePath);
+	const source = readFileSync(resolved, 'utf8');
+	const { outputText } = ts.transpileModule(source, {
+		compilerOptions: {
+			module: ts.ModuleKind.CommonJS,
+			target: ts.ScriptTarget.ES2022
+		},
+		fileName: resolved
+	});
+	const mod = { exports: {} };
+	const nodeRequire = createRequire(resolved);
+	const localRequire = (specifier) => {
+		if (specifier.startsWith('.')) {
+			const target = resolve(dirname(resolved), specifier);
+			if (target.endsWith('.ts')) {
+				return loadTsModule(target);
+			}
+		}
+		return nodeRequire(specifier);
+	};
+	const fn = new Function('exports', 'require', 'module', '__filename', '__dirname', outputText);
+	fn(mod.exports, localRequire, mod, resolved, dirname(resolved));
+	return mod.exports;
+}
+
+const { COMPARISONS } = loadTsModule(join(ROOT_DIR, 'src/lib/server/comparisons.ts'));
+const { USE_CASES } = loadTsModule(join(ROOT_DIR, 'src/lib/server/useCases.ts'));
 
 const WIDTH = 1200;
 const HEIGHT = 630;
