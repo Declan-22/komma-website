@@ -11,19 +11,19 @@ export default defineConfig({
 			POLAR_ORGANIZATION_ID: bindings.text('97567633-8b51-41a5-9259-55a928d0a294'),
 			POLAR_PRODUCT_ID: bindings.text('5fa4f9c1-eee7-4c39-8dae-c9273fa911c8'),
 			DOWNLOAD_URL_WINDOWS_X64: bindings.text(
-				'https://releases.komma.so/v0.1.0/Komma-Setup-windows-x64.exe'
+				'https://releases.komma.so/v0.1.1/Komma-Setup-windows-x64.exe'
 			),
 			DOWNLOAD_URL_WINDOWS_ARM64: bindings.text(
-				'https://releases.komma.so/v0.1.0/Komma-Setup-windows-arm64.exe'
+				'https://releases.komma.so/v0.1.1/Komma-Setup-windows-arm64.exe'
 			),
 			DOWNLOAD_URL_MACOS_ARM64: bindings.text(
-				'https://releases.komma.so/v0.1.0/Komma-macos-arm64.dmg'
+				'https://releases.komma.so/v0.1.1/Komma-macos-arm64.dmg'
 			),
 			DOWNLOAD_URL_LINUX_X64: bindings.text(
-				'https://releases.komma.so/v0.1.0/Komma-linux-x64.tar.gz'
+				'https://releases.komma.so/v0.1.1/Komma-linux-x64.tar.gz'
 			),
 			DOWNLOAD_URL_LINUX_ARM64: bindings.text(
-				'https://releases.komma.so/v0.1.0/Komma-linux-arm64.tar.gz'
+				'https://releases.komma.so/v0.1.1/Komma-linux-arm64.tar.gz'
 			)
 		}
 	}

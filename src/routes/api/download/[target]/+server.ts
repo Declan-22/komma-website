@@ -21,11 +21,11 @@ const TARGET_ENV_KEYS: Record<DownloadTarget, string> = {
 };
 
 const DEFAULT_URLS: Partial<Record<DownloadTarget, string>> = {
-	'windows-x64': 'https://releases.komma.so/v0.1.0/Komma-Setup-windows-x64.exe',
-	'windows-arm64': 'https://releases.komma.so/v0.1.0/Komma-Setup-windows-arm64.exe',
-	'macos-arm64': 'https://releases.komma.so/v0.1.0/Komma-macos-arm64.dmg',
-	'linux-x64': 'https://releases.komma.so/v0.1.0/Komma-linux-x64.tar.gz',
-	'linux-arm64': 'https://releases.komma.so/v0.1.0/Komma-linux-arm64.tar.gz'
+	'windows-x64': 'https://releases.komma.so/v0.1.1/Komma-Setup-windows-x64.exe',
+	'windows-arm64': 'https://releases.komma.so/v0.1.1/Komma-Setup-windows-arm64.exe',
+	'macos-arm64': 'https://releases.komma.so/v0.1.1/Komma-macos-arm64.dmg',
+	'linux-x64': 'https://releases.komma.so/v0.1.1/Komma-linux-x64.tar.gz',
+	'linux-arm64': 'https://releases.komma.so/v0.1.1/Komma-linux-arm64.tar.gz'
 };
 
 function isValidTarget(value: string): value is DownloadTarget {
