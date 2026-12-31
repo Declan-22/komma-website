@@ -9,7 +9,7 @@ import type {
 	RateLimiterLike
 } from '../src/lib/server/polar.ts';
 import { resetInMemoryRateLimiter } from '../src/lib/server/rate-limit.ts';
-import { GET as downloadGet } from '../src/routes/api/download/[target]/+server.ts';
+import { GET as downloadGet, HEAD as downloadHead } from '../src/routes/api/download/[target]/+server.ts';
 import { GET as statsGet } from '../src/routes/api/stats/downloads/+server.ts';
 import { POST as trialPost } from '../src/routes/api/trial/+server.ts';
 
@@ -429,6 +429,117 @@ test('GET /api/download/[target] still redirects when Analytics Engine writeData
 		response.headers.get('location'),
 		'https://releases.komma.so/v0.1.1/Komma-macos-arm64.dmg'
 	);
+});
+
+test('HEAD /api/download/[target] enforces per-IP 30-request rate limit and writes zero telemetry points', async () => {
+	resetInMemoryRateLimiter();
+	const { dataset, points } = createMockAnalytics();
+	const platform: App.Platform = {
+		env: {
+			DOWNLOAD_ANALYTICS: dataset
+		}
+	};
+
+	const statuses: number[] = [];
+	for (let i = 0; i < 35; i++) {
+		const request = new Request('https://komma.so/api/download/windows-x64', {
+			method: 'HEAD',
+			headers: { 'cf-connecting-ip': '203.0.113.10' }
+		});
+		const response = await runThroughHook(request, platform, () =>
+			downloadHead({
+				params: { target: 'windows-x64' },
+				platform,
+				request
+			} as unknown as Parameters<typeof downloadHead>[0])
+		);
+		statuses.push(response.status);
+
+		if (i < 30) {
+			assert.equal(response.status, 302);
+			assert.equal(
+				response.headers.get('location'),
+				'https://releases.komma.so/v0.1.1/Komma-Setup-windows-x64.exe'
+			);
+			assert.equal(response.headers.get('cache-control'), 'no-store');
+		} else {
+			assert.equal(response.status, 429);
+			assert.ok(response.headers.get('retry-after'));
+			assert.equal(response.headers.get('cache-control'), 'no-store');
+		}
+	}
+
+	assert.equal(statuses.filter((s) => s === 302).length, 30);
+	assert.equal(statuses.filter((s) => s === 429).length, 5);
+	assert.equal(points.length, 0);
+});
+
+test('GET and HEAD /api/download/[target] share the per-IP rate-limit bucket and only GET writes telemetry', async () => {
+	resetInMemoryRateLimiter();
+	const { dataset, points } = createMockAnalytics();
+	const seenKeys: string[] = [];
+	const mockLimiter: RateLimiterLike = {
+		async limit({ key }) {
+			seenKeys.push(key);
+			return { success: seenKeys.filter((k) => k === key).length <= 30 };
+		}
+	};
+	const platform: App.Platform = {
+		env: {
+			DOWNLOAD_ANALYTICS: dataset,
+			DOWNLOAD_RATE_LIMITER: mockLimiter
+		}
+	};
+
+	const statuses: number[] = [];
+	for (let i = 0; i < 35; i++) {
+		const method = i % 2 === 0 ? 'HEAD' : 'GET';
+		const request = new Request('https://komma.so/api/download/windows-x64', {
+			method,
+			headers: { 'cf-connecting-ip': '198.51.100.42' }
+		});
+		const response = await runThroughHook(request, platform, () =>
+			method === 'HEAD'
+				? downloadHead({
+						params: { target: 'windows-x64' },
+						platform,
+						request
+					} as unknown as Parameters<typeof downloadHead>[0])
+				: downloadGet({
+						params: { target: 'windows-x64' },
+						platform,
+						request
+					} as unknown as Parameters<typeof downloadGet>[0])
+		);
+		statuses.push(response.status);
+	}
+
+	assert.equal(statuses.filter((s) => s === 302).length, 30);
+	assert.equal(statuses.filter((s) => s === 429).length, 5);
+	assert.equal(seenKeys.length, 35);
+	assert.ok(seenKeys.every((k) => k === 'download:198.51.100.42'));
+	// Out of the 30 allowed requests (indices 0..29), 15 are HEAD (even) and 15 are GET (odd).
+	assert.equal(points.length, 15);
+});
+
+test('GET handler invoked with a HEAD request skips Analytics Engine telemetry writes', async () => {
+	const { dataset, points } = createMockAnalytics();
+	const request = new Request('https://komma.so/api/download/windows-x64', {
+		method: 'HEAD'
+	});
+
+	const response = await downloadGet({
+		params: { target: 'windows-x64' },
+		platform: { env: { DOWNLOAD_ANALYTICS: dataset } },
+		request
+	} as unknown as Parameters<typeof downloadGet>[0]);
+
+	assert.equal(response.status, 302);
+	assert.equal(
+		response.headers.get('location'),
+		'https://releases.komma.so/v0.1.1/Komma-Setup-windows-x64.exe'
+	);
+	assert.equal(points.length, 0);
 });
 
 test('GET /api/stats/downloads queries Analytics Engine SQL API instead of KOMMA_TRIALS KV', async (t) => {
