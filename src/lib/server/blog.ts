@@ -1,42 +1,13 @@
 import { Marked, type Tokens } from 'marked';
 import { parse as parseYaml } from 'yaml';
+import type {
+	BlogFrontmatter,
+	BlogPost,
+	BlogPostSummary,
+	BlogTocItem
+} from '../data/blogFormat.js';
 
-export interface BlogFrontmatter {
-	title: string;
-	slug: string;
-	description: string;
-	publishedAt: string;
-	updatedAt: string;
-	author: string;
-	tags: string[];
-	draft: boolean;
-	ogImage?: string;
-}
-
-export interface BlogTocItem {
-	id: string;
-	text: string;
-	depth: 2 | 3;
-}
-
-export interface BlogPostSummary {
-	title: string;
-	slug: string;
-	description: string;
-	publishedAt: string;
-	updatedAt: string;
-	author: string;
-	tags: string[];
-	draft: boolean;
-	ogImage: string;
-	readingTimeMinutes: number;
-	readingTimeLabel: string;
-}
-
-export interface BlogPost extends BlogPostSummary {
-	html: string;
-	toc: BlogTocItem[];
-}
+export type { BlogFrontmatter, BlogPost, BlogPostSummary, BlogTocItem };
 
 const SITE_ORIGIN = 'https://komma.so';
 const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/og-banner.png`;
@@ -316,14 +287,4 @@ export function getRelatedPosts(currentSlug: string, limit = 2): BlogPostSummary
 		.filter((post) => post.slug !== currentSlug)
 		.slice(0, limit)
 		.map(toPostSummary);
-}
-
-export function formatBlogDate(isoDate: string): string {
-	const parsed = new Date(isoDate);
-	return new Intl.DateTimeFormat('en-US', {
-		year: 'numeric',
-		month: 'long',
-		day: 'numeric',
-		timeZone: 'UTC'
-	}).format(parsed);
 }

@@ -1,4 +1,4 @@
-import { getPublishedPosts } from '#lib/data/blog.js';
+import { getPublishedPosts } from '#lib/server/blog.js';
 import type { RequestHandler } from './$types';
 
 export const prerender = true;

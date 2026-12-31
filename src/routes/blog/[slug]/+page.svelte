@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { formatBlogDate } from '#lib/data/blog.js';
+	import { formatBlogDate } from '#lib/data/blogFormat.js';
 	import { buildBlogPostStructuredData, type BreadcrumbItem } from '#lib/data/seo.js';
 	import type { PageProps } from './$types';
 

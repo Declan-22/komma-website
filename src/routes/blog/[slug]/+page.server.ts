@@ -3,8 +3,8 @@ import {
 	getPublishedPostBySlug,
 	getPublishedPosts,
 	getRelatedPosts
-} from '#lib/data/blog.js';
-import type { EntryGenerator, PageLoad } from './$types';
+} from '#lib/server/blog.js';
+import type { EntryGenerator, PageServerLoad } from './$types';
 
 export const prerender = true;
 
@@ -12,7 +12,7 @@ export const entries: EntryGenerator = () => {
 	return getPublishedPosts().map((post) => ({ slug: post.slug }));
 };
 
-export const load: PageLoad = ({ params }) => {
+export const load: PageServerLoad = ({ params }) => {
 	const post = getPublishedPostBySlug(params.slug);
 
 	if (!post) {
