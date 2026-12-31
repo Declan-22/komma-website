@@ -8,6 +8,12 @@ function selectRateLimitPolicy(method: string, pathname: string): RateLimitPolic
 	if ((method === 'GET' || method === 'HEAD') && pathname.startsWith('/api/download/')) {
 		return RATE_LIMIT_POLICIES.download;
 	}
+	if (
+		(method === 'GET' || method === 'HEAD') &&
+		(pathname === '/api/checkout' || pathname === '/api/checkout/')
+	) {
+		return RATE_LIMIT_POLICIES.checkout;
+	}
 	return null;
 }
 

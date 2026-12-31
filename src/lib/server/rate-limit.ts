@@ -1,7 +1,7 @@
 import { getRateLimiter } from '#lib/server/polar.ts';
 
 export interface RateLimitPolicy {
-	binding: 'TRIAL_RATE_LIMITER' | 'DOWNLOAD_RATE_LIMITER';
+	binding: 'TRIAL_RATE_LIMITER' | 'DOWNLOAD_RATE_LIMITER' | 'CHECKOUT_RATE_LIMITER';
 	bucket: string;
 	limit: number;
 	periodSecs: number;
@@ -18,6 +18,12 @@ export const RATE_LIMIT_POLICIES = {
 		binding: 'DOWNLOAD_RATE_LIMITER',
 		bucket: 'download',
 		limit: 30,
+		periodSecs: 60
+	},
+	checkout: {
+		binding: 'CHECKOUT_RATE_LIMITER',
+		bucket: 'checkout',
+		limit: 10,
 		periodSecs: 60
 	}
 } as const satisfies Record<string, RateLimitPolicy>;
