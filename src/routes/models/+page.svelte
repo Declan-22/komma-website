@@ -1,5 +1,13 @@
 <script lang="ts">
 	import kommaModelsGraphic from '#lib/assets/kommagraphicmodels.png';
+	import {
+		ORGANIZATION_ID,
+		SITE_ORIGIN,
+		WEBSITE_ID,
+		buildBreadcrumbList,
+		buildSoftwareApplication,
+		serializeJsonLd
+	} from '#lib/seo/structuredData.js';
 
 	type ModelLogo = 'parakeet' | 'cohere' | 'pyannote' | 'komma';
 
@@ -80,20 +88,25 @@
 		}
 	];
 
-	const structuredData = {
+	const jsonLd = serializeJsonLd({
 		'@context': 'https://schema.org',
-		'@type': 'TechArticle',
-		headline: 'Komma Local AI Models',
-		description:
-			'On-device speech recognition, speaker diarization, and note enhancement models supported by Komma on Windows and macOS.',
-		about: {
-			'@type': 'SoftwareApplication',
-			name: 'Komma',
-			operatingSystem: 'Windows 10, Windows 11, macOS'
-		}
-	};
-
-	const jsonLd = JSON.stringify(structuredData);
+		'@graph': [
+			{
+				'@type': 'TechArticle',
+				headline: 'Komma Local AI Models',
+				description:
+					'On-device speech recognition, speaker diarization, and note enhancement models supported by Komma on Windows and macOS.',
+				url: `${SITE_ORIGIN}/models`,
+				isPartOf: { '@id': WEBSITE_ID },
+				publisher: { '@id': ORGANIZATION_ID },
+				about: buildSoftwareApplication()
+			},
+			buildBreadcrumbList([
+				{ name: 'Home', href: '/' },
+				{ name: 'Models', href: '/models' }
+			])
+		]
+	});
 </script>
 
 <svelte:head>

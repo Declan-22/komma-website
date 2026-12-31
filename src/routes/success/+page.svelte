@@ -111,6 +111,7 @@
 
 <svelte:head>
 	<title>Receipt | Komma</title>
+	<meta name="robots" content="noindex, nofollow" />
 	<meta name="referrer" content="no-referrer" />
 	<meta
 		name="description"

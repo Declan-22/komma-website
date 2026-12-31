@@ -1,3 +1,14 @@
+<script lang="ts">
+	import { buildSupportStructuredData } from '#lib/seo/structuredData.js';
+
+	const jsonLd = buildSupportStructuredData({
+		name: 'Support | Komma',
+		description: 'Help, troubleshooting, and licensing support for Komma on Windows and macOS.',
+		pathname: '/support',
+		email: 'support@komma.so'
+	});
+</script>
+
 <svelte:head>
 	<title>Support | Komma</title>
 	<meta
@@ -14,6 +25,7 @@
 		name="twitter:description"
 		content="Help, troubleshooting, and licensing support for Komma on Windows and macOS."
 	/>
+	<svelte:element this={'script'} type="application/ld+json">{jsonLd}</svelte:element>
 </svelte:head>
 
 <article class="empty-page">
