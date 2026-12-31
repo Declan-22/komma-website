@@ -1,4 +1,4 @@
-import { getPublishedPosts } from '#lib/data/blog.js';
+import { getPublishedPosts } from '#lib/server/blog.js';
 import { COMPARISONS } from '#lib/server/comparisons.js';
 import { USE_CASES } from '#lib/server/useCases.js';
 import type { RequestHandler } from './$types';

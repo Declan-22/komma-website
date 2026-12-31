@@ -1,4 +1,4 @@
-import type { BlogPostSummary } from './blog.js';
+import type { BlogPostSummary } from './blogFormat.js';
 
 export interface FaqItem {
 	id: string;
