@@ -3,13 +3,14 @@ title: "Offline Speech-to-Text on Windows and Mac"
 slug: "offline-speech-to-text-windows-mac-guide"
 description: "How local voice typing works, what hardware you need, and how to pick a model."
 publishedAt: "2026-12-26"
-updatedAt: "2026-12-26"
-author: "Komma Team"
+updatedAt: "2026-12-31"
+author: "Komma Product Editorial"
 tags:
   - "Local AI"
   - "Voice Typing"
   - "Speech to Text"
 draft: false
+ogImage: "/og/blog/offline-speech-to-text-windows-mac-guide.png"
 ---
 
 Typing is still the slowest bottleneck on a modern computer. Most people type between 40 and 70 words per minute, yet speak comfortably at 130 to 160 words per minute. Until recently, turning speech into clean text meant sending every spoken sentence to a cloud API.

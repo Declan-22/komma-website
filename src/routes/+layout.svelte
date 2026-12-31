@@ -124,7 +124,16 @@
 		})
 	);
 
+	const ROUTES_WITH_CUSTOM_OG_IMAGE = new Set([
+		'/blog/[slug]',
+		'/vs/[slug]',
+		'/use-cases/[slug]'
+	]);
+
 	let isBlogArticle = $derived(page.route.id === '/blog/[slug]' && !page.error);
+	let hasCustomOgImage = $derived(
+		Boolean(page.route.id && ROUTES_WITH_CUSTOM_OG_IMAGE.has(page.route.id)) && !page.error
+	);
 
 	const siteStructuredData = serializeJsonLd(buildSiteGraph());
 </script>
@@ -149,6 +158,8 @@
 	<meta name="twitter:site" content="@komma_so" />
 	{#if !isBlogArticle}
 		<meta property="og:type" content="website" />
+	{/if}
+	{#if !hasCustomOgImage}
 		<meta property="og:image" content="https://komma.so/og-banner.png" />
 		<meta property="og:image:secure_url" content="https://komma.so/og-banner.png" />
 		<meta property="og:image:type" content="image/png" />

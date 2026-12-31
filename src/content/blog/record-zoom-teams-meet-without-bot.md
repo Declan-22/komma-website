@@ -3,13 +3,14 @@ title: "Record Meetings Without a Bot"
 slug: "record-zoom-teams-meet-without-bot"
 description: "How native system audio capture replaces cloud meeting bots on Zoom, Meet, and Teams."
 publishedAt: "2026-12-28"
-updatedAt: "2026-12-28"
-author: "Komma Team"
+updatedAt: "2026-12-31"
+author: "Komma Product Editorial"
 tags:
   - "Meeting Notes"
   - "Privacy"
   - "Audio"
 draft: false
+ogImage: "/og/blog/record-zoom-teams-meet-without-bot.png"
 ---
 
 Nothing changes the tone of a candid conversation faster than an uninvited bot joining the call. Whether it is a client discovery call, a sensitive 1:1, a clinical consultation, or a legal discussion, having `"OtterPilot"` or `"Fireflies Notetaker"` sit in the participant list creates friction and often gets blocked by the host's organization.
