@@ -6,80 +6,50 @@
 	import ModesSection from '#lib/components/ModesSection.svelte';
 	import PricingSection from '#lib/components/PricingSection.svelte';
 	import FaqSection from '#lib/components/FaqSection.svelte';
+	import {
+		buildBreadcrumbList,
+		buildFaqPage,
+		buildSoftwareApplication,
+		serializeJsonLd
+	} from '#lib/seo/structuredData.js';
 
-	const homeStructuredData = JSON.stringify({
+	const homeStructuredData = serializeJsonLd({
 		'@context': 'https://schema.org',
 		'@graph': [
-			{
-				'@type': 'SoftwareApplication',
-				name: 'Komma',
-				applicationCategory: 'ProductivityApplication',
-				operatingSystem: 'Windows 10, Windows 11, macOS 13+',
-				url: 'https://komma.so',
-				downloadUrl: 'https://komma.so/download',
-				description:
-					'Offline dictation and local AI meeting notes for Windows and macOS. Dictate into any app, separate speakers locally, and synthesize rough notes with verbatim citations with 0 KB uploaded to the cloud.',
-				offers: {
-					'@type': 'Offer',
-					price: '39',
-					priceCurrency: 'USD',
-					availability: 'https://schema.org/InStock',
-					url: 'https://komma.so/pricing'
+			buildSoftwareApplication(),
+			buildBreadcrumbList([{ name: 'Home', href: '/' }]),
+			buildFaqPage([
+				{
+					question: 'What is Komma?',
+					answer:
+						'Komma is an offline-first desktop app for Windows and macOS that combines system-wide voice typing with local meeting notes. Hold a shortcut to dictate directly into any app, or record conversations and let Komma separate speakers and synthesize your rough notes with verbatim citations.'
+				},
+				{
+					question: 'Does Komma really work completely offline?',
+					answer:
+						'Yes. Speech recognition, speaker diarization, and note enhancement all run locally on your machine using on-device models with zero internet connection and 0 KB uploaded to the cloud.'
+				},
+				{
+					question: 'Does a bot join my calls or meetings?',
+					answer:
+						'Never. Komma captures your microphone and system audio natively through your operating system alongside Zoom, Google Meet, Microsoft Teams, Discord, lectures, and in-person conversations without placing a bot in your call.'
+				},
+				{
+					question: 'How much memory and hardware does Komma need?',
+					answer:
+						'Komma is built natively in Rust with GPUI instead of Electron. It sits around 30 MB of RAM at idle and stays under 200 MB while transcribing or enhancing with GPU acceleration.'
+				},
+				{
+					question: 'Where are my audio, transcripts, and notes stored?',
+					answer:
+						'Everything stays strictly on your computer inside your local application data directory. You can export or permanently delete any item at any time.'
+				},
+				{
+					question: 'Which operating systems does Komma support?',
+					answer:
+						'Komma runs natively on Windows 10 and 11 as well as macOS (Apple Silicon and Intel).'
 				}
-			},
-			{
-				'@type': 'FAQPage',
-				mainEntity: [
-					{
-						'@type': 'Question',
-						name: 'What is Komma?',
-						acceptedAnswer: {
-							'@type': 'Answer',
-							text: 'Komma is an offline-first desktop app for Windows and macOS that combines system-wide voice typing with local meeting notes. Hold a shortcut to dictate directly into any app, or record conversations and let Komma separate speakers and synthesize your rough notes with verbatim citations.'
-						}
-					},
-					{
-						'@type': 'Question',
-						name: 'Does Komma really work completely offline?',
-						acceptedAnswer: {
-							'@type': 'Answer',
-							text: 'Yes. Speech recognition, speaker diarization, and note enhancement all run locally on your machine using on-device models with zero internet connection and 0 KB uploaded to the cloud.'
-						}
-					},
-					{
-						'@type': 'Question',
-						name: 'Does a bot join my calls or meetings?',
-						acceptedAnswer: {
-							'@type': 'Answer',
-							text: 'Never. Komma captures your microphone and system audio natively through your operating system alongside Zoom, Google Meet, Microsoft Teams, Discord, lectures, and in-person conversations without placing a bot in your call.'
-						}
-					},
-					{
-						'@type': 'Question',
-						name: 'How much memory and hardware does Komma need?',
-						acceptedAnswer: {
-							'@type': 'Answer',
-							text: 'Komma is built natively in Rust with GPUI instead of Electron. It sits around 30 MB of RAM at idle and stays under 200 MB while transcribing or enhancing with GPU acceleration.'
-						}
-					},
-					{
-						'@type': 'Question',
-						name: 'Where are my audio, transcripts, and notes stored?',
-						acceptedAnswer: {
-							'@type': 'Answer',
-							text: 'Everything stays strictly on your computer inside your local application data directory. You can export or permanently delete any item at any time.'
-						}
-					},
-					{
-						'@type': 'Question',
-						name: 'Which operating systems does Komma support?',
-						acceptedAnswer: {
-							'@type': 'Answer',
-							text: 'Komma runs natively on Windows 10 and 11 as well as macOS (Apple Silicon and Intel).'
-						}
-					}
-				]
-			}
+			])
 		]
 	});
 </script>

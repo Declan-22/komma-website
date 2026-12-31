@@ -21,7 +21,7 @@
 	import paperTopRight from '#lib/assets/paper-top-right.png';
 	import Topbar from '#lib/components/Topbar.svelte';
 	import Footer from '#lib/components/Footer.svelte';
-	import { serializeJsonLd } from '#lib/data/seo.js';
+	import { buildSiteGraph, serializeJsonLd } from '#lib/seo/structuredData.js';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -114,25 +114,7 @@
 
 	let isBlogArticle = $derived(page.route.id === '/blog/[slug]' && !page.error);
 
-	const siteStructuredData = serializeJsonLd({
-		'@context': 'https://schema.org',
-		'@graph': [
-			{
-				'@type': 'Organization',
-				name: 'Komma',
-				url: 'https://komma.so',
-				logo: 'https://komma.so/og-banner.png',
-				sameAs: ['https://x.com/komma_so']
-			},
-			{
-				'@type': 'WebSite',
-				name: 'Komma',
-				url: 'https://komma.so',
-				description:
-					'Offline-first desktop app for system-wide voice typing, local AI meeting notes, live speaker diarization, and calendar sync.'
-			}
-		]
-	});
+	const siteStructuredData = serializeJsonLd(buildSiteGraph());
 </script>
 
 <svelte:head>

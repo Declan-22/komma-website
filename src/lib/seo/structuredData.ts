@@ -1,0 +1,367 @@
+export const SITE_ORIGIN = 'https://komma.so';
+export const ORGANIZATION_ID = `${SITE_ORIGIN}/#organization`;
+export const WEBSITE_ID = `${SITE_ORIGIN}/#website`;
+export const SOFTWARE_ID = `${SITE_ORIGIN}/#software`;
+export const ORGANIZATION_LOGO_URL = `${SITE_ORIGIN}/komma-logo.png`;
+
+export const SOFTWARE_OPERATING_SYSTEM = 'Windows 10, Windows 11, macOS 13+';
+
+export const SOFTWARE_FEATURE_LIST: readonly string[] = [
+	'System-wide offline voice typing',
+	'Local AI meeting notes with verbatim citations',
+	'Live on-device speaker diarization',
+	'Bot-free native microphone and system audio capture',
+	'Calendar sync',
+	'100% on-device processing with 0 KB cloud upload'
+];
+
+export interface BreadcrumbItem {
+	name: string;
+	href: string;
+}
+
+export interface FaqEntry {
+	question: string;
+	answer: string;
+}
+
+export interface SchemaIdRef {
+	'@id': string;
+}
+
+export interface OrganizationSchema {
+	'@type': 'Organization';
+	'@id': string;
+	name: string;
+	url: string;
+	logo: string;
+	sameAs: string[];
+}
+
+export interface WebSiteSchema {
+	'@type': 'WebSite';
+	'@id': string;
+	name: string;
+	url: string;
+	description: string;
+	publisher: SchemaIdRef;
+}
+
+export interface OfferSchema {
+	'@type': 'Offer';
+	price: string;
+	priceCurrency: string;
+	availability: string;
+	url?: string;
+	description?: string;
+}
+
+export interface SoftwareApplicationSchema {
+	'@type': 'SoftwareApplication';
+	'@id': string;
+	name: string;
+	applicationCategory: string;
+	operatingSystem: string;
+	url: string;
+	downloadUrl: string;
+	description: string;
+	publisher: SchemaIdRef;
+	featureList: string[];
+	offers: OfferSchema;
+	softwareVersion?: string;
+}
+
+export interface SoftwareApplicationOptions {
+	softwareVersion?: string;
+	description?: string;
+	operatingSystem?: string;
+	offers?: Partial<Omit<OfferSchema, '@type'>>;
+}
+
+export interface BreadcrumbListSchema {
+	'@type': 'BreadcrumbList';
+	itemListElement: Array<{
+		'@type': 'ListItem';
+		position: number;
+		name: string;
+		item: string;
+	}>;
+}
+
+export interface FaqPageSchema {
+	'@type': 'FAQPage';
+	mainEntity: Array<{
+		'@type': 'Question';
+		name: string;
+		acceptedAnswer: {
+			'@type': 'Answer';
+			text: string;
+		};
+	}>;
+}
+
+export interface WebPageOptions {
+	name: string;
+	description: string;
+	pathname: string;
+	about?: SchemaIdRef | Record<string, unknown>;
+}
+
+export interface WebPageSchema {
+	'@type': 'WebPage';
+	'@id': string;
+	url: string;
+	name: string;
+	description: string;
+	isPartOf: SchemaIdRef;
+	about?: SchemaIdRef | Record<string, unknown>;
+}
+
+export interface CollectionPageOptions {
+	name: string;
+	description: string;
+	pathname: string;
+	mainEntity?: Record<string, unknown>;
+}
+
+export interface CollectionPageSchema {
+	'@type': 'CollectionPage';
+	'@id': string;
+	url: string;
+	name: string;
+	description: string;
+	isPartOf: SchemaIdRef;
+	mainEntity?: Record<string, unknown>;
+}
+
+export interface ContactPageOptions {
+	name: string;
+	description: string;
+	pathname: string;
+	email?: string;
+	contactType?: string;
+}
+
+export interface ContactPageSchema {
+	'@type': 'ContactPage';
+	'@id': string;
+	url: string;
+	name: string;
+	description: string;
+	isPartOf: SchemaIdRef;
+	mainEntity: {
+		'@type': 'Organization';
+		'@id': string;
+		name: string;
+		url: string;
+		contactPoint: {
+			'@type': 'ContactPoint';
+			contactType: string;
+			email: string;
+			url: string;
+			availableLanguage: string;
+		};
+	};
+}
+
+export interface JsonLdGraph {
+	'@context': 'https://schema.org';
+	'@graph': Array<Record<string, unknown>>;
+}
+
+export function normalizeSiteUrl(pathname: string): string {
+	const trimmed = pathname.trim();
+	if (!trimmed || trimmed === '/') {
+		return `${SITE_ORIGIN}/`;
+	}
+	const withLeadingSlash = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+	const withoutTrailingSlashes = withLeadingSlash.replace(/\/+$/, '');
+	return `${SITE_ORIGIN}${withoutTrailingSlashes || '/'}`;
+}
+
+export function serializeJsonLd(data: unknown): string {
+	return JSON.stringify(data).replace(/</g, '\\u003c');
+}
+
+export function buildOrganization(): OrganizationSchema {
+	return {
+		'@type': 'Organization',
+		'@id': ORGANIZATION_ID,
+		name: 'Komma',
+		url: SITE_ORIGIN,
+		logo: ORGANIZATION_LOGO_URL,
+		sameAs: ['https://x.com/komma_so']
+	};
+}
+
+export function buildWebSite(): WebSiteSchema {
+	return {
+		'@type': 'WebSite',
+		'@id': WEBSITE_ID,
+		name: 'Komma',
+		url: SITE_ORIGIN,
+		description:
+			'Offline-first desktop app for system-wide voice typing, local AI meeting notes, live speaker diarization, and calendar sync.',
+		publisher: { '@id': ORGANIZATION_ID }
+	};
+}
+
+export function buildSiteGraph(): JsonLdGraph {
+	return {
+		'@context': 'https://schema.org',
+		'@graph': [buildOrganization() as unknown as Record<string, unknown>, buildWebSite() as unknown as Record<string, unknown>]
+	};
+}
+
+export function buildSoftwareApplication(
+	options: SoftwareApplicationOptions = {}
+): SoftwareApplicationSchema {
+	const offer: OfferSchema = {
+		'@type': 'Offer',
+		price: '39',
+		priceCurrency: 'USD',
+		availability: 'https://schema.org/InStock',
+		url: `${SITE_ORIGIN}/pricing`,
+		...options.offers
+	};
+
+	const schema: SoftwareApplicationSchema = {
+		'@type': 'SoftwareApplication',
+		'@id': SOFTWARE_ID,
+		name: 'Komma',
+		applicationCategory: 'ProductivityApplication',
+		operatingSystem: options.operatingSystem ?? SOFTWARE_OPERATING_SYSTEM,
+		url: SITE_ORIGIN,
+		downloadUrl: `${SITE_ORIGIN}/download`,
+		description:
+			options.description ??
+			'Offline dictation and local AI meeting notes for Windows and macOS. Dictate into any app, separate speakers locally, and synthesize rough notes with verbatim citations with 0 KB uploaded to the cloud.',
+		publisher: { '@id': ORGANIZATION_ID },
+		featureList: [...SOFTWARE_FEATURE_LIST],
+		offers: offer
+	};
+
+	if (options.softwareVersion) {
+		schema.softwareVersion = options.softwareVersion;
+	}
+
+	return schema;
+}
+
+export function buildBreadcrumbList(items: BreadcrumbItem[]): BreadcrumbListSchema {
+	return {
+		'@type': 'BreadcrumbList',
+		itemListElement: items.map((item, index) => ({
+			'@type': 'ListItem',
+			position: index + 1,
+			name: item.name,
+			item: normalizeSiteUrl(item.href)
+		}))
+	};
+}
+
+export function buildFaqPage(items: FaqEntry[]): FaqPageSchema {
+	return {
+		'@type': 'FAQPage',
+		mainEntity: items.map((item) => ({
+			'@type': 'Question',
+			name: item.question,
+			acceptedAnswer: {
+				'@type': 'Answer',
+				text: item.answer
+			}
+		}))
+	};
+}
+
+export function buildWebPage(options: WebPageOptions): WebPageSchema {
+	const url = normalizeSiteUrl(options.pathname);
+	const schema: WebPageSchema = {
+		'@type': 'WebPage',
+		'@id': `${url}#webpage`,
+		url,
+		name: options.name,
+		description: options.description,
+		isPartOf: { '@id': WEBSITE_ID }
+	};
+
+	if (options.about) {
+		schema.about = options.about;
+	}
+
+	return schema;
+}
+
+export function buildCollectionPage(options: CollectionPageOptions): CollectionPageSchema {
+	const url = normalizeSiteUrl(options.pathname);
+	const schema: CollectionPageSchema = {
+		'@type': 'CollectionPage',
+		'@id': `${url}#webpage`,
+		url,
+		name: options.name,
+		description: options.description,
+		isPartOf: { '@id': WEBSITE_ID }
+	};
+
+	if (options.mainEntity) {
+		schema.mainEntity = options.mainEntity;
+	}
+
+	return schema;
+}
+
+export function buildContactPage(options: ContactPageOptions): ContactPageSchema {
+	const url = normalizeSiteUrl(options.pathname);
+	return {
+		'@type': 'ContactPage',
+		'@id': `${url}#webpage`,
+		url,
+		name: options.name,
+		description: options.description,
+		isPartOf: { '@id': WEBSITE_ID },
+		mainEntity: {
+			'@type': 'Organization',
+			'@id': ORGANIZATION_ID,
+			name: 'Komma',
+			url: SITE_ORIGIN,
+			contactPoint: {
+				'@type': 'ContactPoint',
+				contactType: options.contactType ?? 'customer support',
+				email: options.email ?? 'support@komma.so',
+				url,
+				availableLanguage: 'English'
+			}
+		}
+	};
+}
+
+export function buildSupportStructuredData(options: {
+	name: string;
+	description: string;
+	pathname?: string;
+	email?: string;
+	faqs?: FaqEntry[];
+}): string {
+	const pathname = options.pathname ?? '/support';
+	const graph: Array<Record<string, unknown>> = [
+		buildContactPage({
+			name: options.name,
+			description: options.description,
+			pathname,
+			email: options.email
+		}) as unknown as Record<string, unknown>,
+		buildBreadcrumbList([
+			{ name: 'Home', href: '/' },
+			{ name: 'Support', href: pathname }
+		]) as unknown as Record<string, unknown>
+	];
+
+	if (options.faqs && options.faqs.length > 0) {
+		graph.push(buildFaqPage(options.faqs) as unknown as Record<string, unknown>);
+	}
+
+	return serializeJsonLd({
+		'@context': 'https://schema.org',
+		'@graph': graph
+	});
+}

@@ -7,6 +7,11 @@
 		detectDesktopOs,
 		type DesktopOs
 	} from '#lib/data/downloads.ts';
+	import {
+		buildBreadcrumbList,
+		buildSoftwareApplication,
+		serializeJsonLd
+	} from '#lib/seo/structuredData.js';
 
 	type OsTab = DesktopOs;
 
@@ -98,24 +103,20 @@
 		return () => window.removeEventListener('resize', onResize);
 	});
 
-	const structuredData = {
+	const jsonLd = serializeJsonLd({
 		'@context': 'https://schema.org',
-		'@type': 'SoftwareApplication',
-		name: 'Komma',
-		softwareVersion: VERSION,
-		applicationCategory: 'ProductivityApplication',
-		operatingSystem: 'Windows 10, Windows 11, macOS 13+, Linux',
-		description:
-			'Download Komma for Windows, macOS, and Linux. Offline voice typing, local meeting notes, live speaker diarization, and calendar sync with a 7-day free trial.',
-		offers: {
-			'@type': 'Offer',
-			price: '39',
-			priceCurrency: 'USD',
-			availability: 'https://schema.org/InStock'
-		}
-	};
-
-	const jsonLd = JSON.stringify(structuredData);
+		'@graph': [
+			buildSoftwareApplication({
+				softwareVersion: VERSION,
+				description:
+					'Download Komma for Windows, macOS, and Linux. Offline voice typing, local meeting notes, live speaker diarization, and calendar sync with a 7-day free trial.'
+			}),
+			buildBreadcrumbList([
+				{ name: 'Home', href: '/' },
+				{ name: 'Download', href: '/download' }
+			])
+		]
+	});
 </script>
 
 <svelte:head>

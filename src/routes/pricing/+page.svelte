@@ -1,5 +1,11 @@
 <script lang="ts">
 	import PricingSection from '#lib/components/PricingSection.svelte';
+	import {
+		buildBreadcrumbList,
+		buildFaqPage,
+		buildSoftwareApplication,
+		serializeJsonLd
+	} from '#lib/seo/structuredData.js';
 
 	interface PricingFaqItem {
 		id: string;
@@ -46,40 +52,24 @@
 		}
 	];
 
-	const structuredData = {
+	const jsonLd = serializeJsonLd({
 		'@context': 'https://schema.org',
 		'@graph': [
-			{
-				'@type': 'SoftwareApplication',
-				name: 'Komma',
-				applicationCategory: 'ProductivityApplication',
-				operatingSystem: 'Windows 10, Windows 11, macOS',
+			buildSoftwareApplication({
 				description:
 					'Offline-first desktop app for system-wide voice typing, local meeting notes, live speaker diarization, and calendar sync.',
 				offers: {
-					'@type': 'Offer',
-					price: '39',
-					priceCurrency: 'USD',
-					availability: 'https://schema.org/InStock',
 					description:
 						'One-time license for up to 2 personal computers across Windows and macOS, with 1 year of updates and a 7-day free trial.'
 				}
-			},
-			{
-				'@type': 'FAQPage',
-				mainEntity: PRICING_FAQS.map((item) => ({
-					'@type': 'Question',
-					name: item.question,
-					acceptedAnswer: {
-						'@type': 'Answer',
-						text: item.answer
-					}
-				}))
-			}
+			}),
+			buildBreadcrumbList([
+				{ name: 'Home', href: '/' },
+				{ name: 'Pricing', href: '/pricing' }
+			]),
+			buildFaqPage(PRICING_FAQS)
 		]
-	};
-
-	const jsonLd = JSON.stringify(structuredData);
+	});
 
 	let openMap = $state<Record<string, boolean>>({
 		'free-trial': true

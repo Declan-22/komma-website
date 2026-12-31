@@ -1,5 +1,11 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { page } from '$app/state';
+	import {
+		buildBreadcrumbList,
+		buildWebPage,
+		serializeJsonLd
+	} from '#lib/seo/structuredData.js';
 
 	interface Props {
 		title: string;
@@ -8,6 +14,23 @@
 	}
 
 	let { title, intro, children }: Props = $props();
+
+	let jsonLd = $derived(
+		serializeJsonLd({
+			'@context': 'https://schema.org',
+			'@graph': [
+				buildWebPage({
+					name: `${title} | Komma`,
+					description: intro,
+					pathname: page.url.pathname
+				}),
+				buildBreadcrumbList([
+					{ name: 'Home', href: '/' },
+					{ name: title, href: page.url.pathname }
+				])
+			]
+		})
+	);
 </script>
 
 <svelte:head>
@@ -17,6 +40,7 @@
 	<meta property="og:description" content={intro} />
 	<meta name="twitter:title" content="{title} | Komma" />
 	<meta name="twitter:description" content={intro} />
+	<svelte:element this={'script'} type="application/ld+json">{jsonLd}</svelte:element>
 </svelte:head>
 
 <div class="legal-wrap">
