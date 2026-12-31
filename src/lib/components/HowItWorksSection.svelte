@@ -7,54 +7,28 @@
 	import speakerMemoryGraphicDark from '#lib/assets/speaker_memory_embeddings_graphic_dark.png';
 	import noteModelsGraphic from '#lib/assets/fine-tuned-note-models-graphic.png';
 	import noteModelsGraphicDark from '#lib/assets/fine-tuned-note-models-graphic-dark.png';
+	import {
+		ARCHITECTURE_ITEMS,
+		type ArchitectureItemData,
+		type ArchitectureItemId
+	} from '#lib/data/architecture.ts';
 
-	interface ArchitectureItem {
-		id: string;
-		title: string;
-		description: string;
+	interface ArchitectureItem extends ArchitectureItemData {
 		image: string;
 		imageDark: string;
-		alt: string;
 	}
 
-	const ITEMS: ArchitectureItem[] = [
-		{
-			id: 'gpui',
-			title: 'Native Rust & GPUI',
-			description:
-				'Built natively in Rust with GPUI instead of Electron. Komma sits around 30 MB of RAM at idle and stays under 200 MB while transcribing or enhancing, loading local models only when needed.',
-			image: gpuiGraphic,
-			imageDark: gpuiGraphicDark,
-			alt: 'Isometric diagram of Komma GPUI renderer, on-demand models, and 30 MB idle to under 200 MB active memory footprint'
-		},
-		{
-			id: 'pipeline',
-			title: 'Streaming Audio Pipeline',
-			description:
-				'Mic and system audio are sliced into rolling chunks, segmented by voice activity, separated by speaker, and transcribed locally in one continuous low-latency pass.',
-			image: pipelineGraphic,
-			imageDark: pipelineGraphicDark,
-			alt: 'Isometric stack showing Audio Chunking, Segmentation, Diarization, and Transcription stages'
-		},
-		{
-			id: 'speaker-memory',
-			title: 'Speaker Memory & Embeddings',
-			description:
-				'Each voice is distilled into a compact local voiceprint embedding stored on disk. Whenever someone speaks in a future note, Komma recognizes them automatically without re-labeling.',
-			image: speakerMemoryGraphic,
-			imageDark: speakerMemoryGraphicDark,
-			alt: 'Stacked circular diagram showing Voice Embeddings, Speaker Clusters, and Speaker Memory'
-		},
-		{
-			id: 'note-models',
-			title: 'Fine-Tuned Note Models',
-			description:
-				'Compact local models fine-tuned specifically for note synthesis. They blend your jotted headers and questions with the full transcript, keeping every point anchored to its verbatim quote.',
-			image: noteModelsGraphic,
-			imageDark: noteModelsGraphicDark,
-			alt: 'Diagram showing Jotted Notes and Verbatim Transcript feeding into Komma Fine-Tuned LLM to output Headings, Bullets, and Quote Links'
-		}
-	];
+	const ARCHITECTURE_GRAPHICS: Record<ArchitectureItemId, { image: string; imageDark: string }> = {
+		gpui: { image: gpuiGraphic, imageDark: gpuiGraphicDark },
+		pipeline: { image: pipelineGraphic, imageDark: pipelineGraphicDark },
+		'speaker-memory': { image: speakerMemoryGraphic, imageDark: speakerMemoryGraphicDark },
+		'note-models': { image: noteModelsGraphic, imageDark: noteModelsGraphicDark }
+	};
+
+	const ITEMS: ArchitectureItem[] = ARCHITECTURE_ITEMS.map((item) => ({
+		...item,
+		...ARCHITECTURE_GRAPHICS[item.id]
+	}));
 </script>
 
 <section id="how-it-works" class="hiw-section" aria-labelledby="hiw-heading">
