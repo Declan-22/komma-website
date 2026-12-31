@@ -1,3 +1,5 @@
+import { isSuccessRoutePath } from '#lib/analytics/gtm.ts';
+
 export const SITE_ORIGIN = 'https://komma.so';
 export const ORGANIZATION_ID = `${SITE_ORIGIN}/#organization`;
 export const WEBSITE_ID = `${SITE_ORIGIN}/#website`;
@@ -167,6 +169,26 @@ export interface ContactPageSchema {
 export interface JsonLdGraph {
 	'@context': 'https://schema.org';
 	'@graph': Array<Record<string, unknown>>;
+}
+
+export interface IndexableHeadMetadataInput {
+	pathname: string;
+	routeId?: string | null;
+	error?: unknown;
+}
+
+export function shouldEmitIndexableHeadMetadata({
+	pathname,
+	routeId,
+	error
+}: IndexableHeadMetadataInput): boolean {
+	if (error) {
+		return false;
+	}
+	if (routeId === '/success') {
+		return false;
+	}
+	return !isSuccessRoutePath(pathname);
 }
 
 export function normalizeSiteUrl(pathname: string): string {
