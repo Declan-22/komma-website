@@ -1,18 +1,22 @@
 <script lang="ts">
 	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
 	import PageFaq from '#lib/components/PageFaq.svelte';
-	import { COMPARISONS, VS_HUB_FAQS } from '#lib/data/comparisons.js';
 	import { buildPageStructuredData, type BreadcrumbItem } from '#lib/data/seo.js';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
 
 	const breadcrumbs: BreadcrumbItem[] = [
 		{ name: 'Home', href: '/' },
 		{ name: 'Comparisons', href: '/vs' }
 	];
 
-	const meetingNoteComparisons = COMPARISONS.filter((c) => c.category === 'meeting-notes');
-	const dictationComparisons = COMPARISONS.filter((c) => c.category === 'dictation');
+	let meetingNoteComparisons = $derived(
+		data.comparisons.filter((c) => c.category === 'meeting-notes')
+	);
+	let dictationComparisons = $derived(data.comparisons.filter((c) => c.category === 'dictation'));
 
-	const jsonLd = buildPageStructuredData(breadcrumbs, VS_HUB_FAQS);
+	let jsonLd = $derived(buildPageStructuredData(breadcrumbs, data.faqs));
 </script>
 
 <svelte:head>
@@ -97,7 +101,7 @@
 					<a href="/models" class="inline-link">local AI models</a>.
 				</p>
 
-				<PageFaq heading="Comparison questions" idPrefix="vs-hub-faq" items={VS_HUB_FAQS} />
+				<PageFaq heading="Comparison questions" idPrefix="vs-hub-faq" items={data.faqs} />
 			</div>
 		</div>
 	</article>

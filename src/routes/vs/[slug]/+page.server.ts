@@ -1,9 +1,9 @@
 import { error } from '@sveltejs/kit';
-import { getComparisonBySlug, getRelatedComparisons } from '#lib/data/comparisons.js';
-import { getRelatedUseCases } from '#lib/data/useCases.js';
-import type { PageLoad } from './$types';
+import { getComparisonBySlug, getRelatedComparisons } from '#lib/server/comparisons.js';
+import { getRelatedUseCases } from '#lib/server/useCases.js';
+import type { PageServerLoad } from './$types';
 
-export const load: PageLoad = ({ params }) => {
+export const load: PageServerLoad = ({ params }) => {
 	const comparison = getComparisonBySlug(params.slug);
 
 	if (!comparison) {
