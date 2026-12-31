@@ -2,6 +2,7 @@ import type { RequestHandler } from './$types';
 import { getEnvVar, getKvNamespace } from '#lib/server/polar.ts';
 
 const TRIAL_DURATION_SECS = 7 * 24 * 60 * 60;
+const TRIAL_KEY_TTL_SECS = 180 * 24 * 60 * 60;
 
 async function signTrialPayload(
 	secret: string,
@@ -49,14 +50,20 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 	const kv = await getKvNamespace(platform, 'KOMMA_TRIALS');
 	if (kv) {
 		const kvKey = `trial:v1:${machineId.toLowerCase()}`;
-		const existing = await kv.get(kvKey);
-		if (existing) {
-			const parsed = Number.parseInt(existing, 10);
-			if (Number.isFinite(parsed) && parsed > 0) {
-				startedAt = parsed;
+		try {
+			const existing = await kv.get(kvKey);
+			if (existing) {
+				const parsed = Number.parseInt(existing, 10);
+				if (Number.isFinite(parsed) && parsed > 0) {
+					startedAt = parsed;
+				}
+			} else {
+				await kv.put(kvKey, String(serverNow), { expirationTtl: TRIAL_KEY_TTL_SECS });
 			}
-		} else {
-			await kv.put(kvKey, String(serverNow));
+		} catch (err) {
+			console.error('Failed to read/write trial anchor in KOMMA_TRIALS KV:', err);
+			// Degrade safely on transient KV quota or availability errors rather than
+			// returning unhandled HTTP 500 responses.
 		}
 	}
 
