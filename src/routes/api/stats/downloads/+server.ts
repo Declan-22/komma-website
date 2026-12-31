@@ -1,3 +1,4 @@
+import { timingSafeEqual } from 'node:crypto';
 import type { RequestHandler } from './$types';
 import { getEnvVar } from '#lib/server/polar.ts';
 
@@ -12,6 +13,10 @@ const TARGETS = [
 
 const DEFAULT_ANALYTICS_DATASET = 'komma_downloads';
 
+const NO_STORE_HEADERS = {
+	'Cache-Control': 'no-store'
+};
+
 interface AnalyticsEngineSqlResponse<Row> {
 	data?: Row[];
 }
@@ -24,6 +29,22 @@ interface TargetCountRow {
 interface DayCountRow {
 	day?: string;
 	count?: number | string;
+}
+
+function jsonResponse(body: unknown, status = 200): Response {
+	return Response.json(body, {
+		status,
+		headers: NO_STORE_HEADERS
+	});
+}
+
+async function secretsEqual(provided: string, expected: string): Promise<boolean> {
+	const encoder = new TextEncoder();
+	const [providedDigest, expectedDigest] = await Promise.all([
+		crypto.subtle.digest('SHA-256', encoder.encode(provided)),
+		crypto.subtle.digest('SHA-256', encoder.encode(expected))
+	]);
+	return timingSafeEqual(new Uint8Array(providedDigest), new Uint8Array(expectedDigest));
 }
 
 function parseCount(value: number | string | undefined): number {
@@ -58,40 +79,35 @@ async function queryAnalyticsEngine<Row>(
 
 /**
  * Private aggregate download counter endpoint.
- * Authenticate with `?key=<STATS_SECRET>` (or `Authorization: Bearer <STATS_SECRET>`).
- * Falls back to `POLAR_WEBHOOK_SECRET` if `STATS_SECRET` is not set.
+ * Authenticate with `Authorization: Bearer <STATS_SECRET>`.
  */
 export const GET: RequestHandler = async ({ request, platform }) => {
-	const expectedSecret =
-		(await getEnvVar(platform, 'STATS_SECRET')) ??
-		(await getEnvVar(platform, 'POLAR_WEBHOOK_SECRET'));
+	const expectedSecret = await getEnvVar(platform, 'STATS_SECRET');
 
 	if (!expectedSecret) {
-		return Response.json({ error: 'Stats secret is not configured' }, { status: 503 });
+		return jsonResponse({ error: 'Stats secret is not configured' }, 503);
 	}
 
-	const url = new URL(request.url);
 	const authHeader = request.headers.get('authorization');
-	const bearer = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : null;
-	const provided = bearer ?? url.searchParams.get('key');
+	const provided = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : null;
 
-	if (!provided || provided !== expectedSecret) {
-		return Response.json({ error: 'Unauthorized' }, { status: 401 });
+	if (!provided || !(await secretsEqual(provided, expectedSecret))) {
+		return jsonResponse({ error: 'Unauthorized' }, 401);
 	}
 
 	const accountId = await getEnvVar(platform, 'CF_ACCOUNT_ID');
 	const apiToken = await getEnvVar(platform, 'CF_ANALYTICS_API_TOKEN');
 	if (!accountId || !apiToken) {
-		return Response.json(
+		return jsonResponse(
 			{ error: 'Download analytics query credentials are not configured' },
-			{ status: 503 }
+			503
 		);
 	}
 
 	const configuredDataset =
 		(await getEnvVar(platform, 'DOWNLOAD_ANALYTICS_DATASET')) ?? DEFAULT_ANALYTICS_DATASET;
 	if (!/^[a-zA-Z0-9_]+$/.test(configuredDataset)) {
-		return Response.json({ error: 'Invalid analytics dataset name' }, { status: 500 });
+		return jsonResponse({ error: 'Invalid analytics dataset name' }, 500);
 	}
 
 	const targetSql = `SELECT blob1 AS target, SUM(_sample_interval * double1) AS count FROM ${configuredDataset} GROUP BY target FORMAT JSON`;
@@ -106,7 +122,7 @@ export const GET: RequestHandler = async ({ request, platform }) => {
 		]);
 	} catch (err) {
 		console.error('Failed to query download analytics:', err);
-		return Response.json({ error: 'Failed to query download analytics' }, { status: 503 });
+		return jsonResponse({ error: 'Failed to query download analytics' }, 503);
 	}
 
 	const byTarget: Record<string, number> = {};
@@ -131,16 +147,9 @@ export const GET: RequestHandler = async ({ request, platform }) => {
 		}
 	}
 
-	return Response.json(
-		{
-			total,
-			by_target: byTarget,
-			last_14_days: last14Days
-		},
-		{
-			headers: {
-				'Cache-Control': 'no-store'
-			}
-		}
-	);
+	return jsonResponse({
+		total,
+		by_target: byTarget,
+		last_14_days: last14Days
+	});
 };
