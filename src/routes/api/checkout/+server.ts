@@ -1,5 +1,5 @@
 import type { RequestHandler } from './$types';
-import { getEnvVar, getPolarClient } from '#lib/server/polar.ts';
+import { getEnvVar, getPolarClient, getSiteOrigin } from '#lib/server/polar.ts';
 
 export const GET: RequestHandler = async ({ request, platform }) => {
 	const url = new URL(request.url);
@@ -22,7 +22,7 @@ export const GET: RequestHandler = async ({ request, platform }) => {
 		request.headers.get('x-real-ip') ??
 		undefined;
 
-	const origin = url.origin;
+	const origin = await getSiteOrigin(platform);
 	const successUrl = `${origin}/success?checkout_id={CHECKOUT_ID}`;
 	const returnUrl = `${origin}/pricing`;
 	const theme = url.searchParams.get('theme');

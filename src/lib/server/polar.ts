@@ -1,6 +1,36 @@
 import { createPolar, type Environment } from '@polar-sh/sdk/2026-10';
 
 export const POLAR_ORGANIZATION_ID = '97567633-8b51-41a5-9259-55a928d0a294';
+export const SITE_ORIGIN = 'https://komma.so';
+
+const LOCAL_DEV_HOSTS = new Set(['localhost', '127.0.0.1']);
+
+export async function getSiteOrigin(platform: App.Platform | undefined): Promise<string> {
+	const configured = await getEnvVar(platform, 'SITE_ORIGIN');
+	if (!configured) {
+		return SITE_ORIGIN;
+	}
+
+	try {
+		const parsed = new URL(configured);
+		const isHttps = parsed.protocol === 'https:';
+		const isLocalHttp = parsed.protocol === 'http:' && LOCAL_DEV_HOSTS.has(parsed.hostname);
+
+		if (
+			(isHttps || isLocalHttp) &&
+			parsed.origin !== 'null' &&
+			!parsed.username &&
+			!parsed.password
+		) {
+			return parsed.origin;
+		}
+	} catch {
+		// Fall through to safe canonical fallback below.
+	}
+
+	console.warn(`Invalid SITE_ORIGIN configuration; falling back to ${SITE_ORIGIN}`);
+	return SITE_ORIGIN;
+}
 
 let cfEnvPromise: Promise<Record<string, unknown> | undefined> | null = null;
 
