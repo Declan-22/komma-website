@@ -29,6 +29,10 @@ interface CloudflareAnalyticsEngineDataset {
 }
 
 declare global {
+	interface Window {
+		dataLayer?: Record<string, unknown>[];
+	}
+
 	namespace App {
 		// interface Error {}
 		// interface Locals {}

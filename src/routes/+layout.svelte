@@ -1,3 +1,11 @@
+<script module lang="ts">
+	const GTM_ID = 'GTM-K5HSDD6F';
+	const GTM_SRC = `https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`;
+	const INTERACTION_EVENTS = ['pointerdown', 'keydown', 'scroll'] as const;
+
+	let gtmLoaded = false;
+</script>
+
 <script lang="ts">
 	import '@fontsource-variable/allo';
 	import '@fontsource-variable/geist';
@@ -6,6 +14,7 @@
 	import '@fontsource/libre-baskerville/700.css';
 	import '../app.css';
 
+	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import kommaLogo from '#lib/assets/komma-logo.png';
 	import paperTopLeft from '#lib/assets/paper-top-left.png';
@@ -16,6 +25,68 @@
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
+
+	onMount(() => {
+		if (gtmLoaded || document.querySelector(`script[src="${GTM_SRC}"]`)) {
+			gtmLoaded = true;
+			return;
+		}
+
+		let idleId: number | undefined;
+		let timeoutId: number | undefined;
+
+		const cleanup = () => {
+			window.removeEventListener('load', scheduleIdleLoad);
+			for (const eventName of INTERACTION_EVENTS) {
+				window.removeEventListener(eventName, loadGtm);
+			}
+			if (idleId !== undefined && typeof window.cancelIdleCallback === 'function') {
+				window.cancelIdleCallback(idleId);
+				idleId = undefined;
+			}
+			if (timeoutId !== undefined) {
+				window.clearTimeout(timeoutId);
+				timeoutId = undefined;
+			}
+		};
+
+		const loadGtm = () => {
+			if (gtmLoaded) return;
+			gtmLoaded = true;
+			cleanup();
+
+			if (document.querySelector(`script[src="${GTM_SRC}"]`)) return;
+
+			window.dataLayer = window.dataLayer || [];
+			window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+
+			const script = document.createElement('script');
+			script.async = true;
+			script.src = GTM_SRC;
+			document.head.appendChild(script);
+		};
+
+		const scheduleIdleLoad = () => {
+			if (gtmLoaded) return;
+			if (typeof window.requestIdleCallback === 'function') {
+				idleId = window.requestIdleCallback(loadGtm, { timeout: 2000 });
+			} else {
+				timeoutId = window.setTimeout(loadGtm, 500);
+			}
+		};
+
+		for (const eventName of INTERACTION_EVENTS) {
+			window.addEventListener(eventName, loadGtm, { once: true, passive: true });
+		}
+
+		if (document.readyState === 'complete') {
+			scheduleIdleLoad();
+		} else {
+			window.addEventListener('load', scheduleIdleLoad, { once: true });
+		}
+
+		return cleanup;
+	});
 
 	let canonicalUrl = $derived(
 		`https://komma.so${page.url.pathname === '/' ? '/' : page.url.pathname.replace(/\/$/, '')}`
