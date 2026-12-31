@@ -2,18 +2,30 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { handle } from '../src/hooks.server.ts';
 import { isSuccessRoutePath, shouldLoadGtm } from '../src/lib/analytics/gtm.ts';
+import { POLAR_ORGANIZATION_ID, type RateLimiterLike } from '../src/lib/server/polar.ts';
+import { RATE_LIMIT_POLICIES, resetInMemoryRateLimiter } from '../src/lib/server/rate-limit.ts';
+import { load as loadSuccessPage } from '../src/routes/success/+page.server.ts';
 
 async function runThroughHook(
 	urlString: string,
-	resolver: () => Promise<Response> | Response
+	resolver: () => Promise<Response> | Response,
+	options?: {
+		method?: string;
+		headers?: HeadersInit;
+		platform?: App.Platform;
+		clientAddress?: string;
+	}
 ): Promise<Response> {
-	const request = new Request(urlString, { method: 'GET' });
+	const request = new Request(urlString, {
+		method: options?.method ?? 'GET',
+		headers: options?.headers
+	});
 	const url = new URL(urlString);
 	const event = {
 		request,
 		url,
-		platform: undefined,
-		getClientAddress: () => '127.0.0.1'
+		platform: options?.platform,
+		getClientAddress: () => options?.clientAddress ?? '127.0.0.1'
 	} as unknown as Parameters<typeof handle>[0]['event'];
 
 	return handle({
@@ -23,6 +35,7 @@ async function runThroughHook(
 }
 
 test('hooks.server.ts applies Cache-Control: no-store and Referrer-Policy: no-referrer to /success and /success/*', async () => {
+	resetInMemoryRateLimiter();
 	const successUrls = [
 		'https://komma.so/success',
 		'https://komma.so/success?checkout_id=chk_canary_123',
@@ -54,6 +67,7 @@ test('hooks.server.ts applies Cache-Control: no-store and Referrer-Policy: no-re
 });
 
 test('hooks.server.ts applies security headers to immutable /success responses (e.g. redirects)', async () => {
+	resetInMemoryRateLimiter();
 	const response = await runThroughHook('https://komma.so/success/', () =>
 		Response.redirect('https://komma.so/success', 308)
 	);
@@ -114,4 +128,147 @@ test('shouldLoadGtm disables GTM on /success routes and enables it on other rout
 	assert.equal(shouldLoadGtm('/download', '/download'), true);
 	assert.equal(shouldLoadGtm('/blog/post', '/blog/[slug]'), true);
 	assert.equal(shouldLoadGtm('/successful', '/successful'), true);
+});
+
+test('bursts of GET /success and GET /success/__data.json from one IP hit 429 and cap Polar API calls', async (t) => {
+	resetInMemoryRateLimiter();
+	const originalFetch = globalThis.fetch;
+	let polarCalls = 0;
+
+	globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+		const req = input instanceof Request ? input : new Request(input, init);
+		const reqUrl = new URL(req.url);
+		if (reqUrl.hostname === 'api.polar.sh' && reqUrl.pathname.startsWith('/v1/checkouts/')) {
+			polarCalls += 1;
+			const id = reqUrl.pathname.slice('/v1/checkouts/'.length);
+			return new Response(
+				JSON.stringify({
+					id,
+					status: 'open',
+					customer_id: null,
+					customer_email: null,
+					currency: 'usd',
+					total_amount: 3900
+				}),
+				{ status: 200, headers: { 'content-type': 'application/json' } }
+			);
+		}
+		throw new Error(`Unexpected fetch request: ${req.method} ${reqUrl.toString()}`);
+	}) as typeof fetch;
+
+	t.after(() => {
+		globalThis.fetch = originalFetch;
+	});
+
+	const platform: App.Platform = {
+		env: {
+			POLAR_ACCESS_TOKEN: 'polar_test_token',
+			POLAR_ORGANIZATION_ID
+		}
+	};
+
+	// Malformed checkout_id must not trigger any outbound Polar API call.
+	const malformedUrl = 'https://komma.so/success?checkout_id=not-a-valid-uuid';
+	const malformedRes = await runThroughHook(
+		malformedUrl,
+		async () => {
+			const data = await loadSuccessPage({
+				url: new URL(malformedUrl),
+				platform,
+				setHeaders: () => {}
+			} as unknown as Parameters<typeof loadSuccessPage>[0]);
+			return Response.json(data);
+		},
+		{
+			headers: { 'cf-connecting-ip': '198.51.100.41' },
+			platform
+		}
+	);
+	assert.equal(malformedRes.status, 200);
+	assert.equal(polarCalls, 0);
+
+	// Burst of 35 valid UUID requests alternating /success and /success/__data.json from one IP.
+	const statuses: number[] = [];
+	for (let i = 0; i < 35; i++) {
+		const endpoint = i % 2 === 0 ? '/success' : '/success/__data.json';
+		const id = `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`;
+		const urlString = `https://komma.so${endpoint}?checkout_id=${id}`;
+		const response = await runThroughHook(
+			urlString,
+			async () => {
+				const data = await loadSuccessPage({
+					url: new URL(urlString),
+					platform,
+					setHeaders: () => {}
+				} as unknown as Parameters<typeof loadSuccessPage>[0]);
+				return Response.json(data);
+			},
+			{
+				headers: { 'cf-connecting-ip': '198.51.100.42' },
+				platform
+			}
+		);
+		statuses.push(response.status);
+
+		if (i < RATE_LIMIT_POLICIES.success.limit) {
+			assert.equal(response.status, 200);
+		} else {
+			assert.equal(response.status, 429);
+			assert.ok(response.headers.get('retry-after'));
+		}
+		assert.equal(response.headers.get('cache-control'), 'no-store');
+		assert.equal(response.headers.get('referrer-policy'), 'no-referrer');
+	}
+
+	assert.equal(
+		statuses.filter((s) => s === 200).length,
+		RATE_LIMIT_POLICIES.success.limit
+	);
+	assert.equal(
+		statuses.filter((s) => s === 429).length,
+		35 - RATE_LIMIT_POLICIES.success.limit
+	);
+	assert.equal(polarCalls, RATE_LIMIT_POLICIES.success.limit);
+});
+
+test('/success routes isolate rate limits per IP, share GET/HEAD bucket, and honor SUCCESS_RATE_LIMITER binding', async () => {
+	resetInMemoryRateLimiter();
+	const seenKeys: string[] = [];
+	const mockLimiter: RateLimiterLike = {
+		async limit({ key }) {
+			seenKeys.push(key);
+			return { success: seenKeys.filter((k) => k === key).length <= 2 };
+		}
+	};
+
+	const platform: App.Platform = {
+		env: {
+			SUCCESS_RATE_LIMITER: mockLimiter
+		}
+	};
+
+	const send = (ip: string, path: string, method: 'GET' | 'HEAD' = 'GET') =>
+		runThroughHook(`https://komma.so${path}`, () => new Response('ok', { status: 200 }), {
+			method,
+			headers: { 'cf-connecting-ip': ip },
+			platform
+		});
+
+	assert.equal((await send('198.51.100.50', '/success')).status, 200);
+	assert.equal((await send('198.51.100.50', '/success/', 'HEAD')).status, 200);
+
+	const blocked = await send('198.51.100.50', '/success/__data.json');
+	assert.equal(blocked.status, 429);
+	assert.equal(blocked.headers.get('retry-after'), String(RATE_LIMIT_POLICIES.success.periodSecs));
+	assert.equal(blocked.headers.get('cache-control'), 'no-store');
+	assert.equal(blocked.headers.get('referrer-policy'), 'no-referrer');
+
+	// Different IP is unaffected.
+	assert.equal((await send('198.51.100.51', '/success')).status, 200);
+	assert.deepEqual(seenKeys, [
+		'success:198.51.100.50',
+		'success:198.51.100.50',
+		'success:198.51.100.50',
+		'success:198.51.100.51'
+	]);
 });

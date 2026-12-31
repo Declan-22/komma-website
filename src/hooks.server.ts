@@ -32,6 +32,9 @@ function selectRateLimitPolicy(method: string, pathname: string): RateLimitPolic
 	) {
 		return RATE_LIMIT_POLICIES.checkout;
 	}
+	if ((method === 'GET' || method === 'HEAD') && isSuccessRoutePath(pathname)) {
+		return RATE_LIMIT_POLICIES.success;
+	}
 	return null;
 }
 
@@ -47,7 +50,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 		const result = await checkRateLimit(event.request, event.platform, policy, fallbackAddress);
 		if (!result.allowed) {
-			return Response.json(
+			const rateLimitedResponse = Response.json(
 				{ error: 'Too many requests. Please try again later.' },
 				{
 					status: 429,
@@ -57,6 +60,10 @@ export const handle: Handle = async ({ event, resolve }) => {
 					}
 				}
 			);
+			if (isSuccessRoutePath(event.url.pathname)) {
+				return applySuccessSecurityHeaders(rateLimitedResponse);
+			}
+			return rateLimitedResponse;
 		}
 	}
 
