@@ -120,7 +120,11 @@ export async function getKvNamespace(
 
 export async function getRateLimiter(
 	platform: App.Platform | undefined,
-	key: 'TRIAL_RATE_LIMITER' | 'DOWNLOAD_RATE_LIMITER' | 'CHECKOUT_RATE_LIMITER'
+	key:
+		| 'TRIAL_RATE_LIMITER'
+		| 'DOWNLOAD_RATE_LIMITER'
+		| 'CHECKOUT_RATE_LIMITER'
+		| 'SUCCESS_RATE_LIMITER'
 ): Promise<RateLimiterLike | undefined> {
 	if (platform?.env?.[key]) {
 		return platform.env[key];

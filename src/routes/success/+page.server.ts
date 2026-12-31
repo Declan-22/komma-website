@@ -13,6 +13,13 @@ export interface ReceiptData {
 	status: 'paid' | 'pending' | 'preview';
 }
 
+const CHECKOUT_ID_UUID_RE =
+	/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function isValidCheckoutId(value: string): boolean {
+	return CHECKOUT_ID_UUID_RE.test(value);
+}
+
 function formatReceiptNumber(id: string): string {
 	const cleaned = id.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
 	return cleaned.slice(-6).padStart(6, '0');
@@ -87,6 +94,10 @@ export const load: PageServerLoad = async ({
 		activationsLimit: 2,
 		status: 'pending'
 	};
+
+	if (!isValidCheckoutId(checkoutId)) {
+		return { receipt: fallbackReceipt };
+	}
 
 	const accessToken = await getEnvVar(platform, 'POLAR_ACCESS_TOKEN');
 	if (!accessToken) {
