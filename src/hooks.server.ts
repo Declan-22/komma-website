@@ -5,7 +5,7 @@ function selectRateLimitPolicy(method: string, pathname: string): RateLimitPolic
 	if (method === 'POST' && (pathname === '/api/trial' || pathname === '/api/trial/')) {
 		return RATE_LIMIT_POLICIES.trial;
 	}
-	if (method === 'GET' && pathname.startsWith('/api/download/')) {
+	if ((method === 'GET' || method === 'HEAD') && pathname.startsWith('/api/download/')) {
 		return RATE_LIMIT_POLICIES.download;
 	}
 	return null;
