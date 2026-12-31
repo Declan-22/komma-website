@@ -2,14 +2,16 @@
 	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
 	import PageFaq from '#lib/components/PageFaq.svelte';
 	import { buildPageStructuredData, type BreadcrumbItem } from '#lib/data/seo.js';
-	import { USE_CASES, USE_CASES_HUB_FAQS } from '#lib/data/useCases.js';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
 
 	const breadcrumbs: BreadcrumbItem[] = [
 		{ name: 'Home', href: '/' },
 		{ name: 'Use Cases', href: '/use-cases' }
 	];
 
-	const jsonLd = buildPageStructuredData(breadcrumbs, USE_CASES_HUB_FAQS);
+	let jsonLd = $derived(buildPageStructuredData(breadcrumbs, data.faqs));
 </script>
 
 <svelte:head>
@@ -58,7 +60,7 @@
 					</p>
 
 					<ul class="index-list">
-						{#each USE_CASES as item (item.slug)}
+						{#each data.useCases as item (item.slug)}
 							<li class="index-item">
 								<a href="/use-cases/{item.slug}" class="index-link">
 									<div class="index-main">
@@ -81,7 +83,7 @@
 				<PageFaq
 					heading="Workflow & privacy questions"
 					idPrefix="use-cases-hub-faq"
-					items={USE_CASES_HUB_FAQS}
+					items={data.faqs}
 				/>
 			</div>
 		</div>
