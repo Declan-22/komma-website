@@ -4,6 +4,8 @@
 
 Komma runs 100% locally on your own hardware using native Rust and GPUI. It uploads 0 KB of audio to the cloud, never joins calls with a bot, sits around 30 MB of RAM at idle, and unloads local models automatically when finished.
 
+For the complete technical reference (architecture pillars, local models, security controls, and full FAQs), see [llms-full.txt](https://komma.so/llms-full.txt).
+
 ## Pricing & Licensing
 
 - **Price:** $39 USD one-time purchase (no monthly subscription, no per-minute limits, no cloud fees).
@@ -33,6 +35,8 @@ Komma runs 100% locally on your own hardware using native Rust and GPUI. It uplo
 ## Pages
 
 - [Home](https://komma.so/)
+- [How It Works (Architecture)](https://komma.so/#how-it-works)
+- [Full Reference (llms-full.txt)](https://komma.so/llms-full.txt)
 - [Download](https://komma.so/download)
 - [Pricing](https://komma.so/pricing)
 - [Models](https://komma.so/models)

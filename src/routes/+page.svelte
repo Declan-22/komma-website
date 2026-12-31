@@ -4,8 +4,10 @@
 	import DownloadButton from '#lib/components/DownloadButton.svelte';
 	import KommaMockup from '#lib/components/KommaMockup.svelte';
 	import ModesSection from '#lib/components/ModesSection.svelte';
+	import HowItWorksSection from '#lib/components/HowItWorksSection.svelte';
 	import PricingSection from '#lib/components/PricingSection.svelte';
 	import FaqSection from '#lib/components/FaqSection.svelte';
+	import { HOME_FAQ_ITEMS } from '#lib/data/faq.ts';
 	import {
 		buildBreadcrumbList,
 		buildFaqPage,
@@ -18,38 +20,7 @@
 		'@graph': [
 			buildSoftwareApplication(),
 			buildBreadcrumbList([{ name: 'Home', href: '/' }]),
-			buildFaqPage([
-				{
-					question: 'What is Komma?',
-					answer:
-						'Komma is an offline-first desktop app for Windows and macOS that combines system-wide voice typing with local meeting notes. Hold a shortcut to dictate directly into any app, or record conversations and let Komma separate speakers and synthesize your rough notes with verbatim citations.'
-				},
-				{
-					question: 'Does Komma really work completely offline?',
-					answer:
-						'Yes. Speech recognition, speaker diarization, and note enhancement all run locally on your machine using on-device models with zero internet connection and 0 KB uploaded to the cloud.'
-				},
-				{
-					question: 'Does a bot join my calls or meetings?',
-					answer:
-						'Never. Komma captures your microphone and system audio natively through your operating system alongside Zoom, Google Meet, Microsoft Teams, Discord, lectures, and in-person conversations without placing a bot in your call.'
-				},
-				{
-					question: 'How much memory and hardware does Komma need?',
-					answer:
-						'Komma is built natively in Rust with GPUI instead of Electron. It sits around 30 MB of RAM at idle and stays under 200 MB while transcribing or enhancing with GPU acceleration.'
-				},
-				{
-					question: 'Where are my audio, transcripts, and notes stored?',
-					answer:
-						'Everything stays strictly on your computer inside your local application data directory. You can export or permanently delete any item at any time.'
-				},
-				{
-					question: 'Which operating systems does Komma support?',
-					answer:
-						'Komma runs natively on Windows 10 and 11 as well as macOS (Apple Silicon and Intel).'
-				}
-			])
+			buildFaqPage(HOME_FAQ_ITEMS)
 		]
 	});
 </script>
@@ -178,6 +149,10 @@
 <div class="hatch-divider" aria-hidden="true"></div>
 
 <ModesSection />
+
+<div class="hatch-divider" aria-hidden="true"></div>
+
+<HowItWorksSection />
 
 <div class="hatch-divider" aria-hidden="true"></div>
 

@@ -260,7 +260,7 @@ export function buildBreadcrumbList(items: BreadcrumbItem[]): BreadcrumbListSche
 	};
 }
 
-export function buildFaqPage(items: FaqEntry[]): FaqPageSchema {
+export function buildFaqPage(items: readonly FaqEntry[]): FaqPageSchema {
 	return {
 		'@type': 'FAQPage',
 		mainEntity: items.map((item) => ({

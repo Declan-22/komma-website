@@ -1,0 +1,106 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { ARCHITECTURE_ITEMS } from '../src/lib/data/architecture.ts';
+import { HOME_FAQ_ITEMS } from '../src/lib/data/faq.ts';
+import { buildLlmsFullMarkdown } from '../src/lib/data/llmsFull.ts';
+import { MODEL_GROUPS } from '../src/lib/data/models.ts';
+import { SECURITY_SECTIONS } from '../src/lib/data/security.ts';
+import { GET } from '../src/routes/llms-full.txt/+server.ts';
+
+test('GET /llms-full.txt returns HTTP 200 with text/markdown; charset=utf-8', async () => {
+	const response = await GET({} as Parameters<typeof GET>[0]);
+	assert.equal(response.status, 200);
+	assert.equal(response.headers.get('content-type'), 'text/markdown; charset=utf-8');
+
+	const body = await response.text();
+	assert.equal(body, buildLlmsFullMarkdown());
+});
+
+test('/llms-full.txt returns plain Markdown with zero raw HTML tags and verified memory metrics', () => {
+	const markdown = buildLlmsFullMarkdown();
+
+	assert.equal(/<[a-z][^>]*>/i.test(markdown), false, 'Expected zero raw HTML tags in Markdown');
+	assert.equal(markdown.includes('30 MB'), true);
+	assert.equal(markdown.includes('under 200 MB'), true);
+	assert.equal(markdown.includes('0 KB'), true);
+	assert.equal(markdown.includes('$39 USD one-time purchase'), true);
+	assert.equal(markdown.includes('7-day free trial'), true);
+	assert.equal(markdown.includes('Windows 10 or 11'), true);
+	assert.equal(markdown.includes('macOS 13 Ventura or later'), true);
+});
+
+test('/llms-full.txt compiles all shared architecture, model, security, and FAQ entries', () => {
+	const markdown = buildLlmsFullMarkdown();
+
+	assert.equal(ARCHITECTURE_ITEMS.length, 4);
+	for (const item of ARCHITECTURE_ITEMS) {
+		assert.equal(markdown.includes(`### ${item.title}`), true, `Missing pillar: ${item.title}`);
+		assert.equal(
+			markdown.includes(item.description),
+			true,
+			`Missing pillar description: ${item.title}`
+		);
+	}
+
+	const allModels = MODEL_GROUPS.flatMap((group) => group.models);
+	assert.equal(allModels.length, 6);
+	for (const group of MODEL_GROUPS) {
+		assert.equal(markdown.includes(`### ${group.title}`), true, `Missing model group: ${group.title}`);
+		for (const model of group.models) {
+			assert.equal(
+				markdown.includes(`- **${model.name}** (${model.size}): ${model.desc}`),
+				true,
+				`Missing model entry: ${model.name}`
+			);
+		}
+	}
+
+	assert.equal(SECURITY_SECTIONS.length, 3);
+	for (const section of SECURITY_SECTIONS) {
+		assert.equal(markdown.includes(`### ${section.title}`), true, `Missing security section: ${section.title}`);
+		for (const subsection of section.subsections) {
+			assert.equal(
+				markdown.includes(`#### ${subsection.title}`),
+				true,
+				`Missing security subsection: ${subsection.title}`
+			);
+			for (const item of subsection.items) {
+				assert.equal(
+					markdown.includes(`- **${item.label}:** ${item.description}`),
+					true,
+					`Missing security control: ${item.label}`
+				);
+				if (item.email) {
+					assert.equal(markdown.includes(item.email), true, `Missing security email: ${item.email}`);
+				}
+			}
+		}
+	}
+
+	assert.equal(HOME_FAQ_ITEMS.length, 6);
+	for (const faq of HOME_FAQ_ITEMS) {
+		assert.equal(markdown.includes(`### ${faq.question}`), true, `Missing FAQ question: ${faq.question}`);
+		assert.equal(markdown.includes(faq.answer), true, `Missing FAQ answer: ${faq.question}`);
+	}
+});
+
+test('static/llms.txt references /llms-full.txt and /#how-it-works while staying concise', () => {
+	const llmsTxt = readFileSync(new URL('../static/llms.txt', import.meta.url), 'utf8');
+	assert.equal(llmsTxt.includes('https://komma.so/llms-full.txt'), true);
+	assert.equal(llmsTxt.includes('https://komma.so/#how-it-works'), true);
+});
+
+test('homepage and FaqSection share HOME_FAQ_ITEMS without duplicate FAQ arrays', () => {
+	const homePage = readFileSync(new URL('../src/routes/+page.svelte', import.meta.url), 'utf8');
+	const faqSection = readFileSync(
+		new URL('../src/lib/components/FaqSection.svelte', import.meta.url),
+		'utf8'
+	);
+
+	assert.equal(homePage.includes("from '#lib/data/faq.ts'"), true);
+	assert.equal(homePage.includes('buildFaqPage(HOME_FAQ_ITEMS)'), true);
+	assert.equal(homePage.includes('What is Komma?'), false);
+	assert.equal(faqSection.includes("from '#lib/data/faq.ts'"), true);
+	assert.equal(faqSection.includes('What is Komma?'), false);
+});

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import kommaModelsGraphic from '#lib/assets/kommagraphicmodels.png';
+	import { MODEL_GROUPS } from '#lib/data/models.ts';
 	import {
 		ORGANIZATION_ID,
 		SITE_ORIGIN,
@@ -8,85 +9,6 @@
 		buildSoftwareApplication,
 		serializeJsonLd
 	} from '#lib/seo/structuredData.js';
-
-	type ModelLogo = 'parakeet' | 'cohere' | 'pyannote' | 'komma';
-
-	interface ModelSpec {
-		id: string;
-		name: string;
-		desc: string;
-		size: string;
-		logo: ModelLogo;
-	}
-
-	interface ModelGroup {
-		id: string;
-		title: string;
-		models: ModelSpec[];
-	}
-
-	const MODEL_GROUPS: ModelGroup[] = [
-		{
-			id: 'transcription',
-			title: 'Transcription',
-			models: [
-				{
-					id: 'parakeet-tdt-0.6b-v3',
-					name: 'Parakeet TDT 0.6B v3',
-					desc: 'Fast multilingual speech recognition.',
-					size: '710 MB',
-					logo: 'parakeet'
-				},
-				{
-					id: 'cohere-transcribe-2.0-nano-q8',
-					name: 'Cohere Transcribe 2.0 Nano',
-					desc: 'High-accuracy 14-language transcription.',
-					size: '504 MB',
-					logo: 'cohere'
-				},
-				{
-					id: 'cohere-transcribe-2.0-nano-q4',
-					name: 'Cohere Transcribe 2.0 Nano Lite',
-					desc: 'Lighter build for lower RAM usage.',
-					size: '367 MB',
-					logo: 'cohere'
-				}
-			]
-		},
-		{
-			id: 'diarization',
-			title: 'Speaker Diarization',
-			models: [
-				{
-					id: 'wespeaker-resnet34-lm',
-					name: 'PyAnnote + WeSpeaker',
-					desc: 'Separates speakers and recognizes saved voices.',
-					size: '32 MB',
-					logo: 'pyannote'
-				}
-			]
-		},
-		{
-			id: 'enhancement',
-			title: 'Note Enhancement',
-			models: [
-				{
-					id: 'komma-brief-1.7b-q8',
-					name: 'Komma Brief 1.7B',
-					desc: 'Fine-tuned for long meeting notes.',
-					size: '1.85 GB',
-					logo: 'komma'
-				},
-				{
-					id: 'komma-jot-0.6b-q4',
-					name: 'Komma Jot 0.6B',
-					desc: 'Fastest local note enhancement.',
-					size: '400 MB',
-					logo: 'komma'
-				}
-			]
-		}
-	];
 
 	const jsonLd = serializeJsonLd({
 		'@context': 'https://schema.org',
@@ -190,8 +112,9 @@
 	</div>
 
 	<p class="models-footnote">
-		Read <a href="/security" class="inline-link">Security</a> for local storage details, or
-		<a href="/pricing" class="inline-link">Pricing</a> to start a 7-day free trial.
+		Explore <a href="/#how-it-works" class="inline-link">How it works</a> for the local
+		architecture, read <a href="/security" class="inline-link">Security</a> for local storage
+		details, or <a href="/pricing" class="inline-link">Pricing</a> to start a 7-day free trial.
 	</p>
 </article>
 
