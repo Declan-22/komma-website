@@ -8,7 +8,8 @@ import type {
 	KVPutOptions,
 	RateLimiterLike
 } from '../src/lib/server/polar.ts';
-import { resetInMemoryRateLimiter } from '../src/lib/server/rate-limit.ts';
+import { RATE_LIMIT_POLICIES, resetInMemoryRateLimiter } from '../src/lib/server/rate-limit.ts';
+import { GET as checkoutGet } from '../src/routes/api/checkout/+server.ts';
 import { GET as downloadGet, HEAD as downloadHead } from '../src/routes/api/download/[target]/+server.ts';
 import { GET as statsGet } from '../src/routes/api/stats/downloads/+server.ts';
 import { POST as trialPost } from '../src/routes/api/trial/+server.ts';
@@ -620,4 +621,193 @@ test('GET /api/stats/downloads queries Analytics Engine SQL API instead of KOMMA
 	assert.equal(queries.length, 2);
 	assert.equal(getCalls.length, 0);
 	assert.equal(putCalls.length, 0);
+});
+
+test('GET /api/checkout enforces per-IP rate limit and caps Polar checkout creation calls', async (t) => {
+	resetInMemoryRateLimiter();
+	const originalFetch = globalThis.fetch;
+	let polarCreateCalls = 0;
+
+	globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+		const req = input instanceof Request ? input : new Request(input, init);
+		const url = new URL(req.url);
+		if (req.method === 'POST' && url.pathname === '/v1/checkouts/') {
+			polarCreateCalls += 1;
+			return new Response(
+				JSON.stringify({
+					id: `chk_rate_limit_${polarCreateCalls}`,
+					url: `https://checkout.polar.sh/chk_rate_limit_${polarCreateCalls}`
+				}),
+				{ status: 200, headers: { 'content-type': 'application/json' } }
+			);
+		}
+		throw new Error(`Unexpected Polar API request: ${req.method} ${url.toString()}`);
+	}) as typeof fetch;
+
+	t.after(() => {
+		globalThis.fetch = originalFetch;
+	});
+
+	const platform: App.Platform = {
+		env: {
+			POLAR_ACCESS_TOKEN: 'polar_test_token',
+			POLAR_PRODUCT_ID: '11111111-2222-3333-4444-555555555555'
+		}
+	};
+
+	const statuses: number[] = [];
+	for (let i = 1; i <= 50; i++) {
+		const request = new Request('https://komma.so/api/checkout?theme=dark', {
+			method: 'GET',
+			headers: { 'cf-connecting-ip': '203.0.113.20' }
+		});
+		const response = await runThroughHook(request, platform, () =>
+			checkoutGet({
+				request,
+				platform
+			} as unknown as Parameters<typeof checkoutGet>[0])
+		);
+		statuses.push(response.status);
+
+		if (i <= RATE_LIMIT_POLICIES.checkout.limit) {
+			assert.equal(response.status, 302);
+			assert.equal(
+				response.headers.get('location'),
+				`https://checkout.polar.sh/chk_rate_limit_${i}?theme=dark`
+			);
+		} else {
+			assert.equal(response.status, 429);
+			assert.ok(response.headers.get('retry-after'));
+			assert.equal(response.headers.get('cache-control'), 'no-store');
+		}
+	}
+
+	assert.equal(statuses.filter((s) => s === 302).length, RATE_LIMIT_POLICIES.checkout.limit);
+	assert.equal(statuses.filter((s) => s === 429).length, 50 - RATE_LIMIT_POLICIES.checkout.limit);
+	assert.equal(polarCreateCalls, RATE_LIMIT_POLICIES.checkout.limit);
+});
+
+test('GET /api/checkout/ and HEAD /api/checkout share the per-IP checkout rate-limit bucket', async (t) => {
+	resetInMemoryRateLimiter();
+	const originalFetch = globalThis.fetch;
+	let polarCreateCalls = 0;
+
+	globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+		const req = input instanceof Request ? input : new Request(input, init);
+		const url = new URL(req.url);
+		if (req.method === 'POST' && url.pathname === '/v1/checkouts/') {
+			polarCreateCalls += 1;
+			return new Response(
+				JSON.stringify({
+					id: `chk_slash_${polarCreateCalls}`,
+					url: `https://checkout.polar.sh/chk_slash_${polarCreateCalls}`
+				}),
+				{ status: 200, headers: { 'content-type': 'application/json' } }
+			);
+		}
+		throw new Error(`Unexpected Polar API request: ${req.method} ${url.toString()}`);
+	}) as typeof fetch;
+
+	t.after(() => {
+		globalThis.fetch = originalFetch;
+	});
+
+	const platform: App.Platform = {
+		env: {
+			POLAR_ACCESS_TOKEN: 'polar_test_token',
+			POLAR_PRODUCT_ID: '11111111-2222-3333-4444-555555555555'
+		}
+	};
+
+	const statuses: number[] = [];
+	for (let i = 0; i < 15; i++) {
+		const url = i % 2 === 0 ? 'https://komma.so/api/checkout/' : 'https://komma.so/api/checkout';
+		const method = i % 3 === 0 ? 'HEAD' : 'GET';
+		const request = new Request(url, {
+			method,
+			headers: { 'cf-connecting-ip': '203.0.113.21' }
+		});
+		const response = await runThroughHook(request, platform, () =>
+			checkoutGet({
+				request,
+				platform
+			} as unknown as Parameters<typeof checkoutGet>[0])
+		);
+		statuses.push(response.status);
+	}
+
+	assert.equal(statuses.filter((s) => s === 302).length, RATE_LIMIT_POLICIES.checkout.limit);
+	assert.equal(statuses.filter((s) => s === 429).length, 15 - RATE_LIMIT_POLICIES.checkout.limit);
+	assert.equal(polarCreateCalls, RATE_LIMIT_POLICIES.checkout.limit);
+});
+
+test('GET /api/checkout isolates rate limits per cf-connecting-ip and honors CHECKOUT_RATE_LIMITER binding', async (t) => {
+	resetInMemoryRateLimiter();
+	const originalFetch = globalThis.fetch;
+	let polarCreateCalls = 0;
+
+	globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+		const req = input instanceof Request ? input : new Request(input, init);
+		const url = new URL(req.url);
+		if (req.method === 'POST' && url.pathname === '/v1/checkouts/') {
+			polarCreateCalls += 1;
+			return new Response(
+				JSON.stringify({
+					id: `chk_binding_${polarCreateCalls}`,
+					url: `https://checkout.polar.sh/chk_binding_${polarCreateCalls}`
+				}),
+				{ status: 200, headers: { 'content-type': 'application/json' } }
+			);
+		}
+		throw new Error(`Unexpected Polar API request: ${req.method} ${url.toString()}`);
+	}) as typeof fetch;
+
+	t.after(() => {
+		globalThis.fetch = originalFetch;
+	});
+
+	const seenKeys: string[] = [];
+	const mockLimiter: RateLimiterLike = {
+		async limit({ key }) {
+			seenKeys.push(key);
+			return { success: seenKeys.filter((k) => k === key).length <= 2 };
+		}
+	};
+
+	const platform: App.Platform = {
+		env: {
+			POLAR_ACCESS_TOKEN: 'polar_test_token',
+			POLAR_PRODUCT_ID: '11111111-2222-3333-4444-555555555555',
+			CHECKOUT_RATE_LIMITER: mockLimiter
+		}
+	};
+
+	const sendFromIp = async (ip: string, path = '/api/checkout') => {
+		const request = new Request(`https://komma.so${path}`, {
+			method: 'GET',
+			headers: { 'cf-connecting-ip': ip }
+		});
+		return runThroughHook(request, platform, () =>
+			checkoutGet({
+				request,
+				platform
+			} as unknown as Parameters<typeof checkoutGet>[0])
+		);
+	};
+
+	assert.equal((await sendFromIp('198.51.100.10')).status, 302);
+	assert.equal((await sendFromIp('198.51.100.10', '/api/checkout/')).status, 302);
+	const blocked = await sendFromIp('198.51.100.10');
+	assert.equal(blocked.status, 429);
+	assert.equal(blocked.headers.get('retry-after'), String(RATE_LIMIT_POLICIES.checkout.periodSecs));
+	assert.equal(blocked.headers.get('cache-control'), 'no-store');
+	// Different IP is still allowed.
+	assert.equal((await sendFromIp('198.51.100.11')).status, 302);
+	assert.equal(polarCreateCalls, 3);
+	assert.deepEqual(seenKeys, [
+		'checkout:198.51.100.10',
+		'checkout:198.51.100.10',
+		'checkout:198.51.100.10',
+		'checkout:198.51.100.11'
+	]);
 });
