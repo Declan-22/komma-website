@@ -1,6 +1,6 @@
 <script module lang="ts">
-	const GTM_ID = 'GTM-K5HSDD6F';
-	const GTM_SRC = `https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`;
+	import { GTM_SRC, shouldLoadGtm } from '#lib/analytics/gtm.ts';
+
 	const INTERACTION_EVENTS = ['pointerdown', 'keydown', 'scroll'] as const;
 
 	let gtmLoaded = false;
@@ -14,7 +14,7 @@
 	import '@fontsource/libre-baskerville/700.css';
 	import '../app.css';
 
-	import { onMount } from 'svelte';
+	import { beforeNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import kommaLogo from '#lib/assets/komma-logo.png';
 	import paperTopLeft from '#lib/assets/paper-top-left.png';
@@ -26,7 +26,27 @@
 
 	let { children }: LayoutProps = $props();
 
-	onMount(() => {
+	let allowGtm = $derived(shouldLoadGtm(page.url.pathname, page.route.id));
+
+	beforeNavigate((navigation) => {
+		const target = navigation.to;
+		if (!target || shouldLoadGtm(target.url.pathname, target.route.id)) {
+			return;
+		}
+		const hasLoadedGtm =
+			gtmLoaded ||
+			Boolean(document.querySelector(`script[src="${GTM_SRC}"]`)) ||
+			'google_tag_manager' in window;
+		if (hasLoadedGtm) {
+			navigation.cancel();
+			window.location.assign(target.url.href);
+		}
+	});
+
+	$effect(() => {
+		if (!allowGtm) {
+			return;
+		}
 		if (gtmLoaded || document.querySelector(`script[src="${GTM_SRC}"]`)) {
 			gtmLoaded = true;
 			return;
@@ -51,7 +71,7 @@
 		};
 
 		const loadGtm = () => {
-			if (gtmLoaded) return;
+			if (gtmLoaded || !shouldLoadGtm(window.location.pathname, page.route.id)) return;
 			gtmLoaded = true;
 			cleanup();
 
@@ -67,7 +87,7 @@
 		};
 
 		const scheduleIdleLoad = () => {
-			if (gtmLoaded) return;
+			if (gtmLoaded || !shouldLoadGtm(window.location.pathname, page.route.id)) return;
 			if (typeof window.requestIdleCallback === 'function') {
 				idleId = window.requestIdleCallback(loadGtm, { timeout: 2000 });
 			} else {

@@ -15,14 +15,23 @@ function jsonResponse(body: unknown, status = 200): Response {
 	});
 }
 
-function createLoadEvent(checkoutId: string | null, env: Record<string, string> = {}) {
+function createLoadEvent(
+	checkoutId: string | null,
+	env: Record<string, string> = {},
+	recordedHeaders?: Record<string, string>
+) {
 	const url = new URL('https://komma.so/success');
 	if (checkoutId !== null) {
 		url.searchParams.set('checkout_id', checkoutId);
 	}
 	return {
 		url,
-		platform: { env }
+		platform: { env },
+		setHeaders: (headers: Record<string, string>) => {
+			if (recordedHeaders) {
+				Object.assign(recordedHeaders, headers);
+			}
+		}
 	} as unknown as Parameters<typeof load>[0];
 }
 
@@ -298,4 +307,49 @@ test('paid checkout returns verified customer-owned license key and activation l
 		recorded.some((req) => req.url.pathname === '/v1/license-keys/'),
 		false
 	);
+});
+
+test('sets Cache-Control: no-store and Referrer-Policy: no-referrer on all /success loader branches', async (t) => {
+	// 1. Preview mode (missing checkout_id)
+	const previewHeaders: Record<string, string> = {};
+	const previewResult = await load(createLoadEvent(null, {}, previewHeaders));
+	assert.equal(previewResult.receipt.status, 'preview');
+	assert.equal(previewHeaders['Cache-Control'], 'no-store');
+	assert.equal(previewHeaders['Referrer-Policy'], 'no-referrer');
+
+	// 2. Missing POLAR_ACCESS_TOKEN fallback
+	const prev = process.env.POLAR_ACCESS_TOKEN;
+	delete process.env.POLAR_ACCESS_TOKEN;
+	try {
+		const missingTokenHeaders: Record<string, string> = {};
+		const missingTokenResult = await load(
+			createLoadEvent('chk_headers_no_token', {}, missingTokenHeaders)
+		);
+		assert.equal(missingTokenResult.receipt.status, 'pending');
+		assert.equal(missingTokenHeaders['Cache-Control'], 'no-store');
+		assert.equal(missingTokenHeaders['Referrer-Policy'], 'no-referrer');
+	} finally {
+		if (prev !== undefined) {
+			process.env.POLAR_ACCESS_TOKEN = prev;
+		}
+	}
+
+	// 3. Polar API error fallback
+	withMockPolarFetch(t, () => {
+		throw new Error('Polar API unavailable');
+	});
+	const errorHeaders: Record<string, string> = {};
+	const errorResult = await load(
+		createLoadEvent(
+			'chk_headers_error',
+			{
+				POLAR_ACCESS_TOKEN: 'polar_test_token',
+				POLAR_ORGANIZATION_ID
+			},
+			errorHeaders
+		)
+	);
+	assert.equal(errorResult.receipt.status, 'pending');
+	assert.equal(errorHeaders['Cache-Control'], 'no-store');
+	assert.equal(errorHeaders['Referrer-Policy'], 'no-referrer');
 });

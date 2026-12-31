@@ -111,6 +111,7 @@
 
 <svelte:head>
 	<title>Receipt | Komma</title>
+	<meta name="referrer" content="no-referrer" />
 	<meta
 		name="description"
 		content="Your Komma license receipt and activation key. Activate Komma on up to 2 personal computers."

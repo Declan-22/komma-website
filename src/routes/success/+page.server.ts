@@ -43,7 +43,16 @@ function extractLicenseKeyId(properties: unknown): string | null {
 	return null;
 }
 
-export const load: PageServerLoad = async ({ url, platform }): Promise<{ receipt: ReceiptData }> => {
+export const load: PageServerLoad = async ({
+	url,
+	platform,
+	setHeaders
+}): Promise<{ receipt: ReceiptData }> => {
+	setHeaders({
+		'Cache-Control': 'no-store',
+		'Referrer-Policy': 'no-referrer'
+	});
+
 	const checkoutId = url.searchParams.get('checkout_id');
 	const nowFormatted = new Intl.DateTimeFormat('en-US', {
 		month: 'short',
