@@ -14,6 +14,7 @@ async function runThroughHook(
 		headers?: HeadersInit;
 		platform?: App.Platform;
 		clientAddress?: string;
+		routeId?: string | null;
 	}
 ): Promise<Response> {
 	const request = new Request(urlString, {
@@ -25,6 +26,7 @@ async function runThroughHook(
 		request,
 		url,
 		platform: options?.platform,
+		...(options?.routeId !== undefined ? { route: { id: options.routeId } } : {}),
 		getClientAddress: () => options?.clientAddress ?? '127.0.0.1'
 	} as unknown as Parameters<typeof handle>[0]['event'];
 
@@ -271,4 +273,110 @@ test('/success routes isolate rate limits per IP, share GET/HEAD bucket, and hon
 		'success:198.51.100.50',
 		'success:198.51.100.51'
 	]);
+});
+
+test('isSuccessRoutePath and shouldLoadGtm handle percent-encoded /success paths and malformed encodings safely', () => {
+	assert.equal(isSuccessRoutePath('/%73uccess'), true);
+	assert.equal(isSuccessRoutePath('/%73uccess/'), true);
+	assert.equal(isSuccessRoutePath('/%73uccess/__data.json'), true);
+	assert.equal(isSuccessRoutePath('/%73uccess/subpath'), true);
+	assert.equal(isSuccessRoutePath('/%73uccess/%E0%A4%A'), true);
+	assert.equal(isSuccessRoutePath('/%73uccessful'), false);
+	assert.equal(isSuccessRoutePath('/%E0%A4%A'), false);
+
+	assert.equal(shouldLoadGtm('/%73uccess', null), false);
+	assert.equal(shouldLoadGtm('/%73uccess/subpath', null), false);
+	assert.equal(shouldLoadGtm('/%73uccess', '/success'), false);
+	assert.equal(shouldLoadGtm('/%E0%A4%A', null), true);
+});
+
+test('hooks.server.ts applies security headers and shared rate limit to percent-encoded /success paths and /success route IDs', async () => {
+	resetInMemoryRateLimiter();
+	const encodedUrls = [
+		'https://komma.so/%73uccess',
+		'https://komma.so/%73uccess/',
+		'https://komma.so/%73uccess/__data.json',
+		'https://komma.so/%73uccess/subpath'
+	];
+
+	for (const url of encodedUrls) {
+		const response = await runThroughHook(
+			url,
+			() =>
+				new Response('ok', {
+					status: 200,
+					headers: {
+						'Cache-Control': 'public, max-age=3600',
+						'Referrer-Policy': 'strict-origin-when-cross-origin'
+					}
+				}),
+			{
+				headers: { 'cf-connecting-ip': '198.51.100.60' },
+				platform: { env: {} },
+				routeId: null
+			}
+		);
+		assert.equal(response.status, 200);
+		assert.equal(response.headers.get('cache-control'), 'no-store', `cache-control for ${url}`);
+		assert.equal(
+			response.headers.get('referrer-policy'),
+			'no-referrer',
+			`referrer-policy for ${url}`
+		);
+	}
+
+	// Route-ID match applies headers even if pathname does not look like /success.
+	const routeIdResponse = await runThroughHook(
+		'https://komma.so/custom-alias',
+		() => new Response('ok', { status: 200 }),
+		{
+			headers: { 'cf-connecting-ip': '198.51.100.61' },
+			platform: { env: {} },
+			routeId: '/success'
+		}
+	);
+	assert.equal(routeIdResponse.status, 200);
+	assert.equal(routeIdResponse.headers.get('cache-control'), 'no-store');
+	assert.equal(routeIdResponse.headers.get('referrer-policy'), 'no-referrer');
+
+	// Exhaust the remaining budget for 198.51.100.60 via unencoded /success, then verify /%73uccess/subpath hits 429 with security headers.
+	for (let i = encodedUrls.length; i < RATE_LIMIT_POLICIES.success.limit; i++) {
+		const res = await runThroughHook(
+			'https://komma.so/success',
+			() => new Response('ok', { status: 200 }),
+			{
+				headers: { 'cf-connecting-ip': '198.51.100.60' },
+				platform: { env: {} },
+				routeId: '/success'
+			}
+		);
+		assert.equal(res.status, 200);
+	}
+
+	const blockedEncoded = await runThroughHook(
+		'https://komma.so/%73uccess/subpath',
+		() => new Response('ok', { status: 200 }),
+		{
+			headers: { 'cf-connecting-ip': '198.51.100.60' },
+			platform: { env: {} },
+			routeId: null
+		}
+	);
+	assert.equal(blockedEncoded.status, 429);
+	assert.equal(blockedEncoded.headers.get('cache-control'), 'no-store');
+	assert.equal(blockedEncoded.headers.get('referrer-policy'), 'no-referrer');
+
+	// Malformed percent-encoding does not throw or receive success headers.
+	const malformedResponse = await runThroughHook(
+		'https://komma.so/%E0%A4%A',
+		() =>
+			new Response('not found', {
+				status: 404,
+				headers: { 'Cache-Control': 'public, max-age=60' }
+			}),
+		{ routeId: null }
+	);
+	assert.equal(malformedResponse.status, 404);
+	assert.equal(malformedResponse.headers.get('cache-control'), 'public, max-age=60');
+	assert.equal(malformedResponse.headers.get('referrer-policy'), null);
 });
