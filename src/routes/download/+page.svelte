@@ -1,7 +1,14 @@
 <script lang="ts">
 	import Tooltip from '#lib/components/Tooltip.svelte';
+	import {
+		DOWNLOADS_LIVE,
+		DOWNLOAD_URLS,
+		LINUX_INSTALL_CMD,
+		detectDesktopOs,
+		type DesktopOs
+	} from '#lib/data/downloads.ts';
 
-	type OsTab = 'macos' | 'windows';
+	type OsTab = DesktopOs;
 
 	const VERSION = '0.1.0';
 
@@ -9,65 +16,77 @@
 		{
 			label: 'Operating System',
 			windows: 'Windows 10 or 11',
-			macos: 'macOS 13 or later'
+			macos: 'macOS 13 or later',
+			linux: 'Ubuntu 22.04+, Fedora, Arch'
 		},
 		{
 			label: 'Memory',
 			windows: '4 GB RAM',
-			macos: '4 GB unified memory'
+			macos: '4 GB unified memory',
+			linux: '4 GB RAM'
 		},
 		{
 			label: 'GPU',
 			windows: 'Optional · Vulkan 1.2+',
-			macos: 'Optional · Apple Metal'
+			macos: 'Optional · Apple Metal',
+			linux: 'Vulkan (UI) · CPU inference'
 		},
 		{
 			label: 'Storage',
 			windows: '2 GB free',
-			macos: '2 GB free'
+			macos: '2 GB free',
+			linux: '2 GB free'
 		},
 		{
 			label: 'Audio Capture',
 			windows: 'WASAPI loopback & mic',
-			macos: 'Core Audio & mic'
+			macos: 'Core Audio & mic',
+			linux: 'ALSA / PipeWire & mic'
 		},
 		{
 			label: 'Network',
 			windows: 'Offline after setup',
-			macos: 'Offline after setup'
+			macos: 'Offline after setup',
+			linux: 'Offline after setup'
 		}
 	];
 
 	let activeOs = $state<OsTab>('windows');
 	let macTabEl = $state<HTMLButtonElement | null>(null);
 	let winTabEl = $state<HTMLButtonElement | null>(null);
+	let linuxTabEl = $state<HTMLButtonElement | null>(null);
 	let macLabelEl = $state<HTMLSpanElement | null>(null);
 	let winLabelEl = $state<HTMLSpanElement | null>(null);
+	let linuxLabelEl = $state<HTMLSpanElement | null>(null);
 
 	let indicatorLeft = $state(0);
 	let indicatorWidth = $state(0);
 	let indicatorReady = $state(false);
 	let labelWidth = $state<number | null>(null);
 
+	let primaryDownloadUrl = $derived(
+		activeOs === 'macos'
+			? DOWNLOAD_URLS.macosArm64
+			: activeOs === 'linux'
+				? DOWNLOAD_URLS.linuxX64
+				: DOWNLOAD_URLS.windowsX64
+	);
+
 	function syncMeasurements(os: OsTab) {
-		const tabEl = os === 'macos' ? macTabEl : winTabEl;
+		const tabEl = os === 'macos' ? macTabEl : os === 'linux' ? linuxTabEl : winTabEl;
 		if (tabEl) {
 			indicatorLeft = tabEl.offsetLeft + 8;
 			indicatorWidth = Math.max(0, tabEl.offsetWidth - 16);
 			indicatorReady = true;
 		}
-		const lblEl = os === 'macos' ? macLabelEl : winLabelEl;
+		const lblEl = os === 'macos' ? macLabelEl : os === 'linux' ? linuxLabelEl : winLabelEl;
 		if (lblEl) {
 			labelWidth = Math.ceil(lblEl.getBoundingClientRect().width);
 		}
 	}
 
 	$effect(() => {
-		const nav = navigator as Navigator & {
-			userAgentData?: { platform?: string };
-		};
-		const platform = nav.userAgentData?.platform ?? navigator.platform ?? navigator.userAgent;
-		activeOs = /mac/i.test(platform) ? 'macos' : 'windows';
+		activeOs = detectDesktopOs();
 	});
 
 	$effect(() => {
@@ -85,9 +104,9 @@
 		name: 'Komma',
 		softwareVersion: VERSION,
 		applicationCategory: 'ProductivityApplication',
-		operatingSystem: 'Windows 10, Windows 11, macOS 13+',
+		operatingSystem: 'Windows 10, Windows 11, macOS 13+, Linux',
 		description:
-			'Download Komma for Windows and macOS. Offline voice typing, local meeting notes, live speaker diarization, and calendar sync with a 7-day free trial.',
+			'Download Komma for Windows, macOS, and Linux. Offline voice typing, local meeting notes, live speaker diarization, and calendar sync with a 7-day free trial.',
 		offers: {
 			'@type': 'Offer',
 			price: '39',
@@ -103,17 +122,17 @@
 	<title>Download | Komma</title>
 	<meta
 		name="description"
-		content="Download Komma for Windows and macOS. Start your 7-day free trial with offline voice typing, local meeting notes, and live speaker diarization."
+		content="Download Komma for Windows, macOS, and Linux. Start your 7-day free trial with offline voice typing, local meeting notes, and live speaker diarization."
 	/>
 	<meta property="og:title" content="Download Komma" />
 	<meta
 		property="og:description"
-		content="Download Komma for Windows and macOS. Start your 7-day free trial with offline voice typing, local meeting notes, and live speaker diarization."
+		content="Download Komma for Windows, macOS, and Linux. Start your 7-day free trial with offline voice typing, local meeting notes, and live speaker diarization."
 	/>
 	<meta name="twitter:title" content="Download Komma" />
 	<meta
 		name="twitter:description"
-		content="Download Komma for Windows and macOS. Start your 7-day free trial with offline voice typing, local meeting notes, and live speaker diarization."
+		content="Download Komma for Windows, macOS, and Linux. Start your 7-day free trial with offline voice typing, local meeting notes, and live speaker diarization."
 	/>
 	<svelte:element this={'script'} type="application/ld+json">{jsonLd}</svelte:element>
 </svelte:head>
@@ -166,6 +185,30 @@
 					<span>Windows</span>
 				</button>
 
+				<button
+					bind:this={linuxTabEl}
+					type="button"
+					role="tab"
+					class={['os-tab', { active: activeOs === 'linux' }]}
+					aria-selected={activeOs === 'linux'}
+					onclick={() => (activeOs = 'linux')}
+				>
+					<span class="tab-icon" aria-hidden="true">
+						<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+							<path d="M0 0h24v24H0z" fill="none" />
+							<path
+								fill="none"
+								stroke="currentColor"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								stroke-width="1.8"
+								d="M4 17l6-6l-6-6m8 14h8"
+							/>
+						</svg>
+					</span>
+					<span>Linux</span>
+				</button>
+
 				<span
 					class={['tab-indicator', { ready: indicatorReady }]}
 					style="transform: translateX({indicatorLeft}px); width: {indicatorWidth}px;"
@@ -180,75 +223,150 @@
 				</div>
 
 				<div class="primary-download-wrap">
-					<Tooltip text="Komma is almost ready for download" delay={80}>
-						<button type="button" class="primary-download-btn blocked" aria-disabled="true">
-							<span class="btn-icon-stack" aria-hidden="true">
-								<span class={['btn-icon-layer', { visible: activeOs === 'macos' }]}>
-									<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 1024 1024">
-										<path d="M0 0h1024v1024H0z" fill="none" />
-										<path
-											fill="currentColor"
-											d="M747.4 535.7c-.4-68.2 30.5-119.6 92.9-157.5c-34.9-50-87.7-77.5-157.3-82.8c-65.9-5.2-138 38.4-164.4 38.4c-27.9 0-91.7-36.6-141.9-36.6C273.1 298.8 163 379.8 163 544.6c0 48.7 8.9 99 26.7 150.8c23.8 68.2 109.6 235.3 199.1 232.6c46.8-1.1 79.9-33.2 140.8-33.2c59.1 0 89.7 33.2 141.9 33.2c90.3-1.3 167.9-153.2 190.5-221.6c-121.1-57.1-114.6-167.2-114.6-170.7m-105.1-305c50.7-60.2 46.1-115 44.6-134.7c-44.8 2.6-96.6 30.5-126.1 64.8c-32.5 36.8-51.6 82.3-47.5 133.6c48.4 3.7 92.6-21.2 129-63.7"
-										/>
-									</svg>
-								</span>
-								<span class={['btn-icon-layer', { visible: activeOs === 'windows' }]}>
-									<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 1024 1024">
-										<path d="M0 0h1024v1024H0z" fill="none" />
-										<path
-											fill="currentColor"
-											d="M523.8 191.4v288.9h382V128.1zm0 642.2l382 62.2v-352h-382zM120.1 480.2H443V201.9l-322.9 53.5zm0 290.4L443 823.2V543.8H120.1z"
-										/>
-									</svg>
-								</span>
+					{#snippet primaryBtnContent()}
+						<span class="btn-icon-stack" aria-hidden="true">
+							<span class={['btn-icon-layer', { visible: activeOs === 'macos' }]}>
+								<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 1024 1024">
+									<path d="M0 0h1024v1024H0z" fill="none" />
+									<path
+										fill="currentColor"
+										d="M747.4 535.7c-.4-68.2 30.5-119.6 92.9-157.5c-34.9-50-87.7-77.5-157.3-82.8c-65.9-5.2-138 38.4-164.4 38.4c-27.9 0-91.7-36.6-141.9-36.6C273.1 298.8 163 379.8 163 544.6c0 48.7 8.9 99 26.7 150.8c23.8 68.2 109.6 235.3 199.1 232.6c46.8-1.1 79.9-33.2 140.8-33.2c59.1 0 89.7 33.2 141.9 33.2c90.3-1.3 167.9-153.2 190.5-221.6c-121.1-57.1-114.6-167.2-114.6-170.7m-105.1-305c50.7-60.2 46.1-115 44.6-134.7c-44.8 2.6-96.6 30.5-126.1 64.8c-32.5 36.8-51.6 82.3-47.5 133.6c48.4 3.7 92.6-21.2 129-63.7"
+									/>
+								</svg>
 							</span>
+							<span class={['btn-icon-layer', { visible: activeOs === 'windows' }]}>
+								<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 1024 1024">
+									<path d="M0 0h1024v1024H0z" fill="none" />
+									<path
+										fill="currentColor"
+										d="M523.8 191.4v288.9h382V128.1zm0 642.2l382 62.2v-352h-382zM120.1 480.2H443V201.9l-322.9 53.5zm0 290.4L443 823.2V543.8H120.1z"
+									/>
+								</svg>
+							</span>
+							<span class={['btn-icon-layer', { visible: activeOs === 'linux' }]}>
+								<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+									<path d="M0 0h24v24H0z" fill="none" />
+									<path
+										fill="none"
+										stroke="currentColor"
+										stroke-linecap="round"
+										stroke-linejoin="round"
+										stroke-width="1.8"
+										d="M4 17l6-6l-6-6m8 14h8"
+									/>
+								</svg>
+							</span>
+						</span>
 
-							<span
-								class="btn-label-stack"
-								style={labelWidth !== null ? `width: ${labelWidth}px;` : undefined}
-							>
-								<span bind:this={macLabelEl} class={['btn-label-layer', { visible: activeOs === 'macos' }]}>
-									Download for Apple Silicon
-								</span>
-								<span bind:this={winLabelEl} class={['btn-label-layer', { visible: activeOs === 'windows' }]}>
-									Download for x64
-								</span>
+						<span
+							class="btn-label-stack"
+							style={labelWidth !== null ? `width: ${labelWidth}px;` : undefined}
+						>
+							<span bind:this={macLabelEl} class={['btn-label-layer', { visible: activeOs === 'macos' }]}>
+								Download for Apple Silicon
 							</span>
-						</button>
-					</Tooltip>
+							<span bind:this={winLabelEl} class={['btn-label-layer', { visible: activeOs === 'windows' }]}>
+								Download for x64
+							</span>
+							<span bind:this={linuxLabelEl} class={['btn-label-layer', { visible: activeOs === 'linux' }]}>
+								Download for Linux (x64)
+							</span>
+						</span>
+					{/snippet}
+
+					{#if DOWNLOADS_LIVE}
+						<a href={primaryDownloadUrl} class="primary-download-btn">
+							{@render primaryBtnContent()}
+						</a>
+					{:else}
+						<Tooltip text="Komma is almost ready for download" delay={80}>
+							<button type="button" class="primary-download-btn blocked" aria-disabled="true">
+								{@render primaryBtnContent()}
+							</button>
+						</Tooltip>
+					{/if}
 				</div>
 
 				<div class="release-sub-stack">
 					<p class={['release-sub', { visible: activeOs === 'macos' }]} aria-hidden={activeOs !== 'macos'}>
 						<span>macOS 13 or later</span>
 						<span class="sub-sep" aria-hidden="true">·</span>
-						<Tooltip text="Komma is almost ready for download" delay={80}>
-							<button
-								type="button"
-								class="alt-link blocked"
-								aria-disabled="true"
+						{#if DOWNLOADS_LIVE}
+							<a
+								href={DOWNLOAD_URLS.macosX64}
+								class="alt-link"
 								tabindex={activeOs === 'macos' ? 0 : -1}
 							>
 								Download for Intel
-							</button>
-						</Tooltip>
+							</a>
+						{:else}
+							<Tooltip text="Komma is almost ready for download" delay={80}>
+								<button
+									type="button"
+									class="alt-link blocked"
+									aria-disabled="true"
+									tabindex={activeOs === 'macos' ? 0 : -1}
+								>
+									Download for Intel
+								</button>
+							</Tooltip>
+						{/if}
 					</p>
 
 					<p class={['release-sub', { visible: activeOs === 'windows' }]} aria-hidden={activeOs !== 'windows'}>
 						<span>Windows 10 or later</span>
 						<span class="sub-sep" aria-hidden="true">·</span>
-						<Tooltip text="Komma is almost ready for download" delay={80}>
-							<button
-								type="button"
-								class="alt-link blocked"
-								aria-disabled="true"
+						{#if DOWNLOADS_LIVE}
+							<a
+								href={DOWNLOAD_URLS.windowsArm64}
+								class="alt-link"
 								tabindex={activeOs === 'windows' ? 0 : -1}
 							>
 								Download for ARM64
-							</button>
-						</Tooltip>
+							</a>
+						{:else}
+							<Tooltip text="Komma is almost ready for download" delay={80}>
+								<button
+									type="button"
+									class="alt-link blocked"
+									aria-disabled="true"
+									tabindex={activeOs === 'windows' ? 0 : -1}
+								>
+									Download for ARM64
+								</button>
+							</Tooltip>
+						{/if}
+					</p>
+
+					<p class={['release-sub', { visible: activeOs === 'linux' }]} aria-hidden={activeOs !== 'linux'}>
+						<span>Ubuntu 22.04+, Fedora, Arch</span>
+						<span class="sub-sep" aria-hidden="true">·</span>
+						{#if DOWNLOADS_LIVE}
+							<a
+								href={DOWNLOAD_URLS.linuxArm64}
+								class="alt-link"
+								tabindex={activeOs === 'linux' ? 0 : -1}
+							>
+								Download for ARM64
+							</a>
+						{:else}
+							<Tooltip text="Komma is almost ready for download" delay={80}>
+								<button
+									type="button"
+									class="alt-link blocked"
+									aria-disabled="true"
+									tabindex={activeOs === 'linux' ? 0 : -1}
+								>
+									Download for ARM64
+								</button>
+							</Tooltip>
+						{/if}
 					</p>
 				</div>
+
+				{#if activeOs === 'linux' && DOWNLOADS_LIVE}
+					<code class="linux-cmd">{LINUX_INSTALL_CMD}</code>
+				{/if}
 
 				<p class="trial-note">
 					Includes a 7-day free trial. No account or credit card required.
@@ -270,6 +388,7 @@
 							<th scope="col">Requirement</th>
 							<th scope="col">Windows</th>
 							<th scope="col">macOS</th>
+							<th scope="col">Linux</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -278,6 +397,7 @@
 								<th scope="row">{row.label}</th>
 								<td>{row.windows}</td>
 								<td>{row.macos}</td>
+								<td>{row.linux}</td>
 							</tr>
 						{/each}
 					</tbody>
@@ -659,6 +779,18 @@
 		opacity: 0.75;
 	}
 
+	.linux-cmd {
+		margin-top: 12px;
+		padding: 6px 12px;
+		border-radius: 10px;
+		background-color: var(--bg-elevated);
+		border: 1px solid var(--border-default);
+		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+		font-size: 0.78125rem;
+		color: var(--text-secondary);
+		user-select: all;
+	}
+
 	.trial-note {
 		margin: 14px 0 0;
 		font-family: var(--font-sans);
@@ -722,7 +854,7 @@
 	}
 
 	.req-table tbody th {
-		width: 26%;
+		width: 22%;
 		font-weight: 550;
 		color: var(--text-primary);
 		white-space: nowrap;
@@ -730,7 +862,7 @@
 	}
 
 	.req-table tbody td {
-		width: 37%;
+		width: 26%;
 		font-weight: 450;
 		color: var(--text-secondary);
 	}
@@ -816,6 +948,11 @@
 
 		.req-table tbody td:nth-of-type(2)::before {
 			content: 'macOS: ';
+			color: var(--text-muted);
+		}
+
+		.req-table tbody td:nth-of-type(3)::before {
+			content: 'Linux: ';
 			color: var(--text-muted);
 		}
 	}
