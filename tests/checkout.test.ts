@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { handle } from '../src/hooks.server.ts';
 import { GET } from '../src/routes/api/checkout/+server.ts';
 
 interface RecordedRequest {
@@ -166,4 +167,163 @@ test('GET /api/checkout returns 503 when POLAR_ACCESS_TOKEN is unset', async (t)
 
 	assert.equal(response.status, 503);
 	assert.equal(recorded.length, 0);
+});
+
+test('GET /api/checkout ignores untrusted request origin and uses canonical https://komma.so callbacks', async (t) => {
+	const prevSiteOrigin = process.env.SITE_ORIGIN;
+	delete process.env.SITE_ORIGIN;
+	t.after(() => {
+		if (prevSiteOrigin !== undefined) {
+			process.env.SITE_ORIGIN = prevSiteOrigin;
+		}
+	});
+
+	const recorded = withMockPolarFetch(t, ({ method, url }) => {
+		if (method === 'POST' && url.pathname === '/v1/checkouts/') {
+			return jsonResponse({
+				id: 'chk_test_origin_004',
+				url: 'https://checkout.polar.sh/chk_test_origin_004'
+			});
+		}
+		throw new Error(`Unexpected Polar API request: ${method} ${url.toString()}`);
+	});
+
+	const request = new Request('https://canary.invalid/api/checkout', {
+		method: 'GET',
+		headers: { host: 'canary.invalid' }
+	});
+	const response = await handle({
+		event: {
+			request,
+			url: new URL(request.url),
+			platform: { env: { POLAR_ACCESS_TOKEN: 'polar_test_token' } },
+			getClientAddress: () => '127.0.0.1'
+		} as unknown as Parameters<typeof handle>[0]['event'],
+		resolve: async (ev) => GET(ev as unknown as Parameters<typeof GET>[0])
+	});
+
+	assert.equal(response.status, 302);
+	assert.equal(response.headers.get('location'), 'https://checkout.polar.sh/chk_test_origin_004');
+	assert.equal(recorded.length, 1);
+	assert.equal(recorded[0].body?.success_url, 'https://komma.so/success?checkout_id={CHECKOUT_ID}');
+	assert.equal(recorded[0].body?.return_url, 'https://komma.so/pricing');
+});
+
+test('GET /api/checkout respects explicit SITE_ORIGIN override and normalizes trailing slash or path', async (t) => {
+	const prevSiteOrigin = process.env.SITE_ORIGIN;
+	delete process.env.SITE_ORIGIN;
+	t.after(() => {
+		if (prevSiteOrigin !== undefined) {
+			process.env.SITE_ORIGIN = prevSiteOrigin;
+		}
+	});
+
+	const recorded = withMockPolarFetch(t, ({ method, url }) => {
+		if (method === 'POST' && url.pathname === '/v1/checkouts/') {
+			return jsonResponse({
+				id: 'chk_test_origin_005',
+				url: 'https://checkout.polar.sh/chk_test_origin_005'
+			});
+		}
+		throw new Error(`Unexpected Polar API request: ${method} ${url.toString()}`);
+	});
+
+	const response = await GET(
+		createCheckoutEvent('https://canary.invalid/api/checkout', {
+			POLAR_ACCESS_TOKEN: 'polar_test_token',
+			SITE_ORIGIN: 'https://staging.komma.so/some/path/'
+		})
+	);
+
+	assert.equal(response.status, 302);
+	assert.equal(recorded.length, 1);
+	assert.equal(
+		recorded[0].body?.success_url,
+		'https://staging.komma.so/success?checkout_id={CHECKOUT_ID}'
+	);
+	assert.equal(recorded[0].body?.return_url, 'https://staging.komma.so/pricing');
+});
+
+test('GET /api/checkout allows explicit localhost/127.0.0.1 http SITE_ORIGIN for local development', async (t) => {
+	const prevSiteOrigin = process.env.SITE_ORIGIN;
+	delete process.env.SITE_ORIGIN;
+	t.after(() => {
+		if (prevSiteOrigin !== undefined) {
+			process.env.SITE_ORIGIN = prevSiteOrigin;
+		}
+	});
+
+	const recorded = withMockPolarFetch(t, ({ method, url }) => {
+		if (method === 'POST' && url.pathname === '/v1/checkouts/') {
+			return jsonResponse({
+				id: 'chk_test_origin_006',
+				url: 'https://checkout.polar.sh/chk_test_origin_006'
+			});
+		}
+		throw new Error(`Unexpected Polar API request: ${method} ${url.toString()}`);
+	});
+
+	for (const localOrigin of ['http://localhost:5173/', 'http://127.0.0.1:4173/checkout']) {
+		const response = await GET(
+			createCheckoutEvent('https://canary.invalid/api/checkout', {
+				POLAR_ACCESS_TOKEN: 'polar_test_token',
+				SITE_ORIGIN: localOrigin
+			})
+		);
+		assert.equal(response.status, 302);
+	}
+
+	assert.equal(recorded.length, 2);
+	assert.equal(
+		recorded[0].body?.success_url,
+		'http://localhost:5173/success?checkout_id={CHECKOUT_ID}'
+	);
+	assert.equal(recorded[0].body?.return_url, 'http://localhost:5173/pricing');
+	assert.equal(
+		recorded[1].body?.success_url,
+		'http://127.0.0.1:4173/success?checkout_id={CHECKOUT_ID}'
+	);
+	assert.equal(recorded[1].body?.return_url, 'http://127.0.0.1:4173/pricing');
+});
+
+test('GET /api/checkout falls back to https://komma.so when SITE_ORIGIN is malformed or uses disallowed http host', async (t) => {
+	const prevSiteOrigin = process.env.SITE_ORIGIN;
+	delete process.env.SITE_ORIGIN;
+	t.after(() => {
+		if (prevSiteOrigin !== undefined) {
+			process.env.SITE_ORIGIN = prevSiteOrigin;
+		}
+	});
+
+	const recorded = withMockPolarFetch(t, ({ method, url }) => {
+		if (method === 'POST' && url.pathname === '/v1/checkouts/') {
+			return jsonResponse({
+				id: 'chk_test_origin_007',
+				url: 'https://checkout.polar.sh/chk_test_origin_007'
+			});
+		}
+		throw new Error(`Unexpected Polar API request: ${method} ${url.toString()}`);
+	});
+
+	for (const invalidOrigin of [
+		'not-a-valid-url',
+		'http://canary.invalid',
+		'http://komma.so',
+		'javascript:alert(1)',
+		'https://user:pass@komma.so'
+	]) {
+		const response = await GET(
+			createCheckoutEvent('https://canary.invalid/api/checkout', {
+				POLAR_ACCESS_TOKEN: 'polar_test_token',
+				SITE_ORIGIN: invalidOrigin
+			})
+		);
+		assert.equal(response.status, 302);
+	}
+
+	assert.equal(recorded.length, 5);
+	for (const req of recorded) {
+		assert.equal(req.body?.success_url, 'https://komma.so/success?checkout_id={CHECKOUT_ID}');
+		assert.equal(req.body?.return_url, 'https://komma.so/pricing');
+	}
 });

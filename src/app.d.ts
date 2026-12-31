@@ -40,6 +40,7 @@ declare global {
 		// interface PageState {}
 		interface Platform {
 			env?: {
+				SITE_ORIGIN?: string;
 				POLAR_ACCESS_TOKEN?: string;
 				POLAR_PRODUCT_ID?: string;
 				POLAR_ENVIRONMENT?: string;
