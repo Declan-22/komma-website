@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { handle } from '../src/hooks.server.ts';
+import { RATE_LIMIT_POLICIES, resetInMemoryRateLimiter } from '../src/lib/server/rate-limit.ts';
 import { GET } from '../src/routes/api/checkout/+server.ts';
 
 interface RecordedRequest {
@@ -326,4 +327,183 @@ test('GET /api/checkout falls back to https://komma.so when SITE_ORIGIN is malfo
 		assert.equal(req.body?.success_url, 'https://komma.so/success?checkout_id={CHECKOUT_ID}');
 		assert.equal(req.body?.return_url, 'https://komma.so/pricing');
 	}
+});
+
+test('GET /api/checkout ignores spoofed proxy headers in non-Cloudflare deployments and uses getClientAddress()', async (t) => {
+	const prevToken = process.env.POLAR_ACCESS_TOKEN;
+	process.env.POLAR_ACCESS_TOKEN = 'polar_test_token';
+	t.after(() => {
+		if (prevToken === undefined) {
+			delete process.env.POLAR_ACCESS_TOKEN;
+		} else {
+			process.env.POLAR_ACCESS_TOKEN = prevToken;
+		}
+	});
+
+	const recorded = withMockPolarFetch(t, ({ method, url }) => {
+		if (method === 'POST' && url.pathname === '/v1/checkouts/') {
+			return jsonResponse({
+				id: 'chk_test_ip_non_cf',
+				url: 'https://checkout.polar.sh/chk_test_ip_non_cf'
+			});
+		}
+		throw new Error(`Unexpected Polar API request: ${method} ${url.toString()}`);
+	});
+
+	const request = new Request('https://komma.so/api/checkout', {
+		method: 'GET',
+		headers: {
+			'cf-connecting-ip': '203.0.113.99',
+			'x-forwarded-for': '198.51.100.1, 10.0.0.1',
+			'x-real-ip': '198.51.100.2'
+		}
+	});
+
+	const response = await GET({
+		request,
+		platform: undefined,
+		getClientAddress: () => '127.0.0.1'
+	} as unknown as Parameters<typeof GET>[0]);
+
+	assert.equal(response.status, 302);
+	assert.equal(recorded.length, 1);
+	assert.equal(recorded[0].body?.customer_ip_address, '127.0.0.1');
+});
+
+test('GET /api/checkout trusts cf-connecting-ip on Cloudflare and falls back to getClientAddress() when absent', async (t) => {
+	const recorded = withMockPolarFetch(t, ({ method, url }) => {
+		if (method === 'POST' && url.pathname === '/v1/checkouts/') {
+			return jsonResponse({
+				id: 'chk_test_ip_cf',
+				url: 'https://checkout.polar.sh/chk_test_ip_cf'
+			});
+		}
+		throw new Error(`Unexpected Polar API request: ${method} ${url.toString()}`);
+	});
+
+	const platform = { env: { POLAR_ACCESS_TOKEN: 'polar_test_token' } };
+
+	const cfRequest = new Request('https://komma.so/api/checkout', {
+		method: 'GET',
+		headers: {
+			'cf-connecting-ip': '203.0.113.55',
+			'x-forwarded-for': '198.51.100.1, 10.0.0.1',
+			'x-real-ip': '198.51.100.2'
+		}
+	});
+	const cfResponse = await GET({
+		request: cfRequest,
+		platform,
+		getClientAddress: () => '127.0.0.1'
+	} as unknown as Parameters<typeof GET>[0]);
+	assert.equal(cfResponse.status, 302);
+
+	const noCfHeaderRequest = new Request('https://komma.so/api/checkout', {
+		method: 'GET',
+		headers: {
+			'x-forwarded-for': '198.51.100.1, 10.0.0.1',
+			'x-real-ip': '198.51.100.2'
+		}
+	});
+	const noCfHeaderResponse = await GET({
+		request: noCfHeaderRequest,
+		platform,
+		getClientAddress: () => '127.0.0.1'
+	} as unknown as Parameters<typeof GET>[0]);
+	assert.equal(noCfHeaderResponse.status, 302);
+
+	assert.equal(recorded.length, 2);
+	assert.equal(recorded[0].body?.customer_ip_address, '203.0.113.55');
+	assert.equal(recorded[1].body?.customer_ip_address, '127.0.0.1');
+});
+
+test('GET /api/checkout omits customer_ip_address when getClientAddress() throws and no trusted header exists', async (t) => {
+	const recorded = withMockPolarFetch(t, ({ method, url }) => {
+		if (method === 'POST' && url.pathname === '/v1/checkouts/') {
+			return jsonResponse({
+				id: 'chk_test_ip_throw',
+				url: 'https://checkout.polar.sh/chk_test_ip_throw'
+			});
+		}
+		throw new Error(`Unexpected Polar API request: ${method} ${url.toString()}`);
+	});
+
+	const response = await GET({
+		request: new Request('https://komma.so/api/checkout', {
+			method: 'GET',
+			headers: {
+				'x-forwarded-for': '198.51.100.1',
+				'x-real-ip': '198.51.100.2'
+			}
+		}),
+		platform: { env: { POLAR_ACCESS_TOKEN: 'polar_test_token' } },
+		getClientAddress: () => {
+			throw new Error('Peer socket address unavailable');
+		}
+	} as unknown as Parameters<typeof GET>[0]);
+
+	assert.equal(response.status, 302);
+	assert.equal(recorded.length, 1);
+	assert.equal(recorded[0].body?.customer_ip_address, undefined);
+});
+
+test('GET /api/checkout cannot bypass rate limit by rotating X-Forwarded-For in non-Cloudflare mode', async (t) => {
+	resetInMemoryRateLimiter();
+	const prevToken = process.env.POLAR_ACCESS_TOKEN;
+	process.env.POLAR_ACCESS_TOKEN = 'polar_test_token';
+	t.after(() => {
+		if (prevToken === undefined) {
+			delete process.env.POLAR_ACCESS_TOKEN;
+		} else {
+			process.env.POLAR_ACCESS_TOKEN = prevToken;
+		}
+	});
+
+	let polarCalls = 0;
+	withMockPolarFetch(t, ({ method, url }) => {
+		if (method === 'POST' && url.pathname === '/v1/checkouts/') {
+			polarCalls += 1;
+			return jsonResponse({
+				id: `chk_spoof_${polarCalls}`,
+				url: `https://checkout.polar.sh/chk_spoof_${polarCalls}`
+			});
+		}
+		throw new Error(`Unexpected Polar API request: ${method} ${url.toString()}`);
+	});
+
+	for (let i = 1; i <= RATE_LIMIT_POLICIES.checkout.limit; i++) {
+		const request = new Request('https://komma.so/api/checkout', { method: 'GET' });
+		const response = await handle({
+			event: {
+				request,
+				url: new URL(request.url),
+				platform: undefined,
+				getClientAddress: () => '127.0.0.1'
+			} as unknown as Parameters<typeof handle>[0]['event'],
+			resolve: async (ev) => GET(ev as unknown as Parameters<typeof GET>[0])
+		});
+		assert.equal(response.status, 302);
+	}
+
+	for (let i = 1; i <= 5; i++) {
+		const request = new Request('https://komma.so/api/checkout', {
+			method: 'GET',
+			headers: {
+				'x-forwarded-for': `198.51.100.${i}, 10.0.0.1`,
+				'cf-connecting-ip': `203.0.113.${i}`
+			}
+		});
+		const response = await handle({
+			event: {
+				request,
+				url: new URL(request.url),
+				platform: undefined,
+				getClientAddress: () => '127.0.0.1'
+			} as unknown as Parameters<typeof handle>[0]['event'],
+			resolve: async (ev) => GET(ev as unknown as Parameters<typeof GET>[0])
+		});
+		assert.equal(response.status, 429);
+	}
+
+	assert.equal(polarCalls, RATE_LIMIT_POLICIES.checkout.limit);
 });

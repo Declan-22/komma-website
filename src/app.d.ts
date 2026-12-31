@@ -56,6 +56,7 @@ declare global {
 				CF_ACCOUNT_ID?: string;
 				CF_ANALYTICS_API_TOKEN?: string;
 				DOWNLOAD_ANALYTICS_DATASET?: string;
+				TRUSTED_PROXY_HOPS?: string;
 			};
 		}
 	}

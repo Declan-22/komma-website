@@ -8,7 +8,7 @@ import type {
 	KVPutOptions,
 	RateLimiterLike
 } from '../src/lib/server/polar.ts';
-import { RATE_LIMIT_POLICIES, resetInMemoryRateLimiter } from '../src/lib/server/rate-limit.ts';
+import { getClientIp, RATE_LIMIT_POLICIES, resetInMemoryRateLimiter } from '../src/lib/server/rate-limit.ts';
 import { GET as checkoutGet } from '../src/routes/api/checkout/+server.ts';
 import { GET as downloadGet, HEAD as downloadHead } from '../src/routes/api/download/[target]/+server.ts';
 import { GET as statsGet } from '../src/routes/api/stats/downloads/+server.ts';
@@ -810,4 +810,184 @@ test('GET /api/checkout isolates rate limits per cf-connecting-ip and honors CHE
 		'checkout:198.51.100.10',
 		'checkout:198.51.100.11'
 	]);
+});
+
+test('getClientIp ignores spoofed proxy headers by default and respects Cloudflare or explicit trustedProxyHops', () => {
+	const spoofedRequest = new Request('https://komma.so/api/trial', {
+		method: 'POST',
+		headers: {
+			'cf-connecting-ip': '198.51.100.9',
+			'x-forwarded-for': '198.51.100.1, 203.0.113.50, 10.0.0.1',
+			'x-real-ip': '198.51.100.8'
+		}
+	});
+
+	// Non-Cloudflare default: ignore cf-connecting-ip, x-forwarded-for, and x-real-ip.
+	assert.equal(getClientIp(spoofedRequest, '127.0.0.1'), '127.0.0.1');
+	assert.equal(getClientIp(spoofedRequest, undefined), 'unknown');
+
+	// Cloudflare runtime: trust cf-connecting-ip.
+	assert.equal(getClientIp(spoofedRequest, '127.0.0.1', { platform: { env: {} } }), '198.51.100.9');
+	assert.equal(
+		getClientIp(spoofedRequest, '127.0.0.1', { trustCloudflareHeaders: true }),
+		'198.51.100.9'
+	);
+
+	// Cloudflare runtime without cf-connecting-ip: ignore x-forwarded-for and use fallbackAddress.
+	const xffOnlyRequest = new Request('https://komma.so/api/trial', {
+		method: 'POST',
+		headers: {
+			'x-forwarded-for': '198.51.100.1, 203.0.113.50, 10.0.0.1'
+		}
+	});
+	assert.equal(getClientIp(xffOnlyRequest, '127.0.0.1', { platform: { env: {} } }), '127.0.0.1');
+
+	// Explicit trustedProxyHops selects the rightmost untrusted hop rather than index 0.
+	assert.equal(getClientIp(xffOnlyRequest, '127.0.0.1', { trustedProxyHops: 1 }), '10.0.0.1');
+	assert.equal(getClientIp(xffOnlyRequest, '127.0.0.1', { trustedProxyHops: 2 }), '203.0.113.50');
+	// Falls back when header has fewer entries than configured trustedProxyHops.
+	assert.equal(getClientIp(xffOnlyRequest, '127.0.0.1', { trustedProxyHops: 4 }), '127.0.0.1');
+});
+
+test('POST /api/trial cannot bypass rate limit by rotating X-Forwarded-For or cf-connecting-ip in non-Cloudflare mode', async () => {
+	resetInMemoryRateLimiter();
+	const { kv } = createMockKv();
+	const trialPlatform: App.Platform = {
+		env: {
+			KOMMA_TRIALS: kv,
+			KOMMA_TRIAL_SECRET: 'test-trial-secret'
+		}
+	};
+
+	// Exhaust 10 req/min limit from fallbackAddress 127.0.0.1 with platform=undefined (non-Cloudflare).
+	for (let i = 1; i <= 10; i++) {
+		const request = new Request('https://komma.so/api/trial', {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ machine_id: String(i).padStart(32, '0') })
+		});
+		const response = await runThroughHook(request, undefined, () =>
+			trialPost({
+				request,
+				platform: trialPlatform
+			} as unknown as Parameters<typeof trialPost>[0])
+		);
+		assert.equal(response.status, 200);
+	}
+
+	// 11th baseline request is rate-limited.
+	const eleventh = new Request('https://komma.so/api/trial', {
+		method: 'POST',
+		headers: { 'content-type': 'application/json' },
+		body: JSON.stringify({ machine_id: '11'.padStart(32, '0') })
+	});
+	assert.equal(
+		(
+			await runThroughHook(eleventh, undefined, () =>
+				trialPost({
+					request: eleventh,
+					platform: trialPlatform
+				} as unknown as Parameters<typeof trialPost>[0])
+			)
+		).status,
+		429
+	);
+
+	// Rotating X-Forwarded-For and cf-connecting-ip still returns 429.
+	for (let i = 1; i <= 5; i++) {
+		const spoofed = new Request('https://komma.so/api/trial', {
+			method: 'POST',
+			headers: {
+				'content-type': 'application/json',
+				'x-forwarded-for': `198.51.100.${i}, 10.0.0.1`,
+				'cf-connecting-ip': `203.0.113.${i}`
+			},
+			body: JSON.stringify({ machine_id: String(100 + i).padStart(32, '0') })
+		});
+		const response = await runThroughHook(spoofed, undefined, () =>
+			trialPost({
+				request: spoofed,
+				platform: trialPlatform
+			} as unknown as Parameters<typeof trialPost>[0])
+		);
+		assert.equal(response.status, 429);
+	}
+});
+
+test('POST /api/trial cannot bypass rate limit by rotating X-Forwarded-For when cf-connecting-ip is absent', async () => {
+	resetInMemoryRateLimiter();
+	const { kv } = createMockKv();
+	const platform: App.Platform = {
+		env: {
+			KOMMA_TRIALS: kv,
+			KOMMA_TRIAL_SECRET: 'test-trial-secret'
+		}
+	};
+
+	for (let i = 1; i <= 10; i++) {
+		const request = new Request('https://komma.so/api/trial', {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ machine_id: String(i).padStart(32, '0') })
+		});
+		const response = await runThroughHook(request, platform, () =>
+			trialPost({
+				request,
+				platform
+			} as unknown as Parameters<typeof trialPost>[0])
+		);
+		assert.equal(response.status, 200);
+	}
+
+	for (let i = 1; i <= 5; i++) {
+		const spoofed = new Request('https://komma.so/api/trial', {
+			method: 'POST',
+			headers: {
+				'content-type': 'application/json',
+				'x-forwarded-for': `198.51.100.${i}, 10.0.0.1`
+			},
+			body: JSON.stringify({ machine_id: String(200 + i).padStart(32, '0') })
+		});
+		const response = await runThroughHook(spoofed, platform, () =>
+			trialPost({
+				request: spoofed,
+				platform
+			} as unknown as Parameters<typeof trialPost>[0])
+		);
+		assert.equal(response.status, 429);
+	}
+});
+
+test('GET /api/download/[target] cannot bypass 30-request rate limit by rotating X-Forwarded-For in non-Cloudflare mode', async () => {
+	resetInMemoryRateLimiter();
+
+	for (let i = 0; i < 30; i++) {
+		const request = new Request('https://komma.so/api/download/windows-x64', { method: 'GET' });
+		const response = await runThroughHook(request, undefined, () =>
+			downloadGet({
+				params: { target: 'windows-x64' },
+				platform: undefined,
+				request
+			} as unknown as Parameters<typeof downloadGet>[0])
+		);
+		assert.equal(response.status, 302);
+	}
+
+	for (let i = 1; i <= 5; i++) {
+		const spoofed = new Request('https://komma.so/api/download/windows-x64', {
+			method: 'GET',
+			headers: {
+				'x-forwarded-for': `198.51.100.${i}, 10.0.0.1`,
+				'cf-connecting-ip': `203.0.113.${i}`
+			}
+		});
+		const response = await runThroughHook(spoofed, undefined, () =>
+			downloadGet({
+				params: { target: 'windows-x64' },
+				platform: undefined,
+				request: spoofed
+			} as unknown as Parameters<typeof downloadGet>[0])
+		);
+		assert.equal(response.status, 429);
+	}
 });
