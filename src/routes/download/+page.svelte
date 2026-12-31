@@ -10,7 +10,7 @@
 
 	type OsTab = DesktopOs;
 
-	const VERSION = '0.1.1';
+	const VERSION = '0.1.2';
 
 	const SYSTEM_REQUIREMENTS = [
 		{
