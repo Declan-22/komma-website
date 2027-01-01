@@ -70,9 +70,11 @@ const UUID_HEADERS_ERROR = '00000000-0000-4000-8000-000000000007';
 
 test('returns preview receipt when checkout_id is absent', async () => {
 	const result = await load(createLoadEvent(null));
+	const license = await result.license;
 	assert.equal(result.receipt.status, 'preview');
 	assert.equal(result.receipt.checkoutId, null);
-	assert.equal(result.receipt.licenseKey, null);
+	assert.equal(license.licenseKey, null);
+	assert.equal(license.activationsLimit, 2);
 });
 
 test('malformed non-UUID checkout_id returns pending fallback receipt with zero outbound Polar API calls', async (t) => {
@@ -104,7 +106,9 @@ test('malformed non-UUID checkout_id returns pending fallback receipt with zero 
 
 		assert.equal(result.receipt.status, 'pending', `status for ${invalidId}`);
 		assert.equal(result.receipt.checkoutId, invalidId, `checkoutId for ${invalidId}`);
-		assert.equal(result.receipt.licenseKey, null, `licenseKey for ${invalidId}`);
+		const license = await result.license;
+		assert.equal(license.licenseKey, null, `licenseKey for ${invalidId}`);
+		assert.equal(license.activationsLimit, 2, `activationsLimit for ${invalidId}`);
 		assert.equal(headers['Cache-Control'], 'no-store');
 		assert.equal(headers['Referrer-Policy'], 'no-referrer');
 	}
@@ -117,9 +121,11 @@ test('returns pending fallback receipt when POLAR_ACCESS_TOKEN is unset', async 
 	delete process.env.POLAR_ACCESS_TOKEN;
 	try {
 		const result = await load(createLoadEvent(UUID_MISSING_TOKEN, {}));
+		const license = await result.license;
 		assert.equal(result.receipt.status, 'pending');
 		assert.equal(result.receipt.checkoutId, UUID_MISSING_TOKEN);
-		assert.equal(result.receipt.licenseKey, null);
+		assert.equal(license.licenseKey, null);
+		assert.equal(license.activationsLimit, 2);
 	} finally {
 		if (prev !== undefined) {
 			process.env.POLAR_ACCESS_TOKEN = prev;
@@ -149,8 +155,10 @@ test('unpaid checkout (status: open) does not query or return any license key', 
 		})
 	);
 
+	const license = await result.license;
 	assert.equal(result.receipt.status, 'pending');
-	assert.equal(result.receipt.licenseKey, null);
+	assert.equal(license.licenseKey, null);
+	assert.equal(license.activationsLimit, 2);
 	assert.equal(result.receipt.customerEmail, 'attacker@example.com');
 	assert.equal(recorded.length, 1);
 	assert.equal(recorded[0].url.pathname, `/v1/checkouts/${UUID_UNPAID}`);
@@ -201,8 +209,10 @@ test('paid checkout without customer license key does not leak another customer 
 		})
 	);
 
+	const license = await result.license;
 	assert.equal(result.receipt.status, 'paid');
-	assert.equal(result.receipt.licenseKey, null);
+	assert.equal(license.licenseKey, null);
+	assert.equal(license.activationsLimit, 2);
 	assert.equal(
 		recorded.some((req) => req.url.pathname === '/v1/license-keys/'),
 		false,
@@ -286,8 +296,10 @@ test('fails closed when fetched license key belongs to a different customer or o
 		})
 	);
 
+	const license = await result.license;
 	assert.equal(result.receipt.status, 'paid');
-	assert.equal(result.receipt.licenseKey, null);
+	assert.equal(license.licenseKey, null);
+	assert.equal(license.activationsLimit, 2);
 });
 
 test('paid checkout returns verified customer-owned license key and activation limit', async (t) => {
@@ -343,10 +355,11 @@ test('paid checkout returns verified customer-owned license key and activation l
 		})
 	);
 
+	const license = await result.license;
 	assert.equal(result.receipt.status, 'paid');
 	assert.equal(result.receipt.customerEmail, 'legit@example.com');
-	assert.equal(result.receipt.licenseKey, 'KOMMA-LEGIT-KEY-004');
-	assert.equal(result.receipt.activationsLimit, 3);
+	assert.equal(license.licenseKey, 'KOMMA-LEGIT-KEY-004');
+	assert.equal(license.activationsLimit, 3);
 	assert.equal(
 		recorded.some((req) => req.url.pathname === '/v1/license-keys/'),
 		false
@@ -394,6 +407,251 @@ test('sets Cache-Control: no-store and Referrer-Policy: no-referrer on all /succ
 		)
 	);
 	assert.equal(errorResult.receipt.status, 'pending');
+	assert.equal((await errorResult.license).licenseKey, null);
 	assert.equal(errorHeaders['Cache-Control'], 'no-store');
 	assert.equal(errorHeaders['Referrer-Policy'], 'no-referrer');
+});
+
+test('streams license resolution after checkouts.get completes without awaiting benefitGrants.list', async (t) => {
+	const checkoutId = '00000000-0000-4000-8000-000000000008';
+	let releaseGrants!: () => void;
+	const grantsGate = new Promise<void>((resolve) => {
+		releaseGrants = resolve;
+	});
+	let grantsResolved = false;
+
+	withMockPolarFetch(t, async ({ url }) => {
+		if (url.pathname === `/v1/checkouts/${checkoutId}`) {
+			return jsonResponse({
+				id: checkoutId,
+				status: 'succeeded',
+				customer_id: 'cust_stream_008',
+				customer_email: 'stream@example.com',
+				currency: 'usd',
+				total_amount: 3900
+			});
+		}
+		if (url.pathname === '/v1/benefit-grants/') {
+			await grantsGate;
+			grantsResolved = true;
+			return jsonResponse({
+				items: [
+					{
+						id: 'grant_stream_1',
+						customer_id: 'cust_stream_008',
+						is_granted: true,
+						is_revoked: false,
+						properties: { license_key_id: 'lk_stream_1' }
+					}
+				],
+				pagination: { total_count: 1, max_page: 1 }
+			});
+		}
+		if (url.pathname === '/v1/license-keys/lk_stream_1') {
+			return jsonResponse({
+				id: 'lk_stream_1',
+				organization_id: POLAR_ORGANIZATION_ID,
+				customer_id: 'cust_stream_008',
+				key: 'KOMMA-STREAM-KEY-008',
+				limit_activations: 4
+			});
+		}
+		throw new Error(`Unexpected Polar API request: ${url.toString()}`);
+	});
+
+	const result = await load(
+		createLoadEvent(checkoutId, {
+			POLAR_ACCESS_TOKEN: 'polar_test_token',
+			POLAR_ORGANIZATION_ID
+		})
+	);
+
+	// load() must return receipt metadata while benefitGrants.list is still blocked.
+	assert.equal(grantsResolved, false, 'load must not block on benefitGrants.list');
+	assert.equal(result.receipt.status, 'paid');
+	assert.equal(result.receipt.customerEmail, 'stream@example.com');
+	assert.equal(result.receipt.amountFormatted, '$39.00');
+
+	releaseGrants();
+	const license = await result.license;
+	assert.equal(grantsResolved, true);
+	assert.equal(license.licenseKey, 'KOMMA-STREAM-KEY-008');
+	assert.equal(license.activationsLimit, 4);
+});
+
+test('fetches up to 5 candidate license keys concurrently and picks the first valid key in grant order', async (t) => {
+	const checkoutId = '00000000-0000-4000-8000-000000000009';
+	let inFlight = 0;
+	let maxConcurrency = 0;
+	let releaseBarrier!: () => void;
+	const allStarted = new Promise<void>((resolve) => {
+		releaseBarrier = resolve;
+	});
+	const requestedIds: string[] = [];
+
+	withMockPolarFetch(t, async ({ url }) => {
+		if (url.pathname === `/v1/checkouts/${checkoutId}`) {
+			return jsonResponse({
+				id: checkoutId,
+				status: 'succeeded',
+				customer_id: 'cust_parallel_009',
+				customer_email: 'parallel@example.com',
+				currency: 'usd',
+				total_amount: 3900
+			});
+		}
+		if (url.pathname === '/v1/benefit-grants/') {
+			return jsonResponse({
+				items: [
+					{
+						id: 'g1',
+						customer_id: 'cust_parallel_009',
+						is_granted: true,
+						is_revoked: false,
+						properties: { license_key_id: 'lk_reject_1' }
+					},
+					{
+						id: 'g2',
+						customer_id: 'cust_parallel_009',
+						is_granted: true,
+						is_revoked: false,
+						properties: { license_key_id: 'lk_wrong_owner_2' }
+					},
+					{
+						id: 'g2_dup',
+						customer_id: 'cust_parallel_009',
+						is_granted: true,
+						is_revoked: false,
+						properties: { license_key_id: 'lk_wrong_owner_2' }
+					},
+					{
+						id: 'g3',
+						customer_id: 'cust_parallel_009',
+						is_granted: true,
+						is_revoked: false,
+						properties: { license_key_id: 'lk_valid_slow_3' }
+					},
+					{
+						id: 'g4',
+						customer_id: 'cust_parallel_009',
+						is_granted: true,
+						is_revoked: false,
+						properties: { license_key_id: 'lk_valid_fast_4' }
+					},
+					{
+						id: 'g5',
+						customer_id: 'cust_parallel_009',
+						is_granted: true,
+						is_revoked: false,
+						properties: { license_key_id: 'lk_valid_5' }
+					},
+					{
+						id: 'g6_over_cap',
+						customer_id: 'cust_parallel_009',
+						is_granted: true,
+						is_revoked: false,
+						properties: { license_key_id: 'lk_should_not_fetch_6' }
+					}
+				],
+				pagination: { total_count: 7, max_page: 1 }
+			});
+		}
+		if (url.pathname.startsWith('/v1/license-keys/')) {
+			const id = url.pathname.slice('/v1/license-keys/'.length);
+			requestedIds.push(id);
+			inFlight += 1;
+			if (inFlight > maxConcurrency) maxConcurrency = inFlight;
+			if (requestedIds.length === 5) {
+				releaseBarrier();
+			}
+			try {
+				await allStarted;
+				if (id === 'lk_reject_1') {
+					throw new Error('Upstream transient failure');
+				}
+				if (id === 'lk_wrong_owner_2') {
+					return jsonResponse({
+						id,
+						organization_id: POLAR_ORGANIZATION_ID,
+						customer_id: 'cust_other_999',
+						key: VICTIM_KEY,
+						limit_activations: 2
+					});
+				}
+				if (id === 'lk_valid_slow_3') {
+					await new Promise((resolve) => setTimeout(resolve, 25));
+					return jsonResponse({
+						id,
+						organization_id: POLAR_ORGANIZATION_ID,
+						customer_id: 'cust_parallel_009',
+						key: 'KOMMA-FIRST-VALID-3',
+						limit_activations: 5
+					});
+				}
+				return jsonResponse({
+					id,
+					organization_id: POLAR_ORGANIZATION_ID,
+					customer_id: 'cust_parallel_009',
+					key: `KOMMA-LATER-${id}`,
+					limit_activations: 2
+				});
+			} finally {
+				inFlight -= 1;
+			}
+		}
+		throw new Error(`Unexpected Polar API request: ${url.toString()}`);
+	});
+
+	const result = await load(
+		createLoadEvent(checkoutId, {
+			POLAR_ACCESS_TOKEN: 'polar_test_token',
+			POLAR_ORGANIZATION_ID
+		})
+	);
+
+	const license = await result.license;
+	assert.equal(maxConcurrency, 5, 'all 5 unique candidate keys must be fetched concurrently');
+	assert.deepEqual(requestedIds, [
+		'lk_reject_1',
+		'lk_wrong_owner_2',
+		'lk_valid_slow_3',
+		'lk_valid_fast_4',
+		'lk_valid_5'
+	]);
+	assert.equal(license.licenseKey, 'KOMMA-FIRST-VALID-3');
+	assert.equal(license.activationsLimit, 5);
+});
+
+test('benefitGrants.list failure preserves paid receipt metadata and resolves license safely', async (t) => {
+	const checkoutId = '00000000-0000-4000-8000-000000000010';
+	withMockPolarFetch(t, ({ url }) => {
+		if (url.pathname === `/v1/checkouts/${checkoutId}`) {
+			return jsonResponse({
+				id: checkoutId,
+				status: 'succeeded',
+				customer_id: 'cust_grants_fail_010',
+				customer_email: 'buyer10@example.com',
+				currency: 'eur',
+				total_amount: 4500
+			});
+		}
+		if (url.pathname === '/v1/benefit-grants/') {
+			throw new Error('benefitGrants upstream timeout');
+		}
+		throw new Error(`Unexpected Polar API request: ${url.toString()}`);
+	});
+
+	const result = await load(
+		createLoadEvent(checkoutId, {
+			POLAR_ACCESS_TOKEN: 'polar_test_token',
+			POLAR_ORGANIZATION_ID
+		})
+	);
+
+	assert.equal(result.receipt.status, 'paid');
+	assert.equal(result.receipt.customerEmail, 'buyer10@example.com');
+	assert.equal(result.receipt.amountFormatted, '€45.00');
+
+	const license = await result.license;
+	assert.deepEqual(license, { licenseKey: null, activationsLimit: 2 });
 });

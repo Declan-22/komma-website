@@ -9,6 +9,8 @@
 	} from '#lib/data/downloads.ts';
 	import type { PageProps } from './$types';
 
+	const DEFAULT_ACTIVATIONS_LIMIT = 2;
+
 	let { data }: PageProps = $props();
 	let receipt = $derived(data.receipt);
 
@@ -20,10 +22,10 @@
 		os = detectDesktopOs();
 	});
 
-	async function copyKey() {
-		if (!receipt.licenseKey) return;
+	async function copyKey(licenseKey: string | null) {
+		if (!licenseKey) return;
 		try {
-			await navigator.clipboard.writeText(receipt.licenseKey);
+			await navigator.clipboard.writeText(licenseKey);
 			copiedKey = true;
 			setTimeout(() => {
 				copiedKey = false;
@@ -134,8 +136,9 @@
 		<div class="paper-body">
 			<p class="paper-intro">
 				Thank you for supporting independent, offline-first software. Your license covers up to
-				{receipt.activationsLimit} personal computers across Windows, macOS, and Linux, with a copy sent to
-				your inbox from billing@komma.so.
+				{#await data.license}{DEFAULT_ACTIVATIONS_LIMIT}{:then license}{license.activationsLimit}{:catch}{DEFAULT_ACTIVATIONS_LIMIT}{/await}
+				personal computers across Windows, macOS, and Linux, with a copy sent to your inbox from
+				billing@komma.so.
 			</p>
 
 			<div class="paper-emblem">
@@ -170,7 +173,10 @@
 				</div>
 				<div class="ledger-row">
 					<dt>SEATS</dt>
-					<dd>{receipt.activationsLimit} personal computers (Windows, macOS &amp; Linux)</dd>
+					<dd>
+						{#await data.license}{DEFAULT_ACTIVATIONS_LIMIT}{:then license}{license.activationsLimit}{:catch}{DEFAULT_ACTIVATIONS_LIMIT}{/await}
+						personal computers (Windows, macOS &amp; Linux)
+					</dd>
 				</div>
 				{#if receipt.customerEmail}
 					<div class="ledger-row">
@@ -181,65 +187,105 @@
 			</dl>
 
 			<div class="key-section">
-				<div class="key-head">
-					<span class="key-label">LICENSE KEY</span>
-					{#if !receipt.licenseKey && receipt.checkoutId}
-						<button type="button" class="refresh-key-btn" onclick={refreshReceipt}>
-							Refresh key
-						</button>
-					{/if}
-				</div>
-
-				{#if receipt.licenseKey}
-					<div class="inline-copy-row key-value-row">
-						<code class="key-value">{receipt.licenseKey}</code>
-						<button
-							type="button"
-							class="inline-copy-btn"
-							aria-label={copiedKey ? 'Copied license key' : 'Copy license key'}
-							title={copiedKey ? 'Copied' : 'Copy license key'}
-							onclick={copyKey}
-						>
-							{#if copiedKey}
-								<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
-									<path
-										fill="none"
-										stroke="currentColor"
-										stroke-linecap="round"
-										stroke-linejoin="round"
-										stroke-width="1.75"
-										d="m5 13.26l2.586 2.697C8.252 16.652 8.586 17 9 17s.748-.348 1.414-1.043L19 7"
-									/>
-								</svg>
-							{:else}
-								<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
-									<path d="M0 0h24v24H0z" fill="none" />
-									<g
-										fill="none"
-										stroke="currentColor"
-										stroke-linecap="round"
-										stroke-linejoin="round"
-										stroke-width="1.5"
-									>
-										<path
-											d="M7 11V9c0-3.3 0-4.95 1.025-5.975S10.7 2 14 2s4.95 0 5.975 1.025S21 5.7 21 9v2c0 3.3 0 4.95-1.025 5.975S17.3 18 14 18s-4.95 0-5.975-1.025S7 14.3 7 11"
-										/>
-										<path d="M3 6v9c0 3.3 0 4.95 1.025 5.975S6.7 22 10 22h7" />
-									</g>
-								</svg>
+				{#if receipt.status === 'paid'}
+					{#await data.license}
+						<div class="key-head">
+							<span class="key-label">LICENSE KEY</span>
+						</div>
+						<p class="key-pending">
+							Loading your license key… You can also check your email from billing@komma.so.
+						</p>
+					{:then license}
+						<div class="key-head">
+							<span class="key-label">LICENSE KEY</span>
+							{#if !license.licenseKey && receipt.checkoutId}
+								<button type="button" class="refresh-key-btn" onclick={refreshReceipt}>
+									Refresh key
+								</button>
 							{/if}
-						</button>
-					</div>
-				{:else if receipt.checkoutId}
-					<p class="key-pending">
-						Generating your license key now. Click Refresh key in a moment, or check your email
-						from billing@komma.so.
-					</p>
+						</div>
+
+						{#if license.licenseKey}
+							<div class="inline-copy-row key-value-row">
+								<code class="key-value">{license.licenseKey}</code>
+								<button
+									type="button"
+									class="inline-copy-btn"
+									aria-label={copiedKey ? 'Copied license key' : 'Copy license key'}
+									title={copiedKey ? 'Copied' : 'Copy license key'}
+									onclick={() => copyKey(license.licenseKey)}
+								>
+									{#if copiedKey}
+										<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+											<path
+												fill="none"
+												stroke="currentColor"
+												stroke-linecap="round"
+												stroke-linejoin="round"
+												stroke-width="1.75"
+												d="m5 13.26l2.586 2.697C8.252 16.652 8.586 17 9 17s.748-.348 1.414-1.043L19 7"
+											/>
+										</svg>
+									{:else}
+										<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+											<path d="M0 0h24v24H0z" fill="none" />
+											<g
+												fill="none"
+												stroke="currentColor"
+												stroke-linecap="round"
+												stroke-linejoin="round"
+												stroke-width="1.5"
+											>
+												<path
+													d="M7 11V9c0-3.3 0-4.95 1.025-5.975S10.7 2 14 2s4.95 0 5.975 1.025S21 5.7 21 9v2c0 3.3 0 4.95-1.025 5.975S17.3 18 14 18s-4.95 0-5.975-1.025S7 14.3 7 11"
+												/>
+												<path d="M3 6v9c0 3.3 0 4.95 1.025 5.975S6.7 22 10 22h7" />
+											</g>
+										</svg>
+									{/if}
+								</button>
+							</div>
+						{:else}
+							<p class="key-pending">
+								Generating your license key now. Click Refresh key in a moment, or check your email
+								from billing@komma.so.
+							</p>
+						{/if}
+					{:catch}
+						<div class="key-head">
+							<span class="key-label">LICENSE KEY</span>
+							{#if receipt.checkoutId}
+								<button type="button" class="refresh-key-btn" onclick={refreshReceipt}>
+									Refresh key
+								</button>
+							{/if}
+						</div>
+						<p class="key-pending">
+							Generating your license key now. Click Refresh key in a moment, or check your email
+							from billing@komma.so.
+						</p>
+					{/await}
 				{:else}
-					<p class="key-pending">
-						Your license key appears right here immediately after checkout and is emailed to you
-						automatically.
-					</p>
+					<div class="key-head">
+						<span class="key-label">LICENSE KEY</span>
+						{#if receipt.checkoutId}
+							<button type="button" class="refresh-key-btn" onclick={refreshReceipt}>
+								Refresh key
+							</button>
+						{/if}
+					</div>
+
+					{#if receipt.checkoutId}
+						<p class="key-pending">
+							Generating your license key now. Click Refresh key in a moment, or check your email
+							from billing@komma.so.
+						</p>
+					{:else}
+						<p class="key-pending">
+							Your license key appears right here immediately after checkout and is emailed to you
+							automatically.
+						</p>
+					{/if}
 				{/if}
 			</div>
 

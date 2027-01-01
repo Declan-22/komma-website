@@ -380,3 +380,50 @@ test('hooks.server.ts applies security headers and shared rate limit to percent-
 	assert.equal(malformedResponse.headers.get('cache-control'), 'public, max-age=60');
 	assert.equal(malformedResponse.headers.get('referrer-policy'), null);
 });
+
+test('hooks.server.ts preserves streamed /success response bodies without buffering', async () => {
+	resetInMemoryRateLimiter();
+	let controller!: ReadableStreamDefaultController<Uint8Array>;
+	const encoder = new TextEncoder();
+	const decoder = new TextDecoder();
+
+	const stream = new ReadableStream<Uint8Array>({
+		start(ctrl) {
+			controller = ctrl;
+			ctrl.enqueue(encoder.encode('<html>shell'));
+		}
+	});
+
+	const response = await runThroughHook(
+		'https://komma.so/success?checkout_id=00000000-0000-4000-8000-000000000005',
+		() =>
+			new Response(stream, {
+				status: 200,
+				headers: { 'Content-Type': 'text/html; charset=utf-8' }
+			}),
+		{
+			headers: { 'cf-connecting-ip': '198.51.100.70' },
+			platform: { env: {} },
+			routeId: '/success'
+		}
+	);
+
+	assert.equal(response.headers.get('cache-control'), 'no-store');
+	assert.equal(response.headers.get('referrer-policy'), 'no-referrer');
+	assert.ok(response.body, 'streamed response must preserve body');
+
+	const reader = response.body.getReader();
+	const firstChunk = await reader.read();
+	assert.equal(firstChunk.done, false);
+	assert.equal(decoder.decode(firstChunk.value), '<html>shell');
+
+	controller.enqueue(encoder.encode('<script>streamed-license</script></html>'));
+	controller.close();
+
+	const secondChunk = await reader.read();
+	assert.equal(secondChunk.done, false);
+	assert.equal(decoder.decode(secondChunk.value), '<script>streamed-license</script></html>');
+
+	const end = await reader.read();
+	assert.equal(end.done, true);
+});

@@ -8,9 +8,22 @@ export interface ReceiptData {
 	amountFormatted: string;
 	currency: string;
 	dateFormatted: string;
+	status: 'paid' | 'pending' | 'preview';
+}
+
+export interface LicenseDetails {
 	licenseKey: string | null;
 	activationsLimit: number;
-	status: 'paid' | 'pending' | 'preview';
+}
+
+const DEFAULT_ACTIVATIONS_LIMIT = 2;
+const MAX_LICENSE_KEY_LOOKUPS = 5;
+
+function emptyLicensePromise(): Promise<LicenseDetails> {
+	return Promise.resolve({
+		licenseKey: null,
+		activationsLimit: DEFAULT_ACTIVATIONS_LIMIT
+	});
 }
 
 const CHECKOUT_ID_UUID_RE =
@@ -50,11 +63,79 @@ function extractLicenseKeyId(properties: unknown): string | null {
 	return null;
 }
 
+async function resolveLicenseDetails(
+	polar: Awaited<ReturnType<typeof getPolarClient>>,
+	platform: App.Platform | undefined,
+	customerId: string
+): Promise<LicenseDetails> {
+	try {
+		const orgId = (await getEnvVar(platform, 'POLAR_ORGANIZATION_ID')) ?? POLAR_ORGANIZATION_ID;
+		const grantsResp = await polar.benefitGrants.list({
+			organization_id: orgId,
+			customer_id: customerId,
+			is_granted: true,
+			limit: MAX_LICENSE_KEY_LOOKUPS
+		});
+
+		const seenIds = new Set<string>();
+		const candidateIds: string[] = [];
+		for (const grant of grantsResp.items ?? []) {
+			if (grant.customer_id !== customerId || !grant.is_granted || grant.is_revoked) {
+				continue;
+			}
+			const licenseKeyId = extractLicenseKeyId(grant.properties);
+			if (!licenseKeyId || seenIds.has(licenseKeyId)) {
+				continue;
+			}
+			seenIds.add(licenseKeyId);
+			candidateIds.push(licenseKeyId);
+			if (candidateIds.length >= MAX_LICENSE_KEY_LOOKUPS) {
+				break;
+			}
+		}
+
+		if (candidateIds.length === 0) {
+			return { licenseKey: null, activationsLimit: DEFAULT_ACTIVATIONS_LIMIT };
+		}
+
+		const settled = await Promise.allSettled(
+			candidateIds.map((licenseKeyId) => polar.licenseKeys.get(licenseKeyId))
+		);
+
+		for (const outcome of settled) {
+			if (outcome.status !== 'fulfilled') {
+				continue;
+			}
+			const lk = outcome.value;
+			if (
+				lk.customer_id === customerId &&
+				lk.organization_id === orgId &&
+				typeof lk.key === 'string' &&
+				lk.key.length > 0
+			) {
+				const activationsLimit =
+					typeof lk.limit_activations === 'number' && lk.limit_activations > 0
+						? lk.limit_activations
+						: DEFAULT_ACTIVATIONS_LIMIT;
+				return {
+					licenseKey: lk.key,
+					activationsLimit
+				};
+			}
+		}
+
+		return { licenseKey: null, activationsLimit: DEFAULT_ACTIVATIONS_LIMIT };
+	} catch (err) {
+		console.error('Failed to resolve Polar license key:', err);
+		return { licenseKey: null, activationsLimit: DEFAULT_ACTIVATIONS_LIMIT };
+	}
+}
+
 export const load: PageServerLoad = async ({
 	url,
 	platform,
 	setHeaders
-}): Promise<{ receipt: ReceiptData }> => {
+}): Promise<{ receipt: ReceiptData; license: Promise<LicenseDetails> }> => {
 	setHeaders({
 		'Cache-Control': 'no-store',
 		'Referrer-Policy': 'no-referrer'
@@ -76,10 +157,9 @@ export const load: PageServerLoad = async ({
 				amountFormatted: '$39.00',
 				currency: 'USD',
 				dateFormatted: nowFormatted,
-				licenseKey: null,
-				activationsLimit: 2,
 				status: 'preview'
-			}
+			},
+			license: emptyLicensePromise()
 		};
 	}
 
@@ -90,18 +170,16 @@ export const load: PageServerLoad = async ({
 		amountFormatted: '$39.00',
 		currency: 'USD',
 		dateFormatted: nowFormatted,
-		licenseKey: null,
-		activationsLimit: 2,
 		status: 'pending'
 	};
 
 	if (!isValidCheckoutId(checkoutId)) {
-		return { receipt: fallbackReceipt };
+		return { receipt: fallbackReceipt, license: emptyLicensePromise() };
 	}
 
 	const accessToken = await getEnvVar(platform, 'POLAR_ACCESS_TOKEN');
 	if (!accessToken) {
-		return { receipt: fallbackReceipt };
+		return { receipt: fallbackReceipt, license: emptyLicensePromise() };
 	}
 
 	try {
@@ -123,42 +201,10 @@ export const load: PageServerLoad = async ({
 		const checkoutStatus = typeof checkout.status === 'string' ? checkout.status : '';
 		const isPaid = checkoutStatus === 'succeeded' || checkoutStatus === 'confirmed';
 
-		let licenseKey: string | null = null;
-		let activationsLimit = 2;
-
-		if (isPaid && customerId) {
-			const orgId = (await getEnvVar(platform, 'POLAR_ORGANIZATION_ID')) ?? POLAR_ORGANIZATION_ID;
-			const grantsResp = await polar.benefitGrants.list({
-				organization_id: orgId,
-				customer_id: customerId,
-				is_granted: true,
-				limit: 5
-			});
-
-			for (const grant of grantsResp.items ?? []) {
-				if (grant.customer_id !== customerId || !grant.is_granted || grant.is_revoked) {
-					continue;
-				}
-				const licenseKeyId = extractLicenseKeyId(grant.properties);
-				if (!licenseKeyId) {
-					continue;
-				}
-
-				const lk = await polar.licenseKeys.get(licenseKeyId);
-				if (
-					lk.customer_id === customerId &&
-					lk.organization_id === orgId &&
-					typeof lk.key === 'string' &&
-					lk.key.length > 0
-				) {
-					licenseKey = lk.key;
-					if (typeof lk.limit_activations === 'number' && lk.limit_activations > 0) {
-						activationsLimit = lk.limit_activations;
-					}
-					break;
-				}
-			}
-		}
+		const license =
+			isPaid && customerId
+				? resolveLicenseDetails(polar, platform, customerId)
+				: emptyLicensePromise();
 
 		return {
 			receipt: {
@@ -168,13 +214,12 @@ export const load: PageServerLoad = async ({
 				amountFormatted: formatAmount(amount, currency),
 				currency,
 				dateFormatted: nowFormatted,
-				licenseKey,
-				activationsLimit,
 				status: isPaid ? 'paid' : 'pending'
-			}
+			},
+			license
 		};
 	} catch (err) {
 		console.error('Failed to load Polar checkout receipt:', err);
-		return { receipt: fallbackReceipt };
+		return { receipt: fallbackReceipt, license: emptyLicensePromise() };
 	}
 };
