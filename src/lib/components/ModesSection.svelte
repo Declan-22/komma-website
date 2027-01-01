@@ -1,5 +1,5 @@
 <script lang="ts">
-	import kommaFeaturesGraphic from '#lib/assets/kommagraphicfeatures.png';
+	import kommaFeaturesGraphic from '#lib/assets/kommagraphicfeatures.png?w=256;128&enhanced';
 	import { KOMMA_ICONS } from '#lib/data/kommaIcons.js';
 
 	type HudPhase = 'listening' | 'transcribing' | 'pasted' | 'copied';
@@ -613,7 +613,14 @@
 		<div class="features-header-bar">
 			<h2 class="features-bar-title">
 				<span>Features</span>
-				<img src={kommaFeaturesGraphic} alt="" aria-hidden="true" class="features-inline-graphic" />
+				<enhanced:img
+					src={kommaFeaturesGraphic}
+					alt=""
+					aria-hidden="true"
+					sizes="100px"
+					loading="lazy"
+					class="features-inline-graphic"
+				/>
 			</h2>
 		</div>
 

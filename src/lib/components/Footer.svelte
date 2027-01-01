@@ -1,5 +1,5 @@
 <script lang="ts">
-	import kommaWordmark from '#lib/assets/komma-wordmark.png';
+	import kommaWordmark from '#lib/assets/komma-wordmark.png?w=400;280;140&enhanced';
 
 	const year = new Date().getFullYear();
 </script>
@@ -8,7 +8,13 @@
 	<div class="footer-card">
 		<div class="footer-brand">
 			<a href="/" class="brand-link" aria-label="Komma home">
-				<img src={kommaWordmark} alt="Komma" class="brand-logo" />
+				<enhanced:img
+					src={kommaWordmark}
+					alt="Komma"
+					sizes="140px"
+					loading="lazy"
+					class="brand-logo"
+				/>
 			</a>
 
 			<p class="legal">

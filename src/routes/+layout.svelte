@@ -7,18 +7,15 @@
 </script>
 
 <script lang="ts">
-	import '@fontsource-variable/allo';
-	import '@fontsource-variable/geist';
-	import '@fontsource/libre-baskerville/400.css';
-	import '@fontsource/libre-baskerville/400-italic.css';
-	import '@fontsource/libre-baskerville/700.css';
+	import '@fontsource/libre-baskerville/latin-400.css';
+	import '@fontsource/libre-baskerville/latin-400-italic.css';
 	import '../app.css';
 
 	import { beforeNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import kommaLogo from '#lib/assets/komma-logo.png';
-	import paperTopLeft from '#lib/assets/paper-top-left.png';
-	import paperTopRight from '#lib/assets/paper-top-right.png';
+	import paperTopLeft from '#lib/assets/paper-top-left.png?w=480;240&enhanced';
+	import paperTopRight from '#lib/assets/paper-top-right.png?w=480;240&enhanced';
 	import Topbar from '#lib/components/Topbar.svelte';
 	import Footer from '#lib/components/Footer.svelte';
 	import {
@@ -185,8 +182,20 @@
 
 <div class="site-shell">
 	{#if page.url.pathname === '/'}
-		<img src={paperTopLeft} alt="" aria-hidden="true" class="corner-paper corner-paper-left" />
-		<img src={paperTopRight} alt="" aria-hidden="true" class="corner-paper corner-paper-right" />
+		<enhanced:img
+			src={paperTopLeft}
+			alt=""
+			aria-hidden="true"
+			sizes="(max-width: 780px) 110px, (max-width: 1024px) 170px, 240px"
+			class="corner-paper corner-paper-left"
+		/>
+		<enhanced:img
+			src={paperTopRight}
+			alt=""
+			aria-hidden="true"
+			sizes="(max-width: 780px) 100px, (max-width: 1024px) 155px, 220px"
+			class="corner-paper corner-paper-right"
+		/>
 	{/if}
 
 	<Topbar />

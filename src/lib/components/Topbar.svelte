@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import kommaWordmark from '#lib/assets/komma-wordmark.png';
+	import kommaWordmark from '#lib/assets/komma-wordmark.png?w=400;280;140&enhanced';
 	import DownloadButton from '#lib/components/DownloadButton.svelte';
 	import Tooltip from '#lib/components/Tooltip.svelte';
 
@@ -82,7 +82,7 @@
 <header class={['topbar', { 'menu-open': menuOpen }]}>
 	<div class="topbar-inner">
 		<a href="/" class="brand" aria-label="Komma home" onclick={closeMenu}>
-			<img src={kommaWordmark} alt="Komma" class="brand-logo" />
+			<enhanced:img src={kommaWordmark} alt="Komma" sizes="140px" class="brand-logo" />
 		</a>
 
 		<nav class="nav" aria-label="Primary navigation">

@@ -1,7 +1,17 @@
 import { error } from '@sveltejs/kit';
-import { getComparisonBySlug, getRelatedComparisons } from '#lib/server/comparisons.js';
+import {
+	COMPARISONS,
+	getComparisonBySlug,
+	getRelatedComparisons
+} from '#lib/server/comparisons.js';
 import { getRelatedUseCases } from '#lib/server/useCases.js';
-import type { PageServerLoad } from './$types';
+import type { EntryGenerator, PageServerLoad } from './$types';
+
+export const prerender = true;
+
+export const entries: EntryGenerator = () => {
+	return COMPARISONS.map((comparison) => ({ slug: comparison.slug }));
+};
 
 export const load: PageServerLoad = ({ params }) => {
 	const comparison = getComparisonBySlug(params.slug);

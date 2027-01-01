@@ -1,5 +1,5 @@
 <script lang="ts">
-	import kommaFaqGraphic from '#lib/assets/kommagraphicfaq.png';
+	import kommaFaqGraphic from '#lib/assets/kommagraphicfaq.png?w=256;128&enhanced';
 	import { HOME_FAQ_ITEMS } from '#lib/data/faq.ts';
 
 	let openMap = $state<Record<string, boolean>>({
@@ -19,7 +19,14 @@
 		<div class="faq-header-wrap">
 			<h2 id="faq-heading" class="faq-heading">
 				<span>Frequently asked questions</span>
-				<img src={kommaFaqGraphic} alt="" aria-hidden="true" class="faq-inline-graphic" />
+				<enhanced:img
+					src={kommaFaqGraphic}
+					alt=""
+					aria-hidden="true"
+					sizes="(max-width: 768px) 96px, 112px"
+					loading="lazy"
+					class="faq-inline-graphic"
+				/>
 			</h2>
 		</div>
 

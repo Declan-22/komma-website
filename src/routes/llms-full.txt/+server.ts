@@ -5,6 +5,8 @@ import { COMPARISONS } from '#lib/server/comparisons.js';
 import { USE_CASES } from '#lib/server/useCases.js';
 import type { RequestHandler } from './$types';
 
+export const prerender = true;
+
 export const GET: RequestHandler = () => {
 	const markdown = buildLlmsFullMarkdown({
 		comparisons: COMPARISONS,

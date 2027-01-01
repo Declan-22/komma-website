@@ -1,6 +1,50 @@
 /rss.xml
   Content-Type: application/rss+xml; charset=utf-8
 
+/llms.txt
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=3600
+
+/llms-full.txt
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=3600
+
+/
+  Link: <https://komma.so/llms.txt>; rel="alternate"; type="text/markdown", <https://komma.so/llms-full.txt>; rel="alternate"; type="text/markdown"
+
+/download
+  Link: <https://komma.so/llms.txt>; rel="alternate"; type="text/markdown", <https://komma.so/llms-full.txt>; rel="alternate"; type="text/markdown"
+
+/models
+  Link: <https://komma.so/llms.txt>; rel="alternate"; type="text/markdown", <https://komma.so/llms-full.txt>; rel="alternate"; type="text/markdown"
+
+/pricing
+  Link: <https://komma.so/llms.txt>; rel="alternate"; type="text/markdown", <https://komma.so/llms-full.txt>; rel="alternate"; type="text/markdown"
+
+/privacy
+  Link: <https://komma.so/llms.txt>; rel="alternate"; type="text/markdown", <https://komma.so/llms-full.txt>; rel="alternate"; type="text/markdown"
+
+/security
+  Link: <https://komma.so/llms.txt>; rel="alternate"; type="text/markdown", <https://komma.so/llms-full.txt>; rel="alternate"; type="text/markdown"
+
+/support
+  Link: <https://komma.so/llms.txt>; rel="alternate"; type="text/markdown", <https://komma.so/llms-full.txt>; rel="alternate"; type="text/markdown"
+
+/terms
+  Link: <https://komma.so/llms.txt>; rel="alternate"; type="text/markdown", <https://komma.so/llms-full.txt>; rel="alternate"; type="text/markdown"
+
+/vs
+  Link: <https://komma.so/llms.txt>; rel="alternate"; type="text/markdown", <https://komma.so/llms-full.txt>; rel="alternate"; type="text/markdown"
+
+/vs/*
+  Link: <https://komma.so/llms.txt>; rel="alternate"; type="text/markdown", <https://komma.so/llms-full.txt>; rel="alternate"; type="text/markdown"
+
+/use-cases
+  Link: <https://komma.so/llms.txt>; rel="alternate"; type="text/markdown", <https://komma.so/llms-full.txt>; rel="alternate"; type="text/markdown"
+
+/use-cases/*
+  Link: <https://komma.so/llms.txt>; rel="alternate"; type="text/markdown", <https://komma.so/llms-full.txt>; rel="alternate"; type="text/markdown"
+
 /blog
   Link: <https://komma.so/llms.txt>; rel="alternate"; type="text/markdown", <https://komma.so/llms-full.txt>; rel="alternate"; type="text/markdown"
 
