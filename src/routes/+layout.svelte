@@ -143,6 +143,18 @@
 	<link rel="icon" href={kommaLogo} />
 	{#if emitIndexableHeadMetadata}
 		<link rel="canonical" href={canonicalUrl} />
+		<link
+			rel="alternate"
+			type="text/markdown"
+			title="Komma LLMs Summary"
+			href="https://komma.so/llms.txt"
+		/>
+		<link
+			rel="alternate"
+			type="text/markdown"
+			title="Komma Full Technical Reference"
+			href="https://komma.so/llms-full.txt"
+		/>
 	{/if}
 	<link
 		rel="alternate"

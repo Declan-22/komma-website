@@ -10,6 +10,7 @@ import {
 	RELEASE_VERSION
 } from '../src/lib/data/kommaSpecs.ts';
 import { buildLlmsFullMarkdown } from '../src/lib/data/llmsFull.ts';
+import { buildLlmsTxtMarkdown } from '../src/lib/data/llmsTxt.ts';
 import {
 	SOFTWARE_OPERATING_SYSTEM,
 	buildSoftwareApplication
@@ -150,14 +151,14 @@ test('canonical manifest, FAQs, pricing, terms, llms.txt, and llms-full.txt incl
 	const termsPage = readRepoFile('src/routes/terms/+page.svelte');
 	assert.equal(termsPage.includes('PLATFORM_MANIFEST'), true);
 
-	// static/llms.txt
-	const llmsTxt = readRepoFile('static/llms.txt');
-	assert.equal(llmsTxt.includes('Linux'), true, 'static/llms.txt must include Linux');
-	assert.equal(llmsTxt.includes('ALSA / PipeWire'), true, 'static/llms.txt must include Linux audio backend');
-	assert.equal(INTEL_MAC_PATTERN.test(llmsTxt), false, 'static/llms.txt must not claim Intel Mac support');
+	// /llms.txt
+	const llmsTxt = buildLlmsTxtMarkdown({ comparisons: COMPARISONS, useCases: USE_CASES });
+	assert.equal(llmsTxt.includes('Linux'), true, 'llms.txt must include Linux');
+	assert.equal(llmsTxt.includes('ALSA / PipeWire'), true, 'llms.txt must include Linux audio backend');
+	assert.equal(INTEL_MAC_PATTERN.test(llmsTxt), false, 'llms.txt must not claim Intel Mac support');
 
 	// /llms-full.txt
-	const llmsFull = buildLlmsFullMarkdown();
+	const llmsFull = buildLlmsFullMarkdown({ comparisons: COMPARISONS, useCases: USE_CASES });
 	assert.equal(llmsFull.includes('Linux'), true, 'llms-full.txt must include Linux');
 	assert.equal(llmsFull.includes('ALSA / PipeWire'), true, 'llms-full.txt must include Linux audio backend');
 	assert.equal(INTEL_MAC_PATTERN.test(llmsFull), false, 'llms-full.txt must not claim Intel Mac support');

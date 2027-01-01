@@ -1,2 +1,8 @@
 /rss.xml
   Content-Type: application/rss+xml; charset=utf-8
+
+/blog
+  Link: <https://komma.so/llms.txt>; rel="alternate"; type="text/markdown", <https://komma.so/llms-full.txt>; rel="alternate"; type="text/markdown"
+
+/blog/*
+  Link: <https://komma.so/llms.txt>; rel="alternate"; type="text/markdown", <https://komma.so/llms-full.txt>; rel="alternate"; type="text/markdown"
