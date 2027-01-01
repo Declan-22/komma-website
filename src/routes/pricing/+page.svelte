@@ -1,5 +1,6 @@
 <script lang="ts">
 	import PricingSection from '#lib/components/PricingSection.svelte';
+	import { PLATFORM_MANIFEST } from '#lib/data/kommaSpecs.ts';
 	import {
 		buildBreadcrumbList,
 		buildFaqPage,
@@ -35,8 +36,7 @@
 		{
 			id: 'device-limit',
 			question: 'How many computers does one license cover?',
-			answer:
-				'One license covers up to 2 personal computers across both Windows and macOS. If you switch to a new machine, you can deactivate an older computer and move your license over.'
+			answer: `${PLATFORM_MANIFEST.devicesSentence} If you switch to a new machine, you can deactivate an older computer and move your license over.`
 		},
 		{
 			id: 'updates',
@@ -60,7 +60,7 @@
 					'Offline-first desktop app for system-wide voice typing, local meeting notes, live speaker diarization, and calendar sync.',
 				offers: {
 					description:
-						'One-time license for up to 2 personal computers across Windows and macOS, with 1 year of updates and a 7-day free trial.'
+						`One-time license for up to 2 personal computers across ${PLATFORM_MANIFEST.summary}, with 1 year of updates and a 7-day free trial.`
 				}
 			}),
 			buildBreadcrumbList([
@@ -87,17 +87,17 @@
 	<title>Pricing | Komma</title>
 	<meta
 		name="description"
-		content="Komma is a $39 one-time purchase for Windows and macOS. Includes offline voice typing, unlimited local meeting notes, live speaker diarization, calendar sync, 2 personal computers, and a 7-day free trial."
+		content="Komma is a $39 one-time purchase for Windows, macOS, and Linux. Includes offline voice typing, unlimited local meeting notes, live speaker diarization, calendar sync, 2 personal computers, and a 7-day free trial."
 	/>
 	<meta property="og:title" content="Pricing | Komma" />
 	<meta
 		property="og:description"
-		content="$39 one-time purchase for Windows and macOS. Up to 2 personal computers, 1 year of updates, and a 7-day free trial."
+		content="$39 one-time purchase for Windows, macOS, and Linux. Up to 2 personal computers, 1 year of updates, and a 7-day free trial."
 	/>
 	<meta name="twitter:title" content="Pricing | Komma" />
 	<meta
 		name="twitter:description"
-		content="$39 one-time purchase for Windows and macOS. Up to 2 personal computers, 1 year of updates, and a 7-day free trial."
+		content="$39 one-time purchase for Windows, macOS, and Linux. Up to 2 personal computers, 1 year of updates, and a 7-day free trial."
 	/>
 	<svelte:element this={'script'} type="application/ld+json">{jsonLd}</svelte:element>
 </svelte:head>

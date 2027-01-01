@@ -1,4 +1,5 @@
 import type { FaqEntry } from '../seo/structuredData.ts';
+import { KOMMA_SPECS, PLATFORM_MANIFEST } from './kommaSpecs.ts';
 
 export interface HomeFaqItem {
 	id: string;
@@ -14,8 +15,7 @@ export const HOME_FAQ_ITEMS: readonly HomeFaqItem[] = [
 	{
 		id: 'what-is-komma',
 		question: 'What is Komma?',
-		answer:
-			'Komma is an offline-first desktop app for Windows and macOS that combines system-wide voice typing with local meeting notes. Hold a shortcut to dictate directly into any app, or record conversations and let Komma separate speakers and synthesize your rough notes with verbatim citations.'
+		answer: `Komma is an offline-first desktop app for ${PLATFORM_MANIFEST.summary} that combines system-wide voice typing with local meeting notes. Hold a shortcut to dictate directly into any app, or record conversations and let Komma separate speakers and synthesize your rough notes with verbatim citations.`
 	},
 	{
 		id: 'offline',
@@ -45,8 +45,7 @@ export const HOME_FAQ_ITEMS: readonly HomeFaqItem[] = [
 	{
 		id: 'platforms',
 		question: 'Which operating systems does Komma support?',
-		answer:
-			'Komma runs natively on Windows 10 and 11 as well as macOS (Apple Silicon and Intel). Your voice typing shortcut works system-wide across every desktop app, or copies straight to your clipboard when no text field is focused.'
+		answer: `Komma runs natively on ${KOMMA_SPECS.platforms}. Your voice typing shortcut works system-wide across every desktop app, or copies straight to your clipboard when no text field is focused.`
 	}
 ];
 

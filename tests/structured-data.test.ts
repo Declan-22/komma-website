@@ -6,6 +6,7 @@ import {
 	HOME_FAQ_PRIVACY_SECURITY_SUFFIX,
 	getHomeFaqStructuredDataEntries
 } from '../src/lib/data/faq.ts';
+import { PLATFORM_MANIFEST, RELEASE_VERSION } from '../src/lib/data/kommaSpecs.ts';
 import {
 	MODELS_ARTICLE_MODIFIED_AT,
 	MODELS_ARTICLE_PUBLISHED_AT,
@@ -90,17 +91,19 @@ test('buildSoftwareApplication uses consistent @id, operatingSystem, publisher, 
 	assert.equal(base['@type'], 'SoftwareApplication');
 	assert.equal(base['@id'], SOFTWARE_ID);
 	assert.equal(base.operatingSystem, SOFTWARE_OPERATING_SYSTEM);
-	assert.equal(base.operatingSystem, 'Windows 10, Windows 11, macOS 13+');
+	assert.equal(base.operatingSystem, PLATFORM_MANIFEST.operatingSystemSchema);
+	assert.equal(base.operatingSystem, 'Windows 10, Windows 11, macOS 13+ (Apple Silicon), Linux');
+	assert.equal(base.description.includes('Linux'), true);
 	assert.deepEqual(base.publisher, { '@id': ORGANIZATION_ID });
 	assert.deepEqual(base.featureList, [...SOFTWARE_FEATURE_LIST]);
 	assert.ok(base.featureList.length > 0);
 	assert.equal(base.softwareVersion, undefined);
 
 	const download = buildSoftwareApplication({
-		softwareVersion: '0.1.2',
+		softwareVersion: RELEASE_VERSION,
 		offers: { description: 'Custom offer description' }
 	});
-	assert.equal(download.softwareVersion, '0.1.2');
+	assert.equal(download.softwareVersion, RELEASE_VERSION);
 	assert.equal(download.offers.price, '39');
 	assert.equal(download.offers.description, 'Custom offer description');
 });

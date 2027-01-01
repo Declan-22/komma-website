@@ -4,9 +4,11 @@
 		DOWNLOADS_LIVE,
 		DOWNLOAD_URLS,
 		LINUX_INSTALL_CMD,
+		RELEASE_VERSION,
 		detectDesktopOs,
 		type DesktopOs
 	} from '#lib/data/downloads.ts';
+	import { SYSTEM_REQUIREMENTS } from '#lib/data/kommaSpecs.ts';
 	import {
 		buildBreadcrumbList,
 		buildSoftwareApplication,
@@ -15,46 +17,7 @@
 
 	type OsTab = DesktopOs;
 
-	const VERSION = '0.1.2';
-
-	const SYSTEM_REQUIREMENTS = [
-		{
-			label: 'Operating System',
-			windows: 'Windows 10 or 11',
-			macos: 'macOS 13 or later',
-			linux: 'Ubuntu 22.04+, Fedora, Arch'
-		},
-		{
-			label: 'Memory',
-			windows: '4 GB RAM',
-			macos: '4 GB unified memory',
-			linux: '4 GB RAM'
-		},
-		{
-			label: 'GPU',
-			windows: 'Optional · Vulkan 1.2+',
-			macos: 'Optional · Apple Metal',
-			linux: 'Vulkan (UI) · CPU inference'
-		},
-		{
-			label: 'Storage',
-			windows: '2 GB free',
-			macos: '2 GB free',
-			linux: '2 GB free'
-		},
-		{
-			label: 'Audio Capture',
-			windows: 'WASAPI loopback & mic',
-			macos: 'Core Audio & mic',
-			linux: 'ALSA / PipeWire & mic'
-		},
-		{
-			label: 'Network',
-			windows: 'Offline after setup',
-			macos: 'Offline after setup',
-			linux: 'Offline after setup'
-		}
-	];
+	const VERSION = RELEASE_VERSION;
 
 	let activeOs = $state<OsTab>('windows');
 	let macTabEl = $state<HTMLButtonElement | null>(null);

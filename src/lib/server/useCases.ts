@@ -1,3 +1,4 @@
+import { KOMMA_SPECS, PLATFORM_MANIFEST } from '../data/kommaSpecs.ts';
 import type { FaqItem } from '../data/seo.ts';
 import type { UseCaseCard, UseCaseLink, UseCasePage } from '../data/useCases.ts';
 
@@ -6,19 +7,17 @@ export const USE_CASES_HUB_FAQS: FaqItem[] = [
 		id: 'uc-offline',
 		question: 'Can Komma be used in confidential or air-gapped environments?',
 		answer:
-			'Yes. Once you download your preferred local models, Komma runs with zero internet access and uploads 0 KB of audio, transcripts, or notes to the cloud. All workspace files stay in your local user directory under OS full-disk encryption (FileVault or BitLocker).'
+			'Yes. Once you download your preferred local models, Komma runs with zero internet access and uploads 0 KB of audio, transcripts, or notes to the cloud. All workspace files stay in your local user directory under OS full-disk encryption (FileVault, BitLocker, or Linux LUKS).'
 	},
 	{
 		id: 'uc-bots',
 		question: 'Will clients, patients, or interviewees see a recording bot?',
-		answer:
-			'Never. Komma captures microphone and system audio locally through Windows WASAPI and macOS Core Audio, working quietly alongside Zoom, Google Meet, Microsoft Teams, Discord, or in-person conversations without joining calls as a bot.'
+		answer: `Never. Komma captures microphone and system audio locally through ${PLATFORM_MANIFEST.audioBackends}, working quietly alongside Zoom, Google Meet, Microsoft Teams, Discord, or in-person conversations without joining calls as a bot.`
 	},
 	{
 		id: 'uc-license',
 		question: 'Can I expense Komma for work or install it on two computers?',
-		answer:
-			'Yes. Komma is a $39 one-time purchase covering up to 2 personal computers across Windows and macOS, and Polar automatically emails a full tax invoice and receipt right after checkout.'
+		answer: `Yes. Komma is a $39 one-time purchase covering up to 2 personal computers across ${PLATFORM_MANIFEST.summary}, and Polar automatically emails a full tax invoice and receipt right after checkout.`
 	}
 ];
 
@@ -28,13 +27,11 @@ export const USE_CASES: UseCasePage[] = [
 		role: 'Lawyers & Legal Teams',
 		badge: 'Legal',
 		headline: 'Offline meeting notes and voice dictation for lawyers',
-		subtitle:
-			'Protect attorney-client privilege with 0 KB cloud upload, bot-free call capture, verbatim transcript citations, and system-wide legal dictation on Windows and macOS.',
+		subtitle: `Protect attorney-client privilege with 0 KB cloud upload, bot-free call capture, verbatim transcript citations, and system-wide legal dictation on ${PLATFORM_MANIFEST.summary}.`,
 		cardSummary:
 			'Preserve client confidentiality across intake calls, negotiations, and briefs with 100% local transcription and zero meeting bots.',
 		metaTitle: 'Komma for Lawyers: Private Offline Legal Dictation & Meeting Notes',
-		metaDescription:
-			'Offline-first dictation and bot-free meeting notes for attorneys. 0 KB cloud upload, verbatim transcript citations, local speaker diarization, $39 one-time for Windows & macOS.',
+		metaDescription: `Offline-first dictation and bot-free meeting notes for attorneys. 0 KB cloud upload, verbatim transcript citations, local speaker diarization, $39 one-time for ${PLATFORM_MANIFEST.shortSummary}.`,
 		ogDescription:
 			'Private, 100% local meeting notes and system-wide voice typing built for privileged legal conversations. $39 one-time.',
 		ogImage: 'https://komma.so/og/use-cases/lawyers.png',
@@ -46,13 +43,12 @@ export const USE_CASES: UseCasePage[] = [
 			},
 			{
 				title: 'Zero bots in client calls or opposing counsel meetings',
-				detail:
-					'Komma captures system and microphone audio natively via WASAPI (Windows) and Core Audio (macOS), so no third-party bot joins Zoom, Teams, or Meet calls.'
+				detail: `Komma captures system and microphone audio natively via ${PLATFORM_MANIFEST.audioBackends}, so no third-party bot joins Zoom, Teams, or Meet calls.`
 			},
 			{
 				title: 'OS-level encryption and air-gapped operation',
 				detail:
-					'All files live inside your local application data directory protected by macOS FileVault or Windows BitLocker, and Komma works fully offline once models are downloaded.'
+					'All files live inside your local application data directory protected by macOS FileVault, Windows BitLocker, or Linux LUKS, and Komma works fully offline once models are downloaded.'
 			}
 		],
 		workflowSteps: [
@@ -131,10 +127,8 @@ export const USE_CASES: UseCasePage[] = [
 		cardSummary:
 			'Keep patient audio strictly on-device while speeding up charting with offline system-wide dictation and local structured notes.',
 		metaTitle: 'Komma for Doctors & Clinicians: Offline Medical Dictation & Notes',
-		metaDescription:
-			'100% on-device voice typing and local meeting notes for healthcare practitioners. 0 KB cloud upload, works offline, ~30 MB idle RAM, $39 one-time for Windows & macOS.',
-		ogDescription:
-			'Dictate notes directly into desktop apps and record conversations locally with 0 KB cloud upload. $39 one-time for Windows & macOS.',
+		metaDescription: `100% on-device voice typing and local meeting notes for healthcare practitioners. 0 KB cloud upload, works offline, ~30 MB idle RAM, $39 one-time for ${PLATFORM_MANIFEST.shortSummary}.`,
+		ogDescription: `Dictate notes directly into desktop apps and record conversations locally with 0 KB cloud upload. $39 one-time for ${PLATFORM_MANIFEST.shortSummary}.`,
 		ogImage: 'https://komma.so/og/use-cases/doctors.png',
 		privacyGuarantees: [
 			{
@@ -263,7 +257,7 @@ export const USE_CASES: UseCasePage[] = [
 				step: '02',
 				title: 'Record standups, design reviews, and incidents with zero bots',
 				description:
-					'Capture Discord, Zoom, Meet, or Teams system audio natively via WASAPI or Core Audio while typing rough bullets. Komma separates engineers by speaker automatically.',
+					'Capture Discord, Zoom, Meet, or Teams system audio natively via WASAPI, Core Audio, or ALSA / PipeWire while typing rough bullets. Komma separates engineers by speaker automatically.',
 				kommaFeature: 'Bot-free system audio capture + live diarization'
 			},
 			{
@@ -303,9 +297,8 @@ export const USE_CASES: UseCasePage[] = [
 			},
 			{
 				id: 'eng-platforms',
-				question: 'Does Komma support ARM64 Windows and Apple Silicon Macs?',
-				answer:
-					'Yes. Komma runs natively on Windows 10/11 (both x64 and ARM64) with Vulkan acceleration and macOS 13+ (Apple Silicon and Intel) with Metal acceleration.'
+				question: 'Does Komma support Linux, ARM64 Windows, and Apple Silicon Macs?',
+				answer: `Yes. Komma runs natively on ${KOMMA_SPECS.platforms} (${PLATFORM_MANIFEST.gpuBackends}).`
 			},
 			{
 				id: 'eng-replacements',
@@ -327,8 +320,7 @@ export const USE_CASES: UseCasePage[] = [
 		cardSummary:
 			'Protect confidential sources with 0 KB cloud upload, offline multi-speaker transcription, and quote-linked notes.',
 		metaTitle: 'Komma for Journalists: Offline Interview Transcription & Notes',
-		metaDescription:
-			'Protect sources with 100% offline interview transcription, live speaker diarization, verbatim quote citations, and 0 KB cloud upload. $39 one-time for Windows & macOS.',
+		metaDescription: `Protect sources with 100% offline interview transcription, live speaker diarization, verbatim quote citations, and 0 KB cloud upload. $39 one-time for ${PLATFORM_MANIFEST.shortSummary}.`,
 		ogDescription:
 			'Air-gapped interview transcription, local speaker separation, and verbatim quote citations for journalists. $39 one-time.',
 		ogImage: 'https://komma.so/og/use-cases/journalists.png',
@@ -345,8 +337,7 @@ export const USE_CASES: UseCasePage[] = [
 			},
 			{
 				title: 'No bots disrupting sensitive interviews',
-				detail:
-					'Record remote calls natively through Windows WASAPI or macOS Core Audio without an awkward bot joining the interview.'
+				detail: `Record remote calls natively through ${PLATFORM_MANIFEST.audioBackends} without an awkward bot joining the interview.`
 			}
 		],
 		workflowSteps: [

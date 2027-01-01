@@ -20,7 +20,7 @@
 		buildPageStructuredData(breadcrumbs, data.faqs, {
 			name: 'Comparisons | Komma vs Cloud Dictation & Meeting Note Tools',
 			description:
-				"Compare Komma's $39 one-time offline desktop app for Windows and macOS against Otter.ai, Fireflies.ai, Granola, Krisp, Fathom, Notion AI, Loom, Wispr Flow, Superwhisper, MacWhisper, and Apple Dictation & Voice Memos. 0 KB cloud upload and zero meeting bots.",
+				"Compare Komma's $39 one-time offline desktop app for Windows, macOS, and Linux against Otter.ai, Fireflies.ai, Granola, Krisp, Fathom, Notion AI, Loom, Wispr Flow, Superwhisper, MacWhisper, and Apple Dictation & Voice Memos. 0 KB cloud upload and zero meeting bots.",
 			pathname: '/vs',
 			pageType: 'CollectionPage'
 		})
@@ -31,17 +31,17 @@
 	<title>Comparisons | Komma vs Cloud Dictation &amp; Meeting Note Tools</title>
 	<meta
 		name="description"
-		content="Compare Komma's $39 one-time offline desktop app for Windows and macOS against Otter.ai, Fireflies.ai, Granola, Krisp, Fathom, Notion AI, Loom, Wispr Flow, Superwhisper, MacWhisper, and Apple Dictation & Voice Memos. 0 KB cloud upload and zero meeting bots."
+		content="Compare Komma's $39 one-time offline desktop app for Windows, macOS, and Linux against Otter.ai, Fireflies.ai, Granola, Krisp, Fathom, Notion AI, Loom, Wispr Flow, Superwhisper, MacWhisper, and Apple Dictation & Voice Memos. 0 KB cloud upload and zero meeting bots."
 	/>
 	<meta property="og:title" content="Comparisons | Komma vs Cloud Dictation & Meeting Note Tools" />
 	<meta
 		property="og:description"
-		content="Side-by-side comparisons of Komma against cloud dictation apps and bot-based meeting recorders. $39 one-time, 0 KB cloud upload, Windows & macOS."
+		content="Side-by-side comparisons of Komma against cloud dictation apps and bot-based meeting recorders. $39 one-time, 0 KB cloud upload, Windows, macOS & Linux."
 	/>
 	<meta name="twitter:title" content="Comparisons | Komma vs Cloud Dictation & Meeting Note Tools" />
 	<meta
 		name="twitter:description"
-		content="Side-by-side comparisons of Komma against cloud dictation apps and bot-based meeting recorders. $39 one-time, 0 KB cloud upload, Windows & macOS."
+		content="Side-by-side comparisons of Komma against cloud dictation apps and bot-based meeting recorders. $39 one-time, 0 KB cloud upload, Windows, macOS & Linux."
 	/>
 	<svelte:element this={'script'} type="application/ld+json">{jsonLd}</svelte:element>
 </svelte:head>
@@ -54,7 +54,7 @@
 				<h1 class="doc-title">How Komma compares</h1>
 				<p class="doc-intro">
 					Verified side-by-side comparisons against cloud subscription dictation apps and bot-based
-					meeting recorders. Every Komma spec below runs 100% locally on Windows and macOS.
+					meeting recorders. Every Komma spec below runs 100% locally on Windows, macOS, and Linux.
 				</p>
 			</header>
 
@@ -84,8 +84,8 @@
 				<section class="doc-section" aria-labelledby="dictation-heading">
 					<h2 id="dictation-heading" class="section-title">Voice dictation alternatives</h2>
 					<p class="section-desc">
-						System-wide offline voice typing into any Windows or macOS app, paired with full local
-						meeting notes in one lightweight desktop app.
+						System-wide offline voice typing into any Windows, macOS, or Linux app, paired with full
+						local meeting notes in one lightweight desktop app.
 					</p>
 
 					<ul class="index-list">

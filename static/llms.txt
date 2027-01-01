@@ -1,6 +1,6 @@
 # Komma
 
-> Offline-first native desktop app for Windows and macOS combining system-wide voice typing, local AI meeting notes, live speaker diarization, and calendar sync.
+> Offline-first native desktop app for Windows, macOS, and Linux combining system-wide voice typing, local AI meeting notes, live speaker diarization, and calendar sync.
 
 Komma runs 100% locally on your own hardware using native Rust and GPUI. It uploads 0 KB of audio to the cloud, never joins calls with a bot, sits around 30 MB of RAM at idle, and unloads local models automatically when finished.
 
@@ -10,14 +10,14 @@ For the complete technical reference (architecture pillars, local models, securi
 
 - **Price:** $39 USD one-time purchase (no monthly subscription, no per-minute limits, no cloud fees).
 - **Free trial:** 7-day free trial with no account and no credit card required. Download the app to start immediately.
-- **Computers included:** Up to 2 personal computers across Windows and macOS.
+- **Computers included:** Up to 2 personal computers across Windows, macOS, and Linux.
 - **Updates:** Includes 1 year of updates; you keep using your version forever.
 - **Checkout & delivery:** Handled via Polar with an instant emailed license key. Activate once, then work completely offline.
 
 ## Core Features
 
 - **System-wide offline voice typing:** Hold a global shortcut to dictate directly into any desktop app (email, chat, docs, code), or copy automatically to your clipboard when no text field is focused. Includes searchable dictation history and custom text replacements.
-- **Local AI meeting notes:** Record microphone and system audio natively (WASAPI on Windows, Core Audio on macOS) alongside Zoom, Google Meet, Microsoft Teams, Discord, lectures, or in-person conversations with zero bots. Rough notes are synthesized into structured meeting notes with verbatim transcript citations.
+- **Local AI meeting notes:** Record microphone and system audio natively (WASAPI on Windows, Core Audio on macOS, ALSA / PipeWire on Linux) alongside Zoom, Google Meet, Microsoft Teams, Discord, lectures, or in-person conversations with zero bots. Rough notes are synthesized into structured meeting notes with verbatim transcript citations.
 - **Live speaker diarization & speaker memory:** Separates speakers in real time and remembers named voiceprints locally across future meetings.
 - **Calendar sync:** Subscribe to read-only `.ics` feeds (Google Calendar, Apple Calendar, Outlook) and export `.ics` events directly from notes.
 
@@ -25,12 +25,13 @@ For the complete technical reference (architecture pillars, local models, securi
 
 - **Transcription:** Parakeet TDT 0.6B v3 (710 MB), Cohere Transcribe 2.0 Nano (504 MB), Cohere Transcribe 2.0 Nano Lite (367 MB).
 - **Speaker Diarization:** PyAnnote Segmentation 3.0 + WeSpeaker ResNet34-LM (32 MB, ONNX Runtime).
-- **Note Enhancement:** Fine-tuned Komma Brief 1.7B (1.85 GB) and Komma Jot 0.6B (400 MB), accelerated via Vulkan on Windows and Metal on macOS (CPU fallback supported).
+- **Note Enhancement:** Fine-tuned Komma Brief 1.7B (1.85 GB) and Komma Jot 0.6B (400 MB), accelerated via Vulkan 1.2+ on Windows and Apple Metal on macOS, with Vulkan UI and CPU inference on Linux (CPU fallback supported).
 
 ## System Requirements
 
 - **Windows:** Windows 10 or 11 (64-bit x64 or ARM64), 4 GB RAM, 2 GB free disk space, optional Vulkan 1.2+ GPU.
-- **macOS:** macOS 13 Ventura or later (Apple Silicon or Intel), 4 GB unified memory, 2 GB free disk space, optional Apple Metal GPU.
+- **macOS:** macOS 13 Ventura or later (Apple Silicon, M1 or newer), 4 GB unified memory, 2 GB free disk space, optional Apple Metal GPU.
+- **Linux:** Ubuntu 22.04+, Fedora, or Arch (64-bit x64 or ARM64), 4 GB RAM, 2 GB free disk space, Vulkan (UI) with CPU inference, ALSA / PipeWire audio.
 
 ## Pages
 
@@ -48,9 +49,9 @@ For the complete technical reference (architecture pillars, local models, securi
 - [All Comparisons](https://komma.so/vs): Side-by-side comparisons against cloud dictation tools and bot-based meeting recorders.
 - [Komma vs Otter.ai](https://komma.so/vs/otter-ai): Offline, bot-free local meeting notes and voice typing for $39 one-time vs Otter.ai’s cloud subscription and OtterPilot bot.
 - [Komma vs Fireflies.ai](https://komma.so/vs/fireflies-ai): Native local capture with 0 KB cloud upload and no Fred meeting bot for $39 one-time.
-- [Komma vs Granola](https://komma.so/vs/granola): Bot-free rough-notes synthesis running 100% locally on Windows and macOS with voice typing included.
+- [Komma vs Granola](https://komma.so/vs/granola): Bot-free rough-notes synthesis running 100% locally on Windows, macOS, and Linux with voice typing included.
 - [Komma vs Wispr Flow](https://komma.so/vs/wispr-flow): 100% offline system-wide voice typing plus local meeting notes for $39 one-time vs monthly cloud dictation.
-- [Komma vs Superwhisper](https://komma.so/vs/superwhisper): Native Windows and macOS offline dictation plus local AI meeting notes and speaker diarization for $39 one-time.
+- [Komma vs Superwhisper](https://komma.so/vs/superwhisper): Native Windows, macOS, and Linux offline dictation plus local AI meeting notes and speaker diarization for $39 one-time.
 
 ## Use Cases
 
@@ -66,4 +67,4 @@ For the complete technical reference (architecture pillars, local models, securi
 - [Komma Blog](https://komma.so/blog): Engineering essays, local model evaluations, and architecture notes from the Komma team ([RSS Feed](https://komma.so/rss.xml)).
 - [Choosing a Local Transcription Model: Parakeet TDT 0.6B v3 vs. Cohere Transcribe 2.0 Nano](https://komma.so/blog/local-transcription-models-parakeet-vs-cohere): Comparing Komma's verified on-device transcription, diarization, and note enhancement models by size, hardware acceleration, and workflow fit.
 - [Why We Built Komma in Native Rust and GPUI for a 30 MB Idle Footprint](https://komma.so/blog/rust-gpui-30mb-idle-memory-architecture): How native Rust + GPUI, on-demand model unloading, and SHA-256 verification keep Komma around 30 MB idle RAM and under 200 MB active.
-- [Bot-Free Local Meeting Notes: Native Audio Capture with WASAPI and Core Audio](https://komma.so/blog/bot-free-meeting-capture-wasapi-core-audio): Native Windows WASAPI and macOS Core Audio capture paired with live speaker diarization, local voiceprint memory, and verbatim transcript citations.
+- [Bot-Free Local Meeting Notes: Native Audio Capture with WASAPI and Core Audio](https://komma.so/blog/bot-free-meeting-capture-wasapi-core-audio): Native Windows WASAPI, macOS Core Audio, and Linux ALSA / PipeWire capture paired with live speaker diarization, local voiceprint memory, and verbatim transcript citations.

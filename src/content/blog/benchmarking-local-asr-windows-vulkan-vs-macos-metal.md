@@ -24,7 +24,8 @@ This engineering note documents Komma's reproducible benchmark protocol for comp
 Komma is built natively in Rust + GPUI so it can target each operating system's native GPU and audio APIs directly without Electron or Python runtimes:
 
 - **Windows 10/11 (x64 & ARM64):** Komma pairs **WASAPI** audio capture with **Vulkan 1.2+** compute acceleration and automatic CPU fallback. Discrete NVIDIA/AMD GPUs and modern integrated GPUs have distinct PCIe transfer overhead and VRAM budgets, which makes cold-load vs. warm-inference separation critical.
-- **macOS 13+ (Apple Silicon & Intel):** Komma pairs **Core Audio** capture with **Apple Metal** acceleration and CPU fallback. On Apple Silicon, unified memory eliminates host-to-device copy latency, changing the balance between model size, memory bandwidth, and peak RSS.
+- **macOS 13+ (Apple Silicon):** Komma pairs **Core Audio** capture with **Apple Metal** acceleration and CPU fallback. On Apple Silicon (M1 or newer), unified memory eliminates host-to-device copy latency, changing the balance between model size, memory bandwidth, and peak RSS.
+- **Linux (Ubuntu 22.04+, Fedora, Arch; x64 & ARM64):** Komma pairs **ALSA / PipeWire** capture with **Vulkan** UI rendering and local CPU inference.
 
 ## Reproducible test harness & measurement protocol
 
@@ -94,4 +95,4 @@ Because Komma runs all three stages locally—transcription, speaker diarization
 
 ## Test directly on your own machine
 
-Hardware variance—especially across Windows GPU drivers, unified memory bandwidth on Apple Silicon, and thermal envelopes—means the most reliable benchmark is still your own laptop. You can [download Komma](/download) for Windows 10/11 or macOS 13+ with a 7-day free trial (no account and no credit card required), inspect the full catalog on [Komma Models](/models), or compare architectural trade-offs in [Parakeet vs. Cohere Transcribe](/blog/local-transcription-models-parakeet-vs-cohere).
+Hardware variance—especially across Windows GPU drivers, unified memory bandwidth on Apple Silicon, and thermal envelopes—means the most reliable benchmark is still your own laptop. You can [download Komma](/download) for Windows 10/11, macOS 13+ (Apple Silicon), or Linux with a 7-day free trial (no account and no credit card required), inspect the full catalog on [Komma Models](/models), or compare architectural trade-offs in [Parakeet vs. Cohere Transcribe](/blog/local-transcription-models-parakeet-vs-cohere).

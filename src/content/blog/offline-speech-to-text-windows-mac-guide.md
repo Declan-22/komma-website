@@ -15,7 +15,7 @@ ogImage: "/og/blog/offline-speech-to-text-windows-mac-guide.png"
 
 Typing is still the slowest bottleneck on a modern computer. Most people type between 40 and 70 words per minute, yet speak comfortably at 130 to 160 words per minute. Until recently, turning speech into clean text meant sending every spoken sentence to a cloud API.
 
-Today, compact on-device speech recognition models run faster than real time on ordinary laptops, with zero internet connection and zero cloud audio upload. Here is how offline speech-to-text works on Windows and macOS, what hardware you actually need, and what separates a usable local dictation workflow from a frustrating one.
+Today, compact on-device speech recognition models run faster than real time on ordinary laptops, with zero internet connection and zero cloud audio upload. Here is how offline speech-to-text works on Windows, macOS, and Linux, what hardware you actually need, and what separates a usable local dictation workflow from a frustrating one.
 
 ## Why cloud dictation falls short
 
@@ -29,10 +29,10 @@ Cloud dictation tools work well in a demo, but three issues show up quickly in d
 
 Early offline dictation relied on fragile hidden Markov models that required 20 minutes of voice training and still butchered punctuation. Modern local ASR (Automatic Speech Recognition) uses compact neural architectures quantized to 4-bit or 8-bit weights.
 
-When you hold a global dictation shortcut on Windows or macOS, a local pipeline runs three steps in a few hundred milliseconds:
+When you hold a global dictation shortcut on Windows, macOS, or Linux, a local pipeline runs three steps in a few hundred milliseconds:
 
 1. **Audio capture:** The microphone stream is buffered directly in memory at 16 kHz mono PCM, without writing temporary audio files unless you choose to keep history.
-2. **On-device inference:** A local model like Parakeet TDT 0.6B v3 or Cohere Transcribe 2.0 Nano converts the audio frames into punctuated, properly capitalized text using Vulkan (Windows) or Apple Metal (macOS), with automatic CPU fallback.
+2. **On-device inference:** A local model like Parakeet TDT 0.6B v3 or Cohere Transcribe 2.0 Nano converts the audio frames into punctuated, properly capitalized text using Vulkan (Windows), Apple Metal (macOS), or CPU inference (Linux and CPU-only machines).
 3. **Direct insertion:** The finished text is pasted into whichever application currently has focus, whether that is a browser, code editor, email client, or terminal.
 
 ## What hardware do you actually need?
@@ -57,4 +57,4 @@ Even the strongest local model benefits from a few workflow habits:
 
 ## Trying offline voice typing
 
-If you want system-wide offline voice typing paired with local meeting notes on Windows and macOS, [Komma](/download) runs Parakeet TDT 0.6B v3 and Cohere Transcribe 2.0 Nano completely locally with 0 KB cloud upload. You can inspect the full [local model specs](/models) or compare how local dictation stacks up against cloud tools on our [comparisons page](/vs).
+If you want system-wide offline voice typing paired with local meeting notes on Windows, macOS, and Linux, [Komma](/download) runs Parakeet TDT 0.6B v3 and Cohere Transcribe 2.0 Nano completely locally with 0 KB cloud upload. You can inspect the full [local model specs](/models) or compare how local dictation stacks up against cloud tools on our [comparisons page](/vs).

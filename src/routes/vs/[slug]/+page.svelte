@@ -64,7 +64,7 @@
 						Feature &amp; privacy comparison
 					</h2>
 					<p class="section-desc">
-						Verified against Komma's native Windows and macOS release. {comparison.competitorName}
+						Verified against Komma's native Windows, macOS, and Linux release. {comparison.competitorName}
 						details last verified {comparison.verifiedAt}.
 					</p>
 

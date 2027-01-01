@@ -3,7 +3,8 @@
 
 	const jsonLd = buildSupportStructuredData({
 		name: 'Support | Komma',
-		description: 'Help, troubleshooting, and licensing support for Komma on Windows and macOS.',
+		description:
+			'Help, troubleshooting, and licensing support for Komma on Windows, macOS, and Linux.',
 		pathname: '/support',
 		email: 'support@komma.so'
 	});
@@ -13,17 +14,17 @@
 	<title>Support | Komma</title>
 	<meta
 		name="description"
-		content="Help, troubleshooting, and licensing support for Komma on Windows and macOS."
+		content="Help, troubleshooting, and licensing support for Komma on Windows, macOS, and Linux."
 	/>
 	<meta property="og:title" content="Support | Komma" />
 	<meta
 		property="og:description"
-		content="Help, troubleshooting, and licensing support for Komma on Windows and macOS."
+		content="Help, troubleshooting, and licensing support for Komma on Windows, macOS, and Linux."
 	/>
 	<meta name="twitter:title" content="Support | Komma" />
 	<meta
 		name="twitter:description"
-		content="Help, troubleshooting, and licensing support for Komma on Windows and macOS."
+		content="Help, troubleshooting, and licensing support for Komma on Windows, macOS, and Linux."
 	/>
 	<svelte:element this={'script'} type="application/ld+json">{jsonLd}</svelte:element>
 </svelte:head>

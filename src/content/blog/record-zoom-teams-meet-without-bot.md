@@ -15,7 +15,7 @@ ogImage: "/og/blog/record-zoom-teams-meet-without-bot.png"
 
 Nothing changes the tone of a candid conversation faster than an uninvited bot joining the call. Whether it is a client discovery call, a sensitive 1:1, a clinical consultation, or a legal discussion, having `"OtterPilot"` or `"Fireflies Notetaker"` sit in the participant list creates friction and often gets blocked by the host's organization.
 
-Fortunately, you do not need a cloud bot to record and transcribe Zoom, Google Meet, Microsoft Teams, or Discord calls. Both Windows and macOS expose native operating-system audio APIs that capture meetings cleanly on your own device.
+Fortunately, you do not need a cloud bot to record and transcribe Zoom, Google Meet, Microsoft Teams, or Discord calls. Windows, macOS, and Linux all expose native operating-system audio APIs that capture meetings cleanly on your own device.
 
 ## Why meeting bots exist (and why they are obsolete)
 
@@ -35,7 +35,8 @@ A native desktop app can capture both sides of any conversation directly from th
 | Platform | System audio API | Microphone API | Works with |
 | :--- | :--- | :--- | :--- |
 | Windows 10 / 11 | WASAPI Loopback | WASAPI Capture | Zoom, Meet, Teams, Discord, Slack, browser audio |
-| macOS 13+ | Core Audio / System Audio Capture | Core Audio | Zoom, Meet, Teams, Discord, FaceTime, browser audio |
+| macOS 13+ (Apple Silicon) | Core Audio / System Audio Capture | Core Audio | Zoom, Meet, Teams, Discord, FaceTime, browser audio |
+| Linux (Ubuntu 22.04+, Fedora, Arch) | ALSA / PipeWire Loopback | ALSA / PipeWire Capture | Zoom, Meet, Teams, Discord, Slack, browser audio |
 
 Because your microphone and your computer's output stream are captured on separate channels, the app immediately knows which audio came from you and which audio came from remote participants. That separation dramatically improves transcription accuracy and makes speaker labeling far cleaner than recording through a room microphone.
 
@@ -58,4 +59,4 @@ When capture, transcription, speaker diarization, and note enhancement all run o
 - Your notes work on flights, in secure offices, or in person with zero internet connection.
 - You still stay fully respectful of recording laws and participant consent, while guaranteeing that the audio never leaves your own computer.
 
-To see how Komma implements native WASAPI and Core Audio capture alongside local diarization and rough-note synthesis, read our [architecture deep dive](/blog/bot-free-meeting-capture-wasapi-core-audio) or compare bot-free local notes against cloud tools in our [comparisons](/vs).
+To see how Komma implements native WASAPI, Core Audio, and ALSA / PipeWire capture alongside local diarization and rough-note synthesis, read our [architecture deep dive](/blog/bot-free-meeting-capture-wasapi-core-audio) or compare bot-free local notes against cloud tools in our [comparisons](/vs).

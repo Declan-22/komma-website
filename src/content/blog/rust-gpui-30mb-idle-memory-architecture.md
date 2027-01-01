@@ -30,14 +30,14 @@ Komma takes a different approach:
 | **Active memory footprint** | Stays under 200 MB while transcribing or enhancing with GPU acceleration |
 | **Model lifecycle** | Local models load on demand and unload automatically when finished |
 | **Cloud audio upload** | 0 KB uploaded to the cloud; works 100% offline after model download |
-| **Platform coverage** | Windows 10/11 (x64 & ARM64, Vulkan 1.2+) and macOS 13+ (Apple Silicon & Intel, Metal) |
+| **Platform coverage** | Windows 10/11 (x64 & ARM64, Vulkan 1.2+), macOS 13+ (Apple Silicon, Metal), and Linux (Ubuntu 22.04+, Fedora, Arch; x64 & ARM64, Vulkan UI & CPU inference) |
 
 ## Keeping RAM bounded with on-demand model unloading
 
 A common misconception about local AI desktop apps is that model weights must stay pinned in memory all day. In Komma, the UI shell and audio capture layers remain lightweight while inference weights are managed strictly by lifecycle:
 
 1. **Idle state (~30 MB RAM):** Komma listens for your global voice-typing shortcut and tracks upcoming read-only `.ics` calendar events without holding transcription or LLM weights in memory.
-2. **Active capture and inference (<200 MB RAM with GPU acceleration):** When you hold your dictation shortcut or start recording a meeting, Komma routes microphone and system audio directly into your selected local model via Vulkan (Windows) or Metal (macOS), with CPU fallback when needed.
+2. **Active capture and inference (<200 MB RAM with GPU acceleration):** When you hold your dictation shortcut or start recording a meeting, Komma routes microphone and system audio directly into your selected local model via Vulkan (Windows), Metal (macOS), or CPU inference (Linux and CPU fallback).
 3. **Automatic unload:** Once transcription or note enhancement completes, Komma releases the model weights so your machine returns to its ~30 MB baseline.
 
 This design makes Komma practical on laptops with as little as **4 GB of RAM** and **2 GB of free disk space**.
@@ -48,7 +48,7 @@ Choosing Rust and GPUI is not only about memory efficiency—it also narrows the
 
 - **Eliminated browser runtime surface:** Shipping without Electron removes Chromium and Node.js runtime vulnerabilities from the desktop binary.
 - **SHA-256 model verification:** Every on-device model downloaded for transcription, diarization, or note enhancement is verified with SHA-256 before execution.
-- **OS-level storage protection:** Notes, transcripts, and saved speaker voiceprints stay strictly inside your local user profile directory, inheriting full-disk encryption from macOS FileVault or Windows BitLocker.
+- **OS-level storage protection:** Notes, transcripts, and saved speaker voiceprints stay strictly inside your local user profile directory, inheriting full-disk encryption from macOS FileVault, Windows BitLocker, or Linux LUKS.
 - **Air-gapped readiness:** After your one-time license activation and local model download, Komma operates completely offline with zero network calls required.
 
 ## System-wide voice typing without friction
@@ -57,4 +57,4 @@ Because the native shell stays resident at ~30 MB, system-wide voice typing feel
 
 ## Explore the architecture and try it locally
 
-Review our local storage and permission model on the [Security](/security) page, inspect the on-device models on [Models](/models), or [download Komma](/download) for Windows and macOS to test the footprint on your own machine with a 7-day free trial.
+Review our local storage and permission model on the [Security](/security) page, inspect the on-device models on [Models](/models), or [download Komma](/download) for Windows, macOS, and Linux to test the footprint on your own machine with a 7-day free trial.

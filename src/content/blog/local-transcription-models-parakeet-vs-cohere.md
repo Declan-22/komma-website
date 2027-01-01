@@ -16,7 +16,7 @@ ogImage: "/og/blog/local-transcription-models-parakeet-vs-cohere.png"
 
 Running speech recognition locally changes how you evaluate models. Instead of picking a cloud API endpoint and paying per minute, you balance disk footprint, memory headroom, language coverage, transcription latency, and hardware acceleration on the laptop already on your desk.
 
-Komma ships a curated set of on-device models for Windows and macOS. Every model downloads once, verifies against a SHA-256 checksum, runs locally with 0 KB of audio uploaded to the cloud, and unloads from memory automatically when idle.
+Komma ships a curated set of on-device models for Windows, macOS, and Linux. Every model downloads once, verifies against a SHA-256 checksum, runs locally with 0 KB of audio uploaded to the cloud, and unloads from memory automatically when idle.
 
 ## Verified on-device model catalog
 
@@ -53,7 +53,7 @@ We do not publish estimated, extrapolated, or third-party-blended latency or Wor
 | **Windows Vulkan (x64)** | Windows 11 64-bit (x64) | Vulkan 1.2+ (discrete & integrated GPU) | 16 GB+ / 4 GB floor | WASAPI |
 | **Windows ARM64** | Windows 11 ARM64 | Vulkan 1.2+ / CPU fallback | 16 GB | WASAPI |
 | **macOS Metal (Apple Silicon)** | macOS 13+ (M-series) | Apple Metal | 16 GB unified memory | Core Audio |
-| **macOS Intel** | macOS 13+ (x86_64) | Metal / CPU fallback | 16 GB | Core Audio |
+| **Linux (x64 & ARM64)** | Ubuntu 22.04+, Fedora, Arch | Vulkan (UI) / CPU inference | 16 GB+ / 4 GB floor | ALSA / PipeWire |
 
 ## Model benchmark matrix: Komma local models vs. Whisper baselines
 
@@ -103,7 +103,8 @@ On thinner laptops or systems closer to Komma's 4 GB minimum RAM floor, Cohere T
 Local inference only feels invisible when it respects battery life and system memory. Komma accelerates local models using native GPU backends without requiring third-party runtime toolchains:
 
 - **Windows:** Vulkan 1.2+ acceleration on Windows 10 and 11 (64-bit x64 and ARM64), with automatic CPU fallback when a compatible GPU is unavailable.
-- **macOS:** Apple Metal acceleration on macOS 13 Ventura or later (Apple Silicon and Intel), also with CPU fallback.
+- **macOS:** Apple Metal acceleration on macOS 13 Ventura or later (Apple Silicon, M1 or newer), also with CPU fallback.
+- **Linux:** Vulkan UI rendering with local CPU inference on Ubuntu 22.04+, Fedora, and Arch (64-bit x64 and ARM64).
 - **Automatic unloading:** Komma sits around 30 MB of RAM at idle, stays under 200 MB while transcribing or enhancing with GPU acceleration, and unloads local models automatically once dictation or note synthesis finishes.
 
 ## Inspect the full model lineup and hardware guide

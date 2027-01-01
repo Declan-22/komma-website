@@ -1,4 +1,5 @@
 import type { RequestHandler } from './$types';
+import { RELEASE_TARGETS } from '#lib/data/kommaSpecs.ts';
 import { getAnalyticsEngineDataset, getEnvVar } from '#lib/server/polar.ts';
 
 const VALID_TARGETS = [
@@ -12,20 +13,20 @@ const VALID_TARGETS = [
 type DownloadTarget = (typeof VALID_TARGETS)[number];
 
 const TARGET_ENV_KEYS: Record<DownloadTarget, string> = {
-	'windows-x64': 'DOWNLOAD_URL_WINDOWS_X64',
-	'windows-arm64': 'DOWNLOAD_URL_WINDOWS_ARM64',
-	'macos-arm64': 'DOWNLOAD_URL_MACOS_ARM64',
+	'windows-x64': RELEASE_TARGETS['windows-x64'].envKey,
+	'windows-arm64': RELEASE_TARGETS['windows-arm64'].envKey,
+	'macos-arm64': RELEASE_TARGETS['macos-arm64'].envKey,
 	'macos-x64': 'DOWNLOAD_URL_MACOS_X64',
-	'linux-x64': 'DOWNLOAD_URL_LINUX_X64',
-	'linux-arm64': 'DOWNLOAD_URL_LINUX_ARM64'
+	'linux-x64': RELEASE_TARGETS['linux-x64'].envKey,
+	'linux-arm64': RELEASE_TARGETS['linux-arm64'].envKey
 };
 
 const DEFAULT_URLS: Partial<Record<DownloadTarget, string>> = {
-	'windows-x64': 'https://releases.komma.so/v0.1.1/Komma-Setup-windows-x64.exe',
-	'windows-arm64': 'https://releases.komma.so/v0.1.1/Komma-Setup-windows-arm64.exe',
-	'macos-arm64': 'https://releases.komma.so/v0.1.1/Komma-macos-arm64.dmg',
-	'linux-x64': 'https://releases.komma.so/v0.1.1/Komma-linux-x64.tar.gz',
-	'linux-arm64': 'https://releases.komma.so/v0.1.1/Komma-linux-arm64.tar.gz'
+	'windows-x64': RELEASE_TARGETS['windows-x64'].url,
+	'windows-arm64': RELEASE_TARGETS['windows-arm64'].url,
+	'macos-arm64': RELEASE_TARGETS['macos-arm64'].url,
+	'linux-x64': RELEASE_TARGETS['linux-x64'].url,
+	'linux-arm64': RELEASE_TARGETS['linux-arm64'].url
 };
 
 function isValidTarget(value: string): value is DownloadTarget {
