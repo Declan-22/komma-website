@@ -1,4 +1,6 @@
 import { ARCHITECTURE_ITEMS } from './architecture.ts';
+import type { BlogPost, BlogPostSummary } from './blogFormat.ts';
+import type { ComparisonPage } from './comparisons.ts';
 import { HOME_FAQ_ITEMS } from './faq.ts';
 import {
 	KOMMA_SPECS,
@@ -7,8 +9,20 @@ import {
 	VERIFIED_MODELS,
 	type VerifiedModelSpec
 } from './kommaSpecs.ts';
-import { SITE_ORIGIN, type LlmsContentInputs } from './llmsTxt.ts';
+import { SITE_ORIGIN } from './llmsTxt.ts';
+import {
+	renderBlogPostMarkdown,
+	renderComparisonMarkdown,
+	renderUseCaseMarkdown
+} from './markdownRenderers.ts';
 import { SECURITY_SECTIONS } from './security.ts';
+import type { UseCasePage } from './useCases.ts';
+
+export interface LlmsFullContentInputs {
+	comparisons?: readonly ComparisonPage[];
+	useCases?: readonly UseCasePage[];
+	blogPosts?: readonly (BlogPost | BlogPostSummary)[];
+}
 
 const VERIFIED_MODEL_CATEGORIES: ReadonlyArray<{
 	category: VerifiedModelSpec['category'];
@@ -19,7 +33,7 @@ const VERIFIED_MODEL_CATEGORIES: ReadonlyArray<{
 	{ category: 'enhancement', title: 'Note Enhancement' }
 ];
 
-export function buildLlmsFullMarkdown(inputs: LlmsContentInputs = {}): string {
+export function buildLlmsFullMarkdown(inputs: LlmsFullContentInputs = {}): string {
 	const comparisons = inputs.comparisons ?? [];
 	const useCases = inputs.useCases ?? [];
 	const publishedPosts = (inputs.blogPosts ?? []).filter((post) => !post.draft);
@@ -136,14 +150,7 @@ export function buildLlmsFullMarkdown(inputs: LlmsContentInputs = {}): string {
 			if (seenComparisonSlugs.has(comparison.slug)) continue;
 			seenComparisonSlugs.add(comparison.slug);
 
-			lines.push(`### ${comparison.headline}`);
-			lines.push('');
-			lines.push(`- **URL:** ${SITE_ORIGIN}/vs/${comparison.slug}`);
-			lines.push(`- **Category:** ${comparison.categoryLabel} (verified ${comparison.verifiedAt})`);
-			for (const point of comparison.summaryPoints) {
-				lines.push(`- **${point.title}:** ${point.description}`);
-			}
-			lines.push(`- **When ${comparison.competitorName} fits:** ${comparison.whenCompetitorFits}`);
+			lines.push(renderComparisonMarkdown(comparison, { headingOffset: 2 }));
 			lines.push('');
 		}
 	}
@@ -161,15 +168,7 @@ export function buildLlmsFullMarkdown(inputs: LlmsContentInputs = {}): string {
 			if (seenUseCaseSlugs.has(useCase.slug)) continue;
 			seenUseCaseSlugs.add(useCase.slug);
 
-			const modelStack = useCase.localModelNotes
-				.map((model) => `${model.name} (${model.role}, ${model.size})`)
-				.join('; ');
-
-			lines.push(`### Komma for ${useCase.role}`);
-			lines.push('');
-			lines.push(`- **URL:** ${SITE_ORIGIN}/use-cases/${useCase.slug}`);
-			lines.push(`- **Summary:** ${useCase.cardSummary}`);
-			lines.push(`- **Local Model Stack:** ${modelStack}`);
+			lines.push(renderUseCaseMarkdown(useCase, { headingOffset: 2 }));
 			lines.push('');
 		}
 	}
@@ -187,11 +186,15 @@ export function buildLlmsFullMarkdown(inputs: LlmsContentInputs = {}): string {
 			if (seenBlogSlugs.has(post.slug)) continue;
 			seenBlogSlugs.add(post.slug);
 
-			lines.push(`### ${post.title}`);
-			lines.push('');
-			lines.push(`- **URL:** ${SITE_ORIGIN}/blog/${post.slug}`);
-			lines.push(`- **Published:** ${post.publishedAt} | **Tags:** ${post.tags.join(', ')}`);
-			lines.push(`- **Summary:** ${post.description}`);
+			if ('markdown' in post && typeof post.markdown === 'string') {
+				lines.push(renderBlogPostMarkdown(post, { headingOffset: 2 }));
+			} else {
+				lines.push(`### ${post.title}`);
+				lines.push('');
+				lines.push(`- **URL:** ${SITE_ORIGIN}/blog/${post.slug}`);
+				lines.push(`- **Published:** ${post.publishedAt} | **Tags:** ${post.tags.join(', ')}`);
+				lines.push(`- **Summary:** ${post.description}`);
+			}
 			lines.push('');
 		}
 	}

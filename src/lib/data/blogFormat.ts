@@ -32,6 +32,7 @@ export interface BlogPostSummary {
 }
 
 export interface BlogPost extends BlogPostSummary {
+	markdown: string;
 	html: string;
 	toc: BlogTocItem[];
 }

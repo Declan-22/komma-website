@@ -1,7 +1,15 @@
 import type { Handle } from '@sveltejs/kit/hooks';
 import { isSuccessRoutePath, safeDecodePathname } from '#lib/analytics/gtm.ts';
-import { LLMS_DISCOVERY_LINK_HEADER } from '#lib/data/llmsTxt.ts';
+import {
+	buildDiscoveryLinkHeader,
+	buildPageMarkdownHeaders,
+	parseNegotiatedContentPath,
+	prefersMarkdownAcceptHeader
+} from '#lib/data/markdownDiscovery.ts';
+import { renderComparisonMarkdown, renderUseCaseMarkdown } from '#lib/data/markdownRenderers.ts';
+import { getComparisonBySlug } from '#lib/server/comparisons.ts';
 import { checkRateLimit, RATE_LIMIT_POLICIES, type RateLimitPolicy } from '#lib/server/rate-limit.ts';
+import { getUseCaseBySlug } from '#lib/server/useCases.ts';
 
 function isSuccessRoute(pathname: string, routeId?: string | null): boolean {
 	return routeId === '/success' || isSuccessRoutePath(pathname);
@@ -30,24 +38,90 @@ function shouldApplyLlmsDiscoveryLinkHeader(
 	return contentType.toLowerCase().includes('text/html');
 }
 
-function applyLlmsDiscoveryLinkHeader(response: Response): Response {
+function applyLlmsDiscoveryLinkHeader(
+	response: Response,
+	pathname: string,
+	routeId?: string | null
+): Response {
 	const existingLink = response.headers.get('link');
 	if (existingLink?.includes('https://komma.so/llms.txt')) {
 		return response;
 	}
 
+	const linkHeader = buildDiscoveryLinkHeader(pathname, routeId);
+
 	try {
-		response.headers.append('Link', LLMS_DISCOVERY_LINK_HEADER);
+		response.headers.append('Link', linkHeader);
 		return response;
 	} catch {
 		const headers = new Headers(response.headers);
-		headers.append('Link', LLMS_DISCOVERY_LINK_HEADER);
+		headers.append('Link', linkHeader);
 		return new Response(response.body, {
 			status: response.status,
 			statusText: response.statusText,
 			headers
 		});
 	}
+}
+
+function applyVaryAcceptHeader(response: Response): Response {
+	const existingVary = response.headers.get('vary');
+	const tokens = existingVary
+		? existingVary
+				.split(',')
+				.map((token) => token.trim().toLowerCase())
+				.filter(Boolean)
+		: [];
+	if (tokens.includes('accept') || tokens.includes('*')) {
+		return response;
+	}
+
+	const nextVary = existingVary ? `${existingVary}, Accept` : 'Accept';
+
+	try {
+		response.headers.set('Vary', nextVary);
+		return response;
+	} catch {
+		const headers = new Headers(response.headers);
+		headers.set('Vary', nextVary);
+		return new Response(response.body, {
+			status: response.status,
+			statusText: response.statusText,
+			headers
+		});
+	}
+}
+
+interface NegotiatedContent {
+	canonicalPath: string;
+	renderMarkdown: () => string;
+}
+
+function lookupNegotiatedContent(pathname: string): NegotiatedContent | null {
+	const match = parseNegotiatedContentPath(pathname);
+	if (!match) {
+		return null;
+	}
+
+	if (match.kind === 'vs') {
+		const comparison = getComparisonBySlug(match.slug);
+		if (!comparison) {
+			return null;
+		}
+		return {
+			canonicalPath: match.canonicalPath,
+			renderMarkdown: () => renderComparisonMarkdown(comparison)
+		};
+	}
+
+	const useCase = getUseCaseBySlug(match.slug);
+	if (!useCase) {
+		return null;
+	}
+	return {
+		canonicalPath: match.canonicalPath,
+		renderMarkdown: () => renderUseCaseMarkdown(useCase)
+	};
 }
 
 const NOINDEX_ROBOTS_HEADER = 'noindex, nofollow';
@@ -158,7 +232,21 @@ export const handle: Handle = async ({ event, resolve }) => {
 		}
 	}
 
-	const response = await resolve(event);
+	const method = event.request.method.toUpperCase();
+	const isGetOrHead = method === 'GET' || method === 'HEAD';
+	const negotiatedContent = isGetOrHead ? lookupNegotiatedContent(event.url.pathname) : null;
+
+	if (negotiatedContent && prefersMarkdownAcceptHeader(event.request.headers.get('accept'))) {
+		const markdown = `${negotiatedContent.renderMarkdown()}\n`;
+		return new Response(method === 'HEAD' ? null : markdown, {
+			status: 200,
+			headers: buildPageMarkdownHeaders(negotiatedContent.canonicalPath, {
+				Vary: 'Accept'
+			})
+		});
+	}
+
+	let response = await resolve(event);
 	if (isSuccessRoute(event.url.pathname, routeId)) {
 		return applySuccessSecurityHeaders(response);
 	}
@@ -166,7 +254,11 @@ export const handle: Handle = async ({ event, resolve }) => {
 		return applyNoIndexRobotsHeader(response);
 	}
 	if (shouldApplyLlmsDiscoveryLinkHeader(event.url.pathname, routeId, response)) {
-		return applyLlmsDiscoveryLinkHeader(response);
+		response = applyLlmsDiscoveryLinkHeader(response, event.url.pathname, routeId);
+		if (negotiatedContent) {
+			response = applyVaryAcceptHeader(response);
+		}
+		return response;
 	}
 	return response;
 };

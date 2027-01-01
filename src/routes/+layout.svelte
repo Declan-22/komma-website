@@ -18,6 +18,7 @@
 	import paperTopRight from '#lib/assets/paper-top-right.png?w=480;240&enhanced';
 	import Topbar from '#lib/components/Topbar.svelte';
 	import Footer from '#lib/components/Footer.svelte';
+	import { getPageMarkdownAlternateUrl } from '#lib/data/markdownDiscovery.ts';
 	import {
 		buildSiteGraph,
 		normalizeSiteUrl,
@@ -130,6 +131,11 @@
 	let hasCustomOgImage = $derived(
 		Boolean(page.route.id && ROUTES_WITH_CUSTOM_OG_IMAGE.has(page.route.id)) && !page.error
 	);
+	let pageMarkdownUrl = $derived(
+		emitIndexableHeadMetadata
+			? getPageMarkdownAlternateUrl(page.url.pathname, page.route.id)
+			: null
+	);
 
 	const siteStructuredData = serializeJsonLd(buildSiteGraph());
 </script>
@@ -151,6 +157,14 @@
 			title="Komma Full Technical Reference"
 			href="https://komma.so/llms-full.txt"
 		/>
+		{#if pageMarkdownUrl}
+			<link
+				rel="alternate"
+				type="text/markdown"
+				title="Markdown Version"
+				href={pageMarkdownUrl}
+			/>
+		{/if}
 	{/if}
 	<link
 		rel="alternate"
