@@ -1,3 +1,119 @@
+<script module lang="ts">
+	export const COPY_SUCCESS_MESSAGE = 'License key copied to clipboard.';
+	export const COPY_ERROR_MESSAGE =
+		'Could not copy automatically. Select the license key to copy it manually.';
+	export const COPY_SUCCESS_RESET_MS = 1800;
+	export const COPY_ERROR_RESET_MS = 4000;
+
+	export interface CopyKeyControllerOptions {
+		writeText: (text: string) => Promise<void>;
+		setCopiedKey: (value: boolean) => void;
+		getStatusMessage: () => string;
+		setStatusMessage: (message: string) => void;
+		scheduleTimeout?: (fn: () => void, ms: number) => ReturnType<typeof setTimeout>;
+		clearScheduledTimeout?: (handle: ReturnType<typeof setTimeout>) => void;
+		scheduleFrame?: (fn: () => void) => number;
+		cancelFrame?: (handle: number) => void;
+	}
+
+	export function createCopyKeyController(options: CopyKeyControllerOptions) {
+		const scheduleTimeout =
+			options.scheduleTimeout ?? ((fn: () => void, ms: number) => setTimeout(fn, ms));
+		const clearScheduledTimeout =
+			options.clearScheduledTimeout ??
+			((handle: ReturnType<typeof setTimeout>) => clearTimeout(handle));
+		const scheduleFrame =
+			options.scheduleFrame ??
+			((fn: () => void) => {
+				if (typeof requestAnimationFrame === 'function') {
+					return requestAnimationFrame(fn);
+				}
+				fn();
+				return 0;
+			});
+		const cancelFrame =
+			options.cancelFrame ??
+			((handle: number) => {
+				if (typeof cancelAnimationFrame === 'function') {
+					cancelAnimationFrame(handle);
+				}
+			});
+
+		let resetTimer: ReturnType<typeof setTimeout> | null = null;
+		let frameHandle: number | null = null;
+		let attemptId = 0;
+		let disposed = false;
+
+		function clearPendingReset() {
+			if (resetTimer !== null) {
+				clearScheduledTimeout(resetTimer);
+				resetTimer = null;
+			}
+		}
+
+		function clearPendingFrame() {
+			if (frameHandle !== null) {
+				cancelFrame(frameHandle);
+				frameHandle = null;
+			}
+		}
+
+		function announceStatus(message: string) {
+			clearPendingFrame();
+			if (options.getStatusMessage() !== '') {
+				options.setStatusMessage('');
+				frameHandle = scheduleFrame(() => {
+					frameHandle = null;
+					if (disposed) return;
+					options.setStatusMessage(message);
+				});
+			} else {
+				options.setStatusMessage(message);
+			}
+		}
+
+		async function copyKey(licenseKey: string | null) {
+			if (!licenseKey || disposed) return;
+
+			const currentAttempt = ++attemptId;
+			clearPendingReset();
+			clearPendingFrame();
+
+			try {
+				await options.writeText(licenseKey);
+				if (disposed || currentAttempt !== attemptId) return;
+
+				options.setCopiedKey(true);
+				announceStatus(COPY_SUCCESS_MESSAGE);
+				resetTimer = scheduleTimeout(() => {
+					resetTimer = null;
+					if (disposed) return;
+					options.setCopiedKey(false);
+					options.setStatusMessage('');
+				}, COPY_SUCCESS_RESET_MS);
+			} catch {
+				if (disposed || currentAttempt !== attemptId) return;
+
+				options.setCopiedKey(false);
+				announceStatus(COPY_ERROR_MESSAGE);
+				resetTimer = scheduleTimeout(() => {
+					resetTimer = null;
+					if (disposed) return;
+					options.setStatusMessage('');
+				}, COPY_ERROR_RESET_MS);
+			}
+		}
+
+		function dispose() {
+			disposed = true;
+			clearPendingReset();
+			clearPendingFrame();
+		}
+
+		return { copyKey, dispose };
+	}
+</script>
+
 <script lang="ts">
 	import kommaCelebration from '#lib/assets/kommagraphiccelebration.png?w=320;160&enhanced';
 	import kommaLogo from '#lib/assets/kommatransparent.png?w=128;64&enhanced';
@@ -16,23 +132,37 @@
 
 	let os = $state<DesktopOs>('windows');
 	let copiedKey = $state(false);
+	let copyStatusMessage = $state('');
 	let confettiCanvas = $state<HTMLCanvasElement | null>(null);
 
 	$effect(() => {
 		os = detectDesktopOs();
 	});
 
-	async function copyKey(licenseKey: string | null) {
-		if (!licenseKey) return;
-		try {
-			await navigator.clipboard.writeText(licenseKey);
-			copiedKey = true;
-			setTimeout(() => {
-				copiedKey = false;
-			}, 1800);
-		} catch {
-			// Ignore clipboard failures
+	const copyController = createCopyKeyController({
+		writeText: async (text) => {
+			if (typeof navigator === 'undefined' || typeof navigator.clipboard?.writeText !== 'function') {
+				throw new Error('Clipboard API unavailable');
+			}
+			await navigator.clipboard.writeText(text);
+		},
+		setCopiedKey: (value) => {
+			copiedKey = value;
+		},
+		getStatusMessage: () => copyStatusMessage,
+		setStatusMessage: (message) => {
+			copyStatusMessage = message;
 		}
+	});
+
+	$effect(() => {
+		return () => {
+			copyController.dispose();
+		};
+	});
+
+	function copyKey(licenseKey: string | null) {
+		return copyController.copyKey(licenseKey);
 	}
 
 	function refreshReceipt() {
@@ -188,6 +318,9 @@
 			</dl>
 
 			<div class="key-section">
+				<p class="sr-only" role="status" aria-live="polite" aria-atomic="true">
+					{copyStatusMessage}
+				</p>
 				{#if receipt.status === 'paid'}
 					{#await data.license}
 						<div class="key-head">
@@ -217,7 +350,14 @@
 									onclick={() => copyKey(license.licenseKey)}
 								>
 									{#if copiedKey}
-										<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											width="1em"
+											height="1em"
+											viewBox="0 0 24 24"
+											aria-hidden="true"
+											focusable="false"
+										>
 											<path
 												fill="none"
 												stroke="currentColor"
@@ -228,7 +368,14 @@
 											/>
 										</svg>
 									{:else}
-										<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											width="1em"
+											height="1em"
+											viewBox="0 0 24 24"
+											aria-hidden="true"
+											focusable="false"
+										>
 											<path d="M0 0h24v24H0z" fill="none" />
 											<g
 												fill="none"
@@ -479,7 +626,9 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		padding: 3px;
+		min-width: 24px;
+		min-height: 24px;
+		padding: 4px;
 		border-radius: 6px;
 		color: var(--text-muted);
 		font-size: 0.9375rem;

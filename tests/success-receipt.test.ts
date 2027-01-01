@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import ts from 'typescript';
 import { POLAR_ORGANIZATION_ID } from '../src/lib/server/polar.ts';
 import { load } from '../src/routes/success/+page.server.ts';
 
@@ -654,4 +656,280 @@ test('benefitGrants.list failure preserves paid receipt metadata and resolves li
 
 	const license = await result.license;
 	assert.deepEqual(license, { licenseKey: null, activationsLimit: 2 });
+});
+
+type CopyControllerModule = {
+	COPY_SUCCESS_MESSAGE: string;
+	COPY_ERROR_MESSAGE: string;
+	COPY_SUCCESS_RESET_MS: number;
+	COPY_ERROR_RESET_MS: number;
+	createCopyKeyController: (options: {
+		writeText: (text: string) => Promise<void>;
+		setCopiedKey: (value: boolean) => void;
+		getStatusMessage: () => string;
+		setStatusMessage: (message: string) => void;
+		scheduleTimeout?: (fn: () => void, ms: number) => ReturnType<typeof setTimeout>;
+		clearScheduledTimeout?: (handle: ReturnType<typeof setTimeout>) => void;
+		scheduleFrame?: (fn: () => void) => number;
+		cancelFrame?: (handle: number) => void;
+	}) => {
+		copyKey: (licenseKey: string | null) => Promise<void>;
+		dispose: () => void;
+	};
+};
+
+async function loadSuccessCopyControllerModule(): Promise<CopyControllerModule> {
+	const pageSource = readFileSync(
+		new URL('../src/routes/success/+page.svelte', import.meta.url),
+		'utf8'
+	);
+	const moduleScriptMatch = pageSource.match(/<script\s+module\s+lang="ts">([\s\S]*?)<\/script>/);
+	assert.ok(moduleScriptMatch, 'Expected <script module lang="ts"> in src/routes/success/+page.svelte');
+	const transpiled = ts.transpileModule(moduleScriptMatch[1], {
+		compilerOptions: {
+			module: ts.ModuleKind.ESNext,
+			target: ts.ScriptTarget.ES2022
+		}
+	});
+	const dataUrl = `data:text/javascript;base64,${Buffer.from(transpiled.outputText, 'utf8').toString('base64')}`;
+	return (await import(dataUrl)) as CopyControllerModule;
+}
+
+function createFakeScheduler() {
+	let nextTimerId = 1;
+	let nextFrameId = 1;
+	const timers = new Map<number, { fn: () => void; ms: number }>();
+	const frames = new Map<number, () => void>();
+	const clearedTimers: number[] = [];
+	const cancelledFrames: number[] = [];
+
+	return {
+		timers,
+		frames,
+		clearedTimers,
+		cancelledFrames,
+		scheduleTimeout: (fn: () => void, ms: number) => {
+			const id = nextTimerId++;
+			timers.set(id, { fn, ms });
+			return id as unknown as ReturnType<typeof setTimeout>;
+		},
+		clearScheduledTimeout: (handle: ReturnType<typeof setTimeout>) => {
+			const id = handle as unknown as number;
+			clearedTimers.push(id);
+			timers.delete(id);
+		},
+		scheduleFrame: (fn: () => void) => {
+			const id = nextFrameId++;
+			frames.set(id, fn);
+			return id;
+		},
+		cancelFrame: (handle: number) => {
+			cancelledFrames.push(handle);
+			frames.delete(handle);
+		},
+		flushTimer(id: number) {
+			const entry = timers.get(id);
+			if (!entry) return false;
+			timers.delete(id);
+			entry.fn();
+			return true;
+		},
+		flushAllFrames() {
+			for (const [id, fn] of [...frames.entries()]) {
+				frames.delete(id);
+				fn();
+			}
+		}
+	};
+}
+
+test('src/app.css defines shared .sr-only utility class', () => {
+	const css = readFileSync(new URL('../src/app.css', import.meta.url), 'utf8');
+	const srOnlyMatch = css.match(/\.sr-only\s*\{([\s\S]*?)\}/);
+	assert.ok(srOnlyMatch, 'Expected .sr-only rule in src/app.css');
+	const body = srOnlyMatch[1];
+	assert.match(body, /position:\s*absolute;/);
+	assert.match(body, /width:\s*1px;/);
+	assert.match(body, /height:\s*1px;/);
+	assert.match(body, /overflow:\s*hidden;/);
+	assert.match(body, /clip:\s*rect\(0,\s*0,\s*0,\s*0\);/);
+	assert.match(body, /white-space:\s*nowrap;/);
+});
+
+test('success/+page.svelte mounts persistent polite status region, hides decorative copy SVGs, and meets 24px target size', () => {
+	const page = readFileSync(
+		new URL('../src/routes/success/+page.svelte', import.meta.url),
+		'utf8'
+	);
+
+	// Persistent polite status region mounted directly inside .key-section before conditional branches.
+	const keySectionMatch = page.match(
+		/<div class="key-section">\s*<p([^>]*)>\s*\{copyStatusMessage\}\s*<\/p>\s*\{#if receipt\.status === 'paid'\}/
+	);
+	assert.ok(
+		keySectionMatch,
+		'Expected persistent <p>{copyStatusMessage}</p> directly inside .key-section before {#if receipt.status === \'paid\'}'
+	);
+	const statusAttrs = keySectionMatch[1];
+	assert.match(statusAttrs, /\bclass="sr-only"/);
+	assert.match(statusAttrs, /\brole="status"/);
+	assert.match(statusAttrs, /\baria-live="polite"/);
+	assert.match(statusAttrs, /\baria-atomic="true"/);
+
+	// Both inline SVGs inside button.inline-copy-btn must be hidden from assistive tech.
+	const copyButtonMatch = page.match(
+		/<button[\s\S]*?class="inline-copy-btn"[\s\S]*?>([\s\S]*?)<\/button>/
+	);
+	assert.ok(copyButtonMatch, 'Expected button.inline-copy-btn in success/+page.svelte');
+	const svgs = [...copyButtonMatch[1].matchAll(/<svg\b([^>]*)>/g)];
+	assert.equal(svgs.length, 2, 'Expected two inline <svg> icons inside button.inline-copy-btn');
+	for (const [, attrs] of svgs) {
+		assert.match(attrs, /\baria-hidden="true"/);
+		assert.match(attrs, /\bfocusable="false"/);
+	}
+
+	// Copy button meets 24px x 24px minimum target size while preserving icon font-size.
+	const btnCssMatch = page.match(/\.inline-copy-btn\s*\{([\s\S]*?)\}/);
+	assert.ok(btnCssMatch, 'Expected .inline-copy-btn CSS rule');
+	const btnCss = btnCssMatch[1];
+	assert.match(btnCss, /min-width:\s*24px;/);
+	assert.match(btnCss, /min-height:\s*24px;/);
+	assert.match(btnCss, /padding:\s*4px;/);
+	assert.match(btnCss, /font-size:\s*0\.9375rem;/);
+
+	// Guards navigator.clipboard?.writeText and cleans up on unmount via $effect.
+	assert.match(page, /navigator\.clipboard\?\.writeText/);
+	assert.match(page, /\$effect\(\(\) => \{\s*return \(\) => \{\s*copyController\.dispose\(\);\s*\};\s*\}\);/);
+});
+
+test('copyKey controller announces success, handles rapid re-clicks with timer cancellation, handles clipboard failure, and cleans up on unmount', async () => {
+	const mod = await loadSuccessCopyControllerModule();
+
+	// 1. Success flow & 1800ms reset
+	{
+		const scheduler = createFakeScheduler();
+		let copiedKey = false;
+		let statusMessage = '';
+		const written: string[] = [];
+
+		const controller = mod.createCopyKeyController({
+			writeText: async (text) => {
+				written.push(text);
+			},
+			setCopiedKey: (value) => {
+				copiedKey = value;
+			},
+			getStatusMessage: () => statusMessage,
+			setStatusMessage: (msg) => {
+				statusMessage = msg;
+			},
+			scheduleTimeout: scheduler.scheduleTimeout,
+			clearScheduledTimeout: scheduler.clearScheduledTimeout,
+			scheduleFrame: scheduler.scheduleFrame,
+			cancelFrame: scheduler.cancelFrame
+		});
+
+		// Null key is a no-op.
+		await controller.copyKey(null);
+		assert.deepEqual(written, []);
+		assert.equal(copiedKey, false);
+		assert.equal(statusMessage, '');
+
+		await controller.copyKey('KOMMA-KEY-123');
+		assert.deepEqual(written, ['KOMMA-KEY-123']);
+		assert.equal(copiedKey, true);
+		assert.equal(statusMessage, mod.COPY_SUCCESS_MESSAGE);
+		assert.equal(scheduler.timers.size, 1);
+		assert.equal(scheduler.timers.get(1)?.ms, mod.COPY_SUCCESS_RESET_MS);
+		assert.equal(mod.COPY_SUCCESS_RESET_MS, 1800);
+
+		// Rapid re-click before first 1800ms timer expires:
+		// cancels timer 1, clears statusMessage immediately, and re-announces on next animation frame.
+		await controller.copyKey('KOMMA-KEY-123');
+		assert.deepEqual(scheduler.clearedTimers, [1]);
+		assert.equal(scheduler.timers.has(1), false);
+		assert.equal(scheduler.timers.has(2), true);
+		assert.equal(copiedKey, true);
+		assert.equal(statusMessage, '', 'status message must clear before next-frame re-announcement');
+		assert.equal(scheduler.frames.size, 1);
+
+		scheduler.flushAllFrames();
+		assert.equal(statusMessage, mod.COPY_SUCCESS_MESSAGE);
+
+		// Firing timer 2 resets both copiedKey and statusMessage.
+		assert.equal(scheduler.flushTimer(2), true);
+		assert.equal(copiedKey, false);
+		assert.equal(statusMessage, '');
+	}
+
+	// 2. Clipboard failure sets copiedKey = false, announces fallback, and clears after 4000ms
+	{
+		const scheduler = createFakeScheduler();
+		let copiedKey = true;
+		let statusMessage = '';
+
+		const controller = mod.createCopyKeyController({
+			writeText: async () => {
+				throw new Error('Permission denied');
+			},
+			setCopiedKey: (value) => {
+				copiedKey = value;
+			},
+			getStatusMessage: () => statusMessage,
+			setStatusMessage: (msg) => {
+				statusMessage = msg;
+			},
+			scheduleTimeout: scheduler.scheduleTimeout,
+			clearScheduledTimeout: scheduler.clearScheduledTimeout,
+			scheduleFrame: scheduler.scheduleFrame,
+			cancelFrame: scheduler.cancelFrame
+		});
+
+		await controller.copyKey('KOMMA-KEY-456');
+		assert.equal(copiedKey, false);
+		assert.equal(statusMessage, mod.COPY_ERROR_MESSAGE);
+		assert.equal(scheduler.timers.size, 1);
+		assert.equal(scheduler.timers.get(1)?.ms, mod.COPY_ERROR_RESET_MS);
+		assert.equal(mod.COPY_ERROR_RESET_MS, 4000);
+
+		assert.equal(scheduler.flushTimer(1), true);
+		assert.equal(statusMessage, '');
+	}
+
+	// 3. Dispose on unmount cancels pending timer & frame and ignores late async completion
+	{
+		const scheduler = createFakeScheduler();
+		let copiedKey = false;
+		let statusMessage = '';
+		let resolveWrite!: () => void;
+
+		const controller = mod.createCopyKeyController({
+			writeText: () =>
+				new Promise<void>((resolve) => {
+					resolveWrite = resolve;
+				}),
+			setCopiedKey: (value) => {
+				copiedKey = value;
+			},
+			getStatusMessage: () => statusMessage,
+			setStatusMessage: (msg) => {
+				statusMessage = msg;
+			},
+			scheduleTimeout: scheduler.scheduleTimeout,
+			clearScheduledTimeout: scheduler.clearScheduledTimeout,
+			scheduleFrame: scheduler.scheduleFrame,
+			cancelFrame: scheduler.cancelFrame
+		});
+
+		// First trigger a pending frame + timer scenario, then dispose.
+		statusMessage = mod.COPY_SUCCESS_MESSAGE;
+		const inFlight = controller.copyKey('KOMMA-KEY-789');
+		controller.dispose();
+		resolveWrite();
+		await inFlight;
+
+		assert.equal(copiedKey, false);
+		assert.equal(scheduler.timers.size, 0);
+		assert.equal(scheduler.frames.size, 0);
+	}
 });
