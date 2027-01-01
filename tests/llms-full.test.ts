@@ -4,7 +4,7 @@ import test from 'node:test';
 import { parse as parseYaml } from 'yaml';
 import { handle } from '../src/hooks.server.ts';
 import { ARCHITECTURE_ITEMS } from '../src/lib/data/architecture.ts';
-import type { BlogPostSummary } from '../src/lib/data/blogFormat.ts';
+import type { BlogPost, BlogPostSummary } from '../src/lib/data/blogFormat.ts';
 import { HOME_FAQ_ITEMS } from '../src/lib/data/faq.ts';
 import { RELEASE_VERSION, VERIFIED_MODELS } from '../src/lib/data/kommaSpecs.ts';
 import { buildLlmsFullMarkdown } from '../src/lib/data/llmsFull.ts';
@@ -13,18 +13,19 @@ import {
 	LLMS_DISCOVERY_LINK_HEADER,
 	LLMS_MARKDOWN_HEADERS
 } from '../src/lib/data/llmsTxt.ts';
+import { buildDiscoveryLinkHeader } from '../src/lib/data/markdownDiscovery.ts';
 import { SECURITY_SECTIONS } from '../src/lib/data/security.ts';
 import { COMPARISONS } from '../src/lib/server/comparisons.ts';
 import { USE_CASES } from '../src/lib/server/useCases.ts';
 
 const FRONTMATTER_REGEX = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/;
 
-function loadPublishedBlogSummariesFromDisk(): BlogPostSummary[] {
+function loadPublishedBlogPostsFromDisk(): BlogPost[] {
 	const blogDir = new URL('../src/content/blog/', import.meta.url);
 	const files = readdirSync(blogDir).filter((file) => file.endsWith('.md'));
 
 	return files
-		.map((file): BlogPostSummary => {
+		.map((file): BlogPost => {
 			const raw = readFileSync(new URL(file, blogDir), 'utf8');
 			const match = raw.match(FRONTMATTER_REGEX);
 			assert.ok(match, `Missing frontmatter in ${file}`);
@@ -40,7 +41,10 @@ function loadPublishedBlogSummariesFromDisk(): BlogPostSummary[] {
 				draft: Boolean(fm.draft),
 				ogImage: fm.ogImage ? String(fm.ogImage) : 'https://komma.so/og-banner.png',
 				readingTimeMinutes: 5,
-				readingTimeLabel: '5 min read'
+				readingTimeLabel: '5 min read',
+				markdown: match[2].trim(),
+				html: '',
+				toc: []
 			};
 		})
 		.filter((post) => !post.draft)
@@ -92,14 +96,14 @@ test('static/llms.txt is removed and dynamic /llms.txt + /llms-full.txt routes s
 		'utf8'
 	);
 	assert.equal(llmsFullRoute.includes('buildLlmsFullMarkdown'), true);
-	assert.equal(llmsFullRoute.includes('getPublishedPostSummaries'), true);
+	assert.equal(llmsFullRoute.includes('getPublishedPosts'), true);
 	assert.equal(llmsFullRoute.includes('COMPARISONS'), true);
 	assert.equal(llmsFullRoute.includes('USE_CASES'), true);
 	assert.equal(llmsFullRoute.includes('LLMS_MARKDOWN_HEADERS'), true);
 });
 
 test('buildLlmsTxtMarkdown includes RELEASE_VERSION, all comparisons, use cases, and published blog posts with zero duplicates or HTML', () => {
-	const publishedPosts = loadPublishedBlogSummariesFromDisk();
+	const publishedPosts = loadPublishedBlogPostsFromDisk();
 	assert.equal(COMPARISONS.length, 16);
 	assert.equal(USE_CASES.length, 9);
 	assert.equal(publishedPosts.length, 9);
@@ -165,9 +169,9 @@ test('buildLlmsTxtMarkdown includes RELEASE_VERSION, all comparisons, use cases,
 	);
 });
 
-test('buildLlmsFullMarkdown returns plain Markdown under 35 KB with RELEASE_VERSION, VERIFIED_MODELS, and full registry parity', () => {
-	const publishedPosts = loadPublishedBlogSummariesFromDisk();
-	const draftPost: BlogPostSummary = {
+test('buildLlmsFullMarkdown returns plain Markdown with RELEASE_VERSION, VERIFIED_MODELS, full blog bodies, comparison matrices, and use-case details', () => {
+	const publishedPosts = loadPublishedBlogPostsFromDisk();
+	const draftPost: BlogPost = {
 		title: 'Internal Draft Post',
 		slug: 'internal-draft-post',
 		description: 'Must not appear in llms-full.txt.',
@@ -178,7 +182,10 @@ test('buildLlmsFullMarkdown returns plain Markdown under 35 KB with RELEASE_VERS
 		draft: true,
 		ogImage: 'https://komma.so/og-banner.png',
 		readingTimeMinutes: 3,
-		readingTimeLabel: '3 min read'
+		readingTimeLabel: '3 min read',
+		markdown: '## Secret Draft Section\n\nSecret draft content that must never leak.',
+		html: '',
+		toc: []
 	};
 
 	const markdown = buildLlmsFullMarkdown({
@@ -188,7 +195,7 @@ test('buildLlmsFullMarkdown returns plain Markdown under 35 KB with RELEASE_VERS
 	});
 
 	const byteLength = Buffer.byteLength(markdown, 'utf8');
-	assert.ok(byteLength < 35_000, `Expected /llms-full.txt under 35 KB, got ${byteLength} bytes`);
+	assert.ok(byteLength > 100_000, `Expected enriched /llms-full.txt to include full content, got ${byteLength} bytes`);
 
 	assert.equal(/<[a-z][^>]*>/i.test(markdown), false, 'Expected zero raw HTML tags in Markdown');
 	assert.equal(
@@ -326,7 +333,7 @@ test('hooks.server.ts emits Link discovery headers on indexable 200 HTML respons
 		);
 		assert.equal(
 			response.headers.get('link'),
-			LLMS_DISCOVERY_LINK_HEADER,
+			buildDiscoveryLinkHeader(path, path),
 			`Expected Link discovery header on ${path}`
 		);
 	}

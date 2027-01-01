@@ -246,6 +246,7 @@ function loadAllPosts(): BlogPost[] {
 			readingTimeMinutes: readingTime.minutes,
 			readingTimeLabel: readingTime.label,
 			wordCount: readingTime.wordCount,
+			markdown: body,
 			html,
 			toc
 		});
