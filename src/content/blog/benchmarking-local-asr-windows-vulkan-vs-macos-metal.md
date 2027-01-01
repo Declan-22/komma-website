@@ -3,7 +3,7 @@ title: "Benchmarking Local ASR on Windows Vulkan vs. macOS Metal"
 slug: "benchmarking-local-asr-windows-vulkan-vs-macos-metal"
 description: "A reproducible methodology for measuring WER, real-time factor, dictation latency, and peak RAM across Parakeet TDT 0.6B v3, Cohere Transcribe 2.0 Nano, and Whisper baselines."
 publishedAt: "2026-12-31"
-updatedAt: "2026-12-31"
+updatedAt: "2027-01-01"
 author: "Komma ML & Benchmarks Editorial"
 tags:
   - "Benchmarks"
@@ -15,9 +15,9 @@ draft: false
 ogImage: "/og/blog/benchmarking-local-asr-windows-vulkan-vs-macos-metal.png"
 ---
 
-Evaluating an offline speech-to-text app requires more than reading a parameter count off a model card. A model that looks impressive on a datacenter A100 can feel sluggish on a 16 GB ultrabook if cold-start weight loading, GPU shader compilation, or peak memory pressure stalls your laptop mid-meeting.
+Evaluating an offline speech-to-text app requires more than reading a parameter count off a model card. A model that looks impressive on a datacenter A100 can feel sluggish on a 16 GB ultrabook if cold-start weight loading, GPU shader compilation, or peak memory pressure stalls your laptop mid-meeting—a key reason [software engineers](/use-cases/engineers) and [academic & UX researchers](/use-cases/researchers) benchmark local runtimes before switching from macOS-only tools like [MacWhisper](/vs/macwhisper) or [Superwhisper](/vs/superwhisper).
 
-This engineering note documents Komma's reproducible benchmark protocol for comparing **Parakeet TDT 0.6B v3**, **Cohere Transcribe 2.0 Nano**, **Cohere Transcribe 2.0 Nano Lite**, and **Whisper baselines** across **Windows Vulkan 1.2+** and **macOS Metal**. Consistent with our reporting policy, all hardware-measured WER, real-time factor, latency, and peak RAM cells are strictly reserved for verified local runs on real machines—never estimated or interpolated.
+This engineering note documents Komma's reproducible benchmark protocol for comparing **Parakeet TDT 0.6B v3**, **Cohere Transcribe 2.0 Nano**, **Cohere Transcribe 2.0 Nano Lite**, and **Whisper baselines** across **Windows Vulkan 1.2+** and **macOS Metal**. Consistent with our reporting policy, we separate verified external model-card specifications from real-device hardware timing measurements, and never fabricate or interpolate local WER, real-time factor (RTF), latency, or peak RAM numbers.
 
 ## Why Windows Vulkan and macOS Metal behave differently
 
@@ -54,38 +54,31 @@ print(f'WER: {jiwer.wer(ref, hyp, truth_transform=transforms, hypothesis_transfo
 "
 ```
 
-## Benchmark suites & hardware matrices
+## Verified model-card specifications & reference baselines
 
-### 1. Short-form dictation latency (5s and 15s utterances)
+Before measuring real-device latency and throughput on a specific laptop, here are the verified architectural specs, exact Komma disk sizes, and primary-source external reference WER figures for each model in the suite. **External reference WER figures are cited directly from upstream model cards and papers** (typically full-precision weights) and are not claimed as Komma quantized device runs.
 
-System-wide voice typing lives or dies by perceived turnaround time after you release your global hotkey. We measure warm end-to-end latency from audio-capture stop to text emission across 50 utterances from `LibriSpeech test-clean` and technical dictation prompts.
-
-| Model | Verified Disk Size | Windows Vulkan Median Latency (5s / 15s) | macOS Metal Median Latency (5s / 15s) | CPU Fallback Median Latency (5s / 15s) |
-| :--- | :--- | :--- | :--- | :--- |
-| **Parakeet TDT 0.6B v3** | 710 MB | Pending local hardware run | Pending local hardware run | Pending local hardware run |
-| **Cohere Transcribe 2.0 Nano** | 504 MB | Pending local hardware run | Pending local hardware run | Pending local hardware run |
-| **Cohere Transcribe 2.0 Nano Lite** | 367 MB | Pending local hardware run | Pending local hardware run | Pending local hardware run |
-| **Whisper `medium` (Q5_0 baseline)** | ~539 MB | Pending local hardware run | Pending local hardware run | Pending local hardware run |
-| **Whisper `large-v3-turbo` (Q5_0 baseline)** | ~574 MB | Pending local hardware run | Pending local hardware run | Pending local hardware run |
-
-### 2. Long-form meeting throughput (RTF & WER on 30-minute audio)
-
-Meeting transcription stresses sustained GPU utilization, chunk boundary accuracy, and memory stability alongside live speaker diarization (**PyAnnote Segmentation 3.0 + WeSpeaker ResNet34-LM**, 32 MB on ONNX Runtime).
-
-| Model | Backend | 30-Min Meeting RTF | AMI Meeting WER | Peak Active RAM | Unload Recovery |
+| Model | Architecture | Parameter Count | Supported Languages | Verified Disk Size | External Reference WER (Primary Source) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Parakeet TDT 0.6B v3** | Windows Vulkan 1.2+ | Pending local hardware run | Pending local hardware run | Pending local hardware run | Auto-unload to ~30 MB |
-| **Parakeet TDT 0.6B v3** | macOS Metal | Pending local hardware run | Pending local hardware run | Pending local hardware run | Auto-unload to ~30 MB |
-| **Cohere Transcribe 2.0 Nano** | Windows Vulkan 1.2+ | Pending local hardware run | Pending local hardware run | Pending local hardware run | Auto-unload to ~30 MB |
-| **Cohere Transcribe 2.0 Nano** | macOS Metal | Pending local hardware run | Pending local hardware run | Pending local hardware run | Auto-unload to ~30 MB |
-| **Cohere Transcribe 2.0 Nano Lite** | Windows Vulkan 1.2+ | Pending local hardware run | Pending local hardware run | Pending local hardware run | Auto-unload to ~30 MB |
-| **Cohere Transcribe 2.0 Nano Lite** | macOS Metal | Pending local hardware run | Pending local hardware run | Pending local hardware run | Auto-unload to ~30 MB |
-| **Whisper `large-v3-turbo` (baseline)** | Windows Vulkan 1.2+ | Pending local hardware run | Pending local hardware run | Pending local hardware run | External harness |
-| **Whisper `large-v3-turbo` (baseline)** | macOS Metal | Pending local hardware run | Pending local hardware run | Pending local hardware run | External harness |
+| **Parakeet TDT 0.6B v3** | FastConformer-TDT | ~600M (0.6B) | 25 European languages | 710 MB (Komma) | 1.93% `test-clean` / 3.59% `test-other` ([NVIDIA Model Card](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3)) |
+| **Cohere Transcribe 2.0 Nano** | Compact neural ASR (8-bit local build) | Nano-class on-device | 14 languages | 504 MB (Komma) | Multilingual 14-language evaluation ([Cohere Docs](https://docs.cohere.com/)) |
+| **Cohere Transcribe 2.0 Nano Lite** | Compact neural ASR (4-bit local build) | Nano-class on-device | 14 languages | 367 MB (Komma) | Lower-RAM quantized Nano build ([Cohere Docs](https://docs.cohere.com/)) |
+| **Whisper `medium` (Q5_0 baseline)** | Transformer encoder-decoder | 769M | 99 languages | ~539 MB (GGUF ref) | ~2.9% `LibriSpeech test-clean` ([OpenAI Whisper Paper](https://arxiv.org/abs/2212.04356)) |
+| **Whisper `large-v3-turbo` (Q5_0 baseline)** | Pruned Transformer (32 enc / 4 dec) | 809M | 99 languages | ~574 MB (GGUF ref) | Near-`large-v3` accuracy with 4-layer decoder ([Hugging Face Model Card](https://huggingface.co/openai/whisper-large-v3-turbo)) |
 
-### 3. End-to-end local stack footprint (transcription + diarization + enhancement)
+## Local hardware timing scope: Windows Vulkan vs. macOS Metal
 
-Because Komma runs all three stages locally—transcription, speaker diarization, and cited rough-note synthesis—total disk and RAM headroom matter as much as single-model throughput.
+Real-device short-form latency (5s / 15s utterances) and 30-minute meeting throughput (RTF, AMI WER, and peak active RSS) depend heavily on GPU driver versions, memory bandwidth, and thermal state. Rather than publishing synthetic or interpolated timing estimates, local hardware timing runs are tracked separately by target backend below:
+
+| Hardware Target | Capture & Compute Backend | Verified Komma Memory Profile | Local Device Timing Status (5s/15s Latency & 30-Min RTF) |
+| :--- | :--- | :--- | :--- |
+| **Windows 10/11 (x64 & ARM64)** | WASAPI + Vulkan 1.2+ (CPU fallback) | ~30 MB idle / <200 MB active; auto-unload | Scoped for real-device capture on Windows Vulkan reference rig |
+| **macOS 13+ (Apple Silicon)** | Core Audio + Apple Metal (CPU fallback) | ~30 MB idle / <200 MB active; auto-unload | Scoped for real-device capture on M-series Metal reference rig |
+| **Linux (Ubuntu 22.04+, Fedora, Arch)** | ALSA / PipeWire + Vulkan (UI) & CPU inference | ~30 MB idle / <200 MB active; auto-unload | Scoped for real-device capture on Linux x64/ARM64 CPU profile |
+
+## End-to-end local stack footprint (transcription + diarization + enhancement)
+
+Because Komma runs all three stages locally—transcription, speaker diarization (**PyAnnote Segmentation 3.0 + WeSpeaker ResNet34-LM**, 32 MB on ONNX Runtime), and cited rough-note synthesis—total disk and RAM headroom matter as much as single-model throughput.
 
 | Stack Preset | Transcription Model | Diarization | Note Enhancement | Total Verified Disk Size | Target Hardware Tier |
 | :--- | :--- | :--- | :--- | :--- | :--- |

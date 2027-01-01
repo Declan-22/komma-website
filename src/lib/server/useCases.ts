@@ -114,8 +114,8 @@ export const USE_CASES: UseCasePage[] = [
 					'Yes. Checkout is processed via Polar, which emails a full receipt and tax invoice immediately for your $39 one-time license.'
 			}
 		],
-		relatedUseCases: ['doctors', 'journalists', 'researchers'],
-		relatedComparisons: ['otter-ai', 'fireflies-ai', 'granola']
+		relatedUseCases: ['doctors', 'financial-advisors', 'therapists'],
+		relatedComparisons: ['otter-ai', 'fireflies-ai', 'dragon-naturallyspeaking']
 	},
 	{
 		slug: 'doctors',
@@ -139,7 +139,7 @@ export const USE_CASES: UseCasePage[] = [
 			{
 				title: 'No cloud accounts or remote storage exposure',
 				detail:
-					'Komma requires no user account for its 7-day trial and activates offline with a license key. Notes remain inside your encrypted local disk (FileVault / BitLocker).'
+					'Komma requires no user account for its 7-day trial and activates offline with a license key. Notes remain inside your encrypted local disk (FileVault, BitLocker, or Linux LUKS).'
 			},
 			{
 				title: 'Quiet, native performance on clinic hardware',
@@ -200,18 +200,16 @@ export const USE_CASES: UseCasePage[] = [
 			{
 				id: 'doctors-hardware',
 				question: 'Do I need a dedicated GPU on my clinic computer?',
-				answer:
-					'No. Komma accelerates local models via Vulkan on Windows and Metal on macOS when available, and supports CPU fallback on systems with 4 GB RAM and 2 GB free disk space.'
+				answer: `No. Komma runs via ${PLATFORM_MANIFEST.gpuBackends}, with automatic CPU fallback on systems with 4 GB RAM and 2 GB free disk space.`
 			},
 			{
 				id: 'doctors-two-devices',
-				question: 'Can I use Komma on both my office Windows PC and my personal Mac?',
-				answer:
-					'Yes. One $39 license covers up to 2 personal computers across both Windows 10/11 and macOS 13+.'
+				question: 'Can I use Komma on both my office Windows PC and my personal Mac or Linux machine?',
+				answer: `Yes. One $39 license covers up to 2 personal computers across ${PLATFORM_MANIFEST.platforms}.`
 			}
 		],
-		relatedUseCases: ['lawyers', 'researchers', 'engineers'],
-		relatedComparisons: ['wispr-flow', 'superwhisper', 'otter-ai']
+		relatedUseCases: ['therapists', 'lawyers', 'researchers'],
+		relatedComparisons: ['dragon-naturallyspeaking', 'wispr-flow', 'otter-ai']
 	},
 	{
 		slug: 'engineers',
@@ -241,8 +239,7 @@ export const USE_CASES: UseCasePage[] = [
 			},
 			{
 				title: 'Verifiable local models with SHA-256 checks',
-				detail:
-					'Local transcription, diarization, and note models verify via SHA-256 and run through Vulkan on Windows or Metal on macOS.'
+				detail: `Local transcription, diarization, and note models verify via SHA-256 and run through ${PLATFORM_MANIFEST.gpuBackends}.`
 			}
 		],
 		workflowSteps: [
@@ -307,8 +304,8 @@ export const USE_CASES: UseCasePage[] = [
 					'Yes. Custom text replacements let you map spoken phrases to exact casing, acronyms, or technical terms locally.'
 			}
 		],
-		relatedUseCases: ['researchers', 'lawyers', 'journalists'],
-		relatedComparisons: ['wispr-flow', 'superwhisper', 'granola']
+		relatedUseCases: ['founders', 'researchers', 'writers'],
+		relatedComparisons: ['wispr-flow', 'windows-voice-access', 'granola']
 	},
 	{
 		slug: 'journalists',
@@ -403,8 +400,8 @@ export const USE_CASES: UseCasePage[] = [
 					'No. Komma is a $39 one-time purchase with unlimited local transcription on your own hardware and a 7-day free trial.'
 			}
 		],
-		relatedUseCases: ['researchers', 'lawyers', 'engineers'],
-		relatedComparisons: ['otter-ai', 'fireflies-ai', 'superwhisper']
+		relatedUseCases: ['writers', 'researchers', 'lawyers'],
+		relatedComparisons: ['otter-ai', 'tldv', 'superwhisper']
 	},
 	{
 		slug: 'researchers',
@@ -486,7 +483,7 @@ export const USE_CASES: UseCasePage[] = [
 				id: 'res-irb',
 				question: 'Where are participant recordings and voiceprints stored?',
 				answer:
-					'Everything is stored strictly on your computer inside your local application data directory, inheriting OS full-disk encryption (FileVault or BitLocker). Nothing is uploaded to Komma servers.'
+					'Everything is stored strictly on your computer inside your local application data directory, inheriting OS full-disk encryption (FileVault, BitLocker, or Linux LUKS). Nothing is uploaded to Komma servers.'
 			},
 			{
 				id: 'res-unlimited',
@@ -501,8 +498,383 @@ export const USE_CASES: UseCasePage[] = [
 					'Yes. Polar automatically emails a full tax invoice and receipt immediately after purchasing the $39 one-time license.'
 			}
 		],
-		relatedUseCases: ['journalists', 'lawyers', 'doctors'],
-		relatedComparisons: ['otter-ai', 'granola', 'fireflies-ai']
+		relatedUseCases: ['journalists', 'therapists', 'writers'],
+		relatedComparisons: ['otter-ai', 'tactiq', 'granola']
+	},
+	{
+		slug: 'therapists',
+		role: 'Therapists & Counselors',
+		badge: 'Mental Health',
+		headline: 'Private offline session notes and voice typing for therapists',
+		subtitle: `Keep client sessions strictly on-device with 0 KB cloud upload, bot-free telehealth capture, and OS full-disk encryption on ${PLATFORM_MANIFEST.summary}.`,
+		cardSummary:
+			'Document therapy sessions and intake notes 100% locally with zero cloud upload, zero call bots, and offline voice typing.',
+		metaTitle: 'Komma for Therapists: Private Offline Session Notes & Dictation',
+		metaDescription: `100% local voice typing and bot-free session notes for therapists and counselors. 0 KB cloud upload, offline operation, FileVault/BitLocker/Linux LUKS storage, $39 one-time.`,
+		ogDescription:
+			'Private, 100% local session documentation and voice typing for therapists with 0 KB cloud upload and zero meeting bots.',
+		ogImage: 'https://komma.so/og/use-cases/therapists.png',
+		privacyGuarantees: [
+			{
+				title: '0 KB cloud upload for sensitive sessions',
+				detail:
+					'Audio, transcripts, and voiceprints stay strictly on your own computer with zero cloud transcription endpoints and zero third-party AI training.'
+			},
+			{
+				title: 'No intrusive bots in telehealth calls',
+				detail: `Komma captures microphone and system audio locally via ${PLATFORM_MANIFEST.audioBackends}, so no recording bot ever joins a client session.`
+			},
+			{
+				title: 'Offline operation & OS full-disk encryption',
+				detail:
+					'Works completely offline after model download, storing local workspace files inside your user profile under FileVault, BitLocker, or Linux LUKS.'
+			}
+		],
+		workflowSteps: [
+			{
+				step: '01',
+				title: 'Dictate progress notes between sessions',
+				description:
+					'Hold your global shortcut to dictate directly into your practice management app or local note editor, with custom text replacements for recurring clinical phrasing.',
+				kommaFeature: 'System-wide offline voice typing + custom replacements'
+			},
+			{
+				step: '02',
+				title: 'Capture consented telehealth or supervision calls locally',
+				description:
+					'Record audio natively without bots, separate voices locally with PyAnnote + WeSpeaker, and keep every recording strictly on your own disk.',
+				kommaFeature: 'Bot-free native capture + local diarization'
+			},
+			{
+				step: '03',
+				title: 'Review structured rough notes with verbatim citations',
+				description:
+					'Combine brief session jottings with the local transcript using Komma Jot 0.6B or Komma Brief 1.7B, with every point linked to exact wording.',
+				kommaFeature: 'Local note synthesis with verbatim citations'
+			}
+		],
+		localModelNotes: [
+			{
+				name: 'Cohere Transcribe 2.0 Nano',
+				role: 'Transcription',
+				size: '504 MB',
+				whyItFits: 'Accurate 14-language on-device speech recognition for clear dictation and nuanced sessions.'
+			},
+			{
+				name: 'PyAnnote Segmentation 3.0 + WeSpeaker ResNet34-LM',
+				role: 'Speaker Diarization',
+				size: '32 MB',
+				whyItFits: 'Separates clinician and client voices locally without sending voiceprints to remote servers.'
+			},
+			{
+				name: 'Komma Jot 0.6B',
+				role: 'Note Enhancement',
+				size: '400 MB',
+				whyItFits: 'Fast local note synthesis between back-to-back client appointments.'
+			}
+		],
+		faqs: [
+			{
+				id: 'therapists-cloud',
+				question: 'Does Komma upload any client audio or session notes to the cloud?',
+				answer:
+					'No. Komma operates 100% locally with 0 KB cloud upload. Once local models are downloaded, it works completely offline and stores files under your OS full-disk encryption (FileVault, BitLocker, or Linux LUKS).'
+			},
+			{
+				id: 'therapists-delete',
+				question: 'Can I delete transcripts and audio immediately after finalizing notes?',
+				answer:
+					'Yes. All recordings, transcripts, and notes live in your local user directory under your OS account permissions, so you control retention and permanent deletion directly.'
+			},
+			{
+				id: 'therapists-platforms',
+				question: 'Which operating systems does one $39 license cover?',
+				answer: `One $39 license covers up to 2 personal computers across ${PLATFORM_MANIFEST.platforms}.`
+			}
+		],
+		relatedUseCases: ['doctors', 'lawyers', 'researchers'],
+		relatedComparisons: ['dragon-naturallyspeaking', 'otter-ai', 'read-ai']
+	},
+	{
+		slug: 'founders',
+		role: 'Founders & Executives',
+		badge: 'Leadership',
+		headline: 'Bot-free meeting notes and fast voice typing for founders',
+		subtitle: `Capture investor updates, board calls, and hiring loops locally with zero bots, 0 KB cloud upload, and system-wide voice typing on ${PLATFORM_MANIFEST.summary}.`,
+		cardSummary:
+			'Keep board discussions, fundraising, and strategy calls off cloud servers with bot-free local notes and rapid offline dictation.',
+		metaTitle: 'Komma for Founders & Executives: Private Local Meeting Notes',
+		metaDescription: `Bot-free local AI meeting notes and offline voice typing for founders and executives. 0 KB cloud upload, verbatim citations, read-only .ics calendar sync, $39 one-time.`,
+		ogDescription:
+			'Private, bot-free meeting notes and offline voice typing for investor calls, hiring, and strategy. $39 one-time.',
+		ogImage: 'https://komma.so/og/use-cases/founders.png',
+		privacyGuarantees: [
+			{
+				title: 'Confidential strategy and board calls stay local',
+				detail:
+					'Fundraising terms, M&A talks, and personnel reviews never leave your laptop—0 KB uploaded to cloud transcription or LLM servers.'
+			},
+			{
+				title: 'Zero awkward bots in investor or customer calls',
+				detail: `Native audio capture via ${PLATFORM_MANIFEST.audioBackends} records Zoom, Meet, Teams, and in-person meetings without a visible bot participant.`
+			},
+			{
+				title: 'Lightweight native app across two devices',
+				detail: `Built in Rust + GPUI (~30 MB idle RAM) for ${PLATFORM_MANIFEST.summary}, with local storage protected by FileVault, BitLocker, or Linux LUKS.`
+			}
+		],
+		workflowSteps: [
+			{
+				step: '01',
+				title: 'Capture back-to-back calls with read-only .ics context',
+				description:
+					'Subscribe to read-only .ics calendar feeds without granting OAuth write access, and record every call locally with automatic speaker separation.',
+				kommaFeature: 'Read-only .ics sync + bot-free native capture'
+			},
+			{
+				step: '02',
+				title: 'Turn rough bullet points into cited action items',
+				description:
+					'Jot decisions and follow-ups during meetings; Komma Brief 1.7B synthesizes structured summaries linked directly to verbatim quotes.',
+				kommaFeature: 'Komma Brief 1.7B + verbatim transcript citations'
+			},
+			{
+				step: '03',
+				title: 'Voice-type memos, emails, and Slack updates offline',
+				description:
+					'Hold your global shortcut to dictate investor updates, product specs, and replies directly into any app—even on flights with zero Wi-Fi.',
+				kommaFeature: 'System-wide offline voice typing'
+			}
+		],
+		localModelNotes: [
+			{
+				name: 'Parakeet TDT 0.6B v3',
+				role: 'Transcription',
+				size: '710 MB',
+				whyItFits: 'Fast local transcription for rapid voice typing and long back-to-back leadership calls.'
+			},
+			{
+				name: 'PyAnnote Segmentation 3.0 + WeSpeaker ResNet34-LM',
+				role: 'Speaker Diarization',
+				size: '32 MB',
+				whyItFits: 'Recognizes co-founders, board members, and team leads locally via saved voiceprints.'
+			},
+			{
+				name: 'Komma Brief 1.7B',
+				role: 'Note Enhancement',
+				size: '1.85 GB',
+				whyItFits: 'Synthesizes dense executive discussions into structured notes anchored to verbatim quotes.'
+			}
+		],
+		faqs: [
+			{
+				id: 'founders-bots',
+				question: 'Will investors or candidates see a recording bot join the call?',
+				answer: `No. Komma never joins calls as a bot. It captures microphone and system audio locally through ${PLATFORM_MANIFEST.audioBackends}.`
+			},
+			{
+				id: 'founders-flights',
+				question: 'Can I dictate memos and review meeting transcripts offline on a flight?',
+				answer:
+					'Yes. After downloading local models once, Komma runs 100% offline with zero internet connection required.'
+			},
+			{
+				id: 'founders-seats',
+				question: 'Does Komma charge recurring monthly per-seat subscriptions?',
+				answer: `No. Komma is a $39 one-time purchase covering up to 2 personal computers across ${PLATFORM_MANIFEST.summary}, with a 7-day free trial.`
+			}
+		],
+		relatedUseCases: ['engineers', 'financial-advisors', 'lawyers'],
+		relatedComparisons: ['granola', 'read-ai', 'tldv']
+	},
+	{
+		slug: 'writers',
+		role: 'Writers & Authors',
+		badge: 'Writing',
+		headline: 'Offline voice typing and interview notes for writers and authors',
+		subtitle: `Draft chapters, essays, and articles at speaking speed with 0 KB cloud upload, custom replacements, and distraction-free local models on ${PLATFORM_MANIFEST.summary}.`,
+		cardSummary:
+			'Dictate manuscripts and transcribe research interviews 100% offline into any editor with custom replacements and one-time pricing.',
+		metaTitle: 'Komma for Writers & Authors: Offline Dictation & Research Notes',
+		metaDescription: `Offline voice typing and local interview transcription for writers and authors. Dictate into Scrivener, Obsidian, Word, or Docs with 0 KB cloud upload for $39 one-time.`,
+		ogDescription:
+			'Draft at speaking speed and transcribe interviews 100% offline with zero cloud uploads or monthly subscriptions.',
+		ogImage: 'https://komma.so/og/use-cases/writers.png',
+		privacyGuarantees: [
+			{
+				title: 'Unpublished manuscripts never touch cloud servers',
+				detail:
+					'Every dictated draft and research interview stays strictly on your computer with 0 KB cloud upload and zero AI model training on your work.'
+			},
+			{
+				title: 'Write anywhere—completely offline',
+				detail:
+					'Dictate in cabins, libraries, trains, or flights with zero internet connection after your one-time local model download.'
+			},
+			{
+				title: 'Protected by your OS full-disk encryption',
+				detail:
+					'Dictation history, custom replacement dictionaries, and interview transcripts stay in your local profile under FileVault, BitLocker, or Linux LUKS.'
+			}
+		],
+		workflowSteps: [
+			{
+				step: '01',
+				title: 'Dictate directly into your preferred writing app',
+				description:
+					'Hold your global shortcut to voice-type into Word, Google Docs, Obsidian, Scrivener, iA Writer, or any Markdown editor, with automatic clipboard fallback.',
+				kommaFeature: 'System-wide offline voice typing + clipboard fallback'
+			},
+			{
+				step: '02',
+				title: 'Keep character names and terminology consistent',
+				description:
+					'Add custom text replacements for proper nouns, fictional names, or domain terms so dictated passages land cleanly without repetitive find-and-replace.',
+				kommaFeature: 'Custom text replacements + searchable history'
+			},
+			{
+				step: '03',
+				title: 'Transcribe subject-matter interviews with verbatim citations',
+				description:
+					'Record remote or in-person research interviews locally, separate speakers automatically, and trace synthesized notes straight back to exact quotes.',
+				kommaFeature: 'Bot-free local capture + verbatim citations'
+			}
+		],
+		localModelNotes: [
+			{
+				name: 'Parakeet TDT 0.6B v3',
+				role: 'Transcription',
+				size: '710 MB',
+				whyItFits: 'Responsive local speech recognition for long-form dictation sessions.'
+			},
+			{
+				name: 'Cohere Transcribe 2.0 Nano',
+				role: 'Multilingual Transcription',
+				size: '504 MB',
+				whyItFits: 'High-accuracy 14-language transcription for multilingual research and writing.'
+			},
+			{
+				name: 'Komma Brief 1.7B',
+				role: 'Note Enhancement',
+				size: '1.85 GB',
+				whyItFits: 'Synthesizes long research interviews into structured outlines with verbatim quote citations.'
+			}
+		],
+		faqs: [
+			{
+				id: 'writers-apps',
+				question: 'Does Komma work inside Scrivener, Word, Obsidian, and Google Docs?',
+				answer:
+					'Yes. Komma uses system-wide push-to-talk dictation that inserts transcribed text into whichever desktop application is currently focused, with clipboard fallback if no input is active.'
+			},
+			{
+				id: 'writers-words',
+				question: 'Are there weekly word limits like cloud dictation subscriptions?',
+				answer:
+					'No. Because speech recognition runs locally on your own computer, you can dictate unlimited words for a single $39 one-time license.'
+			},
+			{
+				id: 'writers-os',
+				question: 'Can I use Komma on Windows, macOS, and Linux?',
+				answer: `Yes. Komma runs natively on ${PLATFORM_MANIFEST.platforms}, and one license covers up to 2 personal computers.`
+			}
+		],
+		relatedUseCases: ['journalists', 'researchers', 'engineers'],
+		relatedComparisons: ['dragon-naturallyspeaking', 'wispr-flow', 'windows-voice-access']
+	},
+	{
+		slug: 'financial-advisors',
+		role: 'Financial Advisors & Analysts',
+		badge: 'Finance',
+		headline: 'Local client meeting notes and offline dictation for financial advisors',
+		subtitle: `Keep portfolio reviews, wealth planning calls, and diligence notes strictly on-device with 0 KB cloud upload, bot-free capture, and verbatim citations on ${PLATFORM_MANIFEST.summary}.`,
+		cardSummary:
+			'Capture client reviews and analyst calls locally without cloud bots, preserving verbatim quotes and OS-encrypted storage.',
+		metaTitle: 'Komma for Financial Advisors: Offline Meeting Notes & Dictation',
+		metaDescription: `Offline-first meeting notes and system-wide voice typing for financial advisors and analysts. 0 KB cloud upload, zero call bots, verbatim citations, $39 one-time.`,
+		ogDescription:
+			'Private, 100% local meeting notes and dictation for wealth management and financial analysis. 0 KB cloud upload.',
+		ogImage: 'https://komma.so/og/use-cases/financial-advisors.png',
+		privacyGuarantees: [
+			{
+				title: '0 KB cloud upload for confidential client discussions',
+				detail:
+					'Client financial details, portfolio strategies, and diligence calls never leave your workstation—eliminating third-party cloud storage and external AI APIs.'
+			},
+			{
+				title: 'Bot-free capture across client and committee calls',
+				detail: `Records Zoom, Teams, Meet, and in-person meetings natively via ${PLATFORM_MANIFEST.audioBackends} without adding an external bot to client calls.`
+			},
+			{
+				title: 'Air-gapped operation and OS full-disk encryption',
+				detail:
+					'Runs completely offline after model setup, keeping all transcripts and notes in your local user directory under FileVault, BitLocker, or Linux LUKS.'
+			}
+		],
+		workflowSteps: [
+			{
+				step: '01',
+				title: 'Record client reviews and diligence calls without bots',
+				description:
+					'Capture both sides of remote or in-person conversations locally while PyAnnote + WeSpeaker separates advisor and client voices in real time.',
+				kommaFeature: 'Bot-free native capture + local diarization'
+			},
+			{
+				step: '02',
+				title: 'Anchor meeting summaries to verbatim transcript citations',
+				description:
+					'Turn your rough meeting bullets into structured review notes linked back to exact client statements for accurate recordkeeping.',
+				kommaFeature: 'Komma Brief 1.7B + verbatim citations'
+			},
+			{
+				step: '03',
+				title: 'Dictate follow-up emails and CRM updates locally',
+				description:
+					'Use system-wide offline voice typing with custom replacements for tickers, fund names, and recurring terminology.',
+				kommaFeature: 'System-wide offline voice typing + custom replacements'
+			}
+		],
+		localModelNotes: [
+			{
+				name: 'Parakeet TDT 0.6B v3',
+				role: 'Transcription',
+				size: '710 MB',
+				whyItFits: 'Fast local transcription for client meetings, analyst briefings, and daily email dictation.'
+			},
+			{
+				name: 'PyAnnote Segmentation 3.0 + WeSpeaker ResNet34-LM',
+				role: 'Speaker Diarization',
+				size: '32 MB',
+				whyItFits: 'Tracks advisor, client, and committee speakers locally with saved voiceprint memory.'
+			},
+			{
+				name: 'Komma Brief 1.7B',
+				role: 'Note Enhancement',
+				size: '1.85 GB',
+				whyItFits: 'Synthesizes detailed portfolio and diligence discussions with verbatim transcript citations.'
+			}
+		],
+		faqs: [
+			{
+				id: 'finance-cloud',
+				question: 'Does Komma transmit client financial discussions to external servers?',
+				answer:
+					'No. Komma executes transcription, diarization, and note enhancement 100% locally with 0 KB cloud upload, storing files inside your local user directory under FileVault, BitLocker, or Linux LUKS.'
+			},
+			{
+				id: 'finance-offline',
+				question: 'Can Komma run on restricted corporate or air-gapped workstations?',
+				answer: `Yes. Once local models are downloaded and your license is activated, Komma operates completely offline on ${PLATFORM_MANIFEST.platforms}.`
+			},
+			{
+				id: 'finance-invoice',
+				question: 'Do I receive a tax invoice for firm reimbursement?',
+				answer:
+					'Yes. Polar emails a full tax invoice and receipt immediately for your $39 one-time license covering up to 2 personal computers.'
+			}
+		],
+		relatedUseCases: ['lawyers', 'founders', 'therapists'],
+		relatedComparisons: ['tactiq', 'read-ai', 'fireflies-ai']
 	}
 ];
 

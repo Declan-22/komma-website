@@ -196,3 +196,38 @@ test('comparisons, use cases, and blog posts contain zero Intel Mac claims while
 		}
 	}
 });
+
+test('security.ts, comparisons.ts, and useCases.ts maintain Linux and Linux LUKS parity with PLATFORM_MANIFEST', () => {
+	const securitySource = readRepoFile('src/lib/data/security.ts');
+	assert.equal(securitySource.includes('Linux LUKS'), true, 'security.ts must include Linux LUKS');
+
+	const fireflies = COMPARISONS.find((c) => c.slug === 'fireflies-ai');
+	const granola = COMPARISONS.find((c) => c.slug === 'granola');
+	const wispr = COMPARISONS.find((c) => c.slug === 'wispr-flow');
+	const loom = COMPARISONS.find((c) => c.slug === 'loom');
+	assert.ok(fireflies && granola && wispr && loom);
+	assert.equal(JSON.stringify(fireflies).includes('Linux LUKS'), true);
+	assert.equal(JSON.stringify(granola.faqs).includes('Linux'), true);
+	assert.equal(wispr.cardSummary.includes('Linux'), true);
+	assert.equal(JSON.stringify(loom.faqs).includes('Linux LUKS'), true);
+	assert.equal(
+		loom.faqs.find((f) => f.id === 'loom-devices')?.answer.includes('Linux'),
+		true
+	);
+
+	const doctors = USE_CASES.find((u) => u.slug === 'doctors');
+	const engineers = USE_CASES.find((u) => u.slug === 'engineers');
+	const researchers = USE_CASES.find((u) => u.slug === 'researchers');
+	assert.ok(doctors && engineers && researchers);
+	assert.equal(JSON.stringify(doctors.privacyGuarantees).includes('Linux LUKS'), true);
+	assert.equal(
+		doctors.faqs.find((f) => f.id === 'doctors-hardware')?.answer.includes('Linux'),
+		true
+	);
+	assert.equal(
+		doctors.faqs.find((f) => f.id === 'doctors-two-devices')?.answer.includes('Linux'),
+		true
+	);
+	assert.equal(JSON.stringify(engineers.privacyGuarantees).includes('Linux'), true);
+	assert.equal(JSON.stringify(researchers.faqs).includes('Linux LUKS'), true);
+});

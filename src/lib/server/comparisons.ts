@@ -8,6 +8,7 @@ import type { FaqItem } from '../data/seo.ts';
 
 const VERIFIED_DATE = '2026-12-30';
 const NEW_VERIFIED_DATE = '2026-12-31';
+const CATALOG_VERIFIED_DATE = '2027-01-01';
 
 export const VS_HUB_FAQS: FaqItem[] = [
 	{
@@ -142,8 +143,8 @@ export const COMPARISONS: ComparisonPage[] = [
 				answer: `Download Komma for ${PLATFORM_MANIFEST.summary} to start the 7-day free trial with no account or credit card required. You can test both local meeting notes and system-wide voice typing immediately.`
 			}
 		],
-		relatedComparisons: ['fireflies-ai', 'fathom', 'granola'],
-		relatedUseCases: ['lawyers', 'journalists', 'researchers']
+		relatedComparisons: ['fireflies-ai', 'tactiq', 'read-ai'],
+		relatedUseCases: ['lawyers', 'therapists', 'researchers']
 	},
 	{
 		slug: 'fireflies-ai',
@@ -169,7 +170,7 @@ export const COMPARISONS: ComparisonPage[] = [
 			{
 				title: 'Local storage you actually own',
 				description:
-					'Komma uploads 0 KB of audio to the cloud and stores transcripts, notes, and voiceprints strictly on your disk under your OS full-disk encryption (FileVault or BitLocker).'
+					'Komma uploads 0 KB of audio to the cloud and stores transcripts, notes, and voiceprints strictly on your disk under your OS full-disk encryption (FileVault, BitLocker, or Linux LUKS).'
 			},
 			{
 				title: 'One-time license for 2 personal computers',
@@ -248,8 +249,8 @@ export const COMPARISONS: ComparisonPage[] = [
 				answer: `Yes. One $39 license covers up to 2 personal computers across ${KOMMA_SPECS.platforms}.`
 			}
 		],
-		relatedComparisons: ['otter-ai', 'fathom', 'krisp'],
-		relatedUseCases: ['lawyers', 'engineers', 'doctors']
+		relatedComparisons: ['otter-ai', 'tldv', 'read-ai'],
+		relatedUseCases: ['lawyers', 'financial-advisors', 'founders']
 	},
 	{
 		slug: 'granola',
@@ -348,12 +349,11 @@ export const COMPARISONS: ComparisonPage[] = [
 			{
 				id: 'granola-ram',
 				question: 'Will local models slow down my laptop during video calls?',
-				answer:
-					'Komma is written in native Rust + GPUI, idles around 30 MB of RAM, stays under 200 MB while active, accelerates inference via Vulkan (Windows) or Metal (macOS), and unloads local models automatically when finished.'
+				answer: `Komma is written in native Rust + GPUI, idles around 30 MB of RAM, stays under 200 MB while active, runs via ${PLATFORM_MANIFEST.gpuBackends}, and unloads local models automatically when finished.`
 			}
 		],
-		relatedComparisons: ['notion-ai', 'krisp', 'otter-ai'],
-		relatedUseCases: ['engineers', 'lawyers', 'researchers']
+		relatedComparisons: ['notion-ai', 'tactiq', 'otter-ai'],
+		relatedUseCases: ['founders', 'engineers', 'lawyers']
 	},
 	{
 		slug: 'wispr-flow',
@@ -364,8 +364,7 @@ export const COMPARISONS: ComparisonPage[] = [
 		headline: 'Komma vs Wispr Flow',
 		subtitle:
 			'Compare offline, system-wide voice typing plus local AI meeting notes for $39 one-time against Wispr Flow’s cloud dictation subscription.',
-		cardSummary:
-			'Dictate into any Windows or macOS app with 0 KB cloud upload, ~30 MB idle RAM, and full local meeting notes for $39 once.',
+		cardSummary: `Dictate into any ${PLATFORM_MANIFEST.summary} app with 0 KB cloud upload, ~30 MB idle RAM, and full local meeting notes for $39 once.`,
 		metaTitle: 'Komma vs Wispr Flow: Offline Voice Typing Alternative | Komma',
 		metaDescription:
 			'Compare Komma vs Wispr Flow: $39 one-time vs monthly subscription, 100% offline local dictation with 0 KB cloud upload, ~30 MB idle RAM, and built-in meeting notes.',
@@ -461,8 +460,8 @@ export const COMPARISONS: ComparisonPage[] = [
 					'No. Download Komma and start the 7-day free trial immediately with no account and no credit card required.'
 			}
 		],
-		relatedComparisons: ['superwhisper', 'macwhisper', 'apple-dictation'],
-		relatedUseCases: ['engineers', 'doctors', 'lawyers']
+		relatedComparisons: ['dragon-naturallyspeaking', 'windows-voice-access', 'superwhisper'],
+		relatedUseCases: ['engineers', 'writers', 'doctors']
 	},
 	{
 		slug: 'superwhisper',
@@ -661,8 +660,7 @@ export const COMPARISONS: ComparisonPage[] = [
 			{
 				id: 'macwhisper-models',
 				question: 'Why does Komma use Parakeet and Cohere Transcribe locally?',
-				answer:
-					'Parakeet TDT 0.6B v3 (710 MB), Cohere Transcribe 2.0 Nano (504 MB), and Nano Lite (367 MB) deliver fast, compact local speech recognition with automatic GPU acceleration via Vulkan or Metal and CPU fallback.'
+				answer: `Parakeet TDT 0.6B v3 (710 MB), Cohere Transcribe 2.0 Nano (504 MB), and Nano Lite (367 MB) deliver fast, compact local speech recognition via ${PLATFORM_MANIFEST.gpuBackends}, with automatic CPU fallback.`
 			}
 		],
 		relatedComparisons: ['superwhisper', 'wispr-flow', 'apple-dictation'],
@@ -878,8 +876,8 @@ export const COMPARISONS: ComparisonPage[] = [
 					'Yes. Komma Brief 1.7B and Komma Jot 0.6B link synthesized notes directly back to verbatim transcript citations locally.'
 			}
 		],
-		relatedComparisons: ['otter-ai', 'fireflies-ai', 'krisp'],
-		relatedUseCases: ['lawyers', 'journalists', 'researchers']
+		relatedComparisons: ['tldv', 'read-ai', 'otter-ai'],
+		relatedUseCases: ['founders', 'lawyers', 'financial-advisors']
 	},
 	{
 		slug: 'notion-ai',
@@ -1088,8 +1086,8 @@ export const COMPARISONS: ComparisonPage[] = [
 					'Yes. Download Komma for a 7-day free trial with no account and no credit card required.'
 			}
 		],
-		relatedComparisons: ['macwhisper', 'superwhisper', 'wispr-flow'],
-		relatedUseCases: ['doctors', 'engineers', 'journalists']
+		relatedComparisons: ['windows-voice-access', 'dragon-naturallyspeaking', 'macwhisper'],
+		relatedUseCases: ['writers', 'doctors', 'engineers']
 	},
 	{
 		slug: 'loom',
@@ -1187,17 +1185,513 @@ export const COMPARISONS: ComparisonPage[] = [
 				id: 'loom-privacy',
 				question: 'Why use Komma instead of a cloud meeting recorder for sensitive calls?',
 				answer:
-					'With Komma, 0 KB of audio or transcript data leaves your computer, no recording bot joins your call, and all notes stay under your OS full-disk encryption (FileVault or BitLocker).'
+					'With Komma, 0 KB of audio or transcript data leaves your computer, no recording bot joins your call, and all notes stay under your OS full-disk encryption (FileVault, BitLocker, or Linux LUKS).'
 			},
 			{
 				id: 'loom-devices',
 				question: 'How many computers does one $39 Komma license cover?',
-				answer:
-					'One $39 one-time license covers up to 2 personal computers across Windows 10/11 and macOS 13+, with 1 year of updates included and perpetual use of your version.'
+				answer: `One $39 one-time license covers up to 2 personal computers across ${PLATFORM_MANIFEST.platforms}, with 1 year of updates included and perpetual use of your version.`
 			}
 		],
-		relatedComparisons: ['fathom', 'notion-ai', 'otter-ai'],
-		relatedUseCases: ['engineers', 'researchers', 'journalists']
+		relatedComparisons: ['tldv', 'fathom', 'notion-ai'],
+		relatedUseCases: ['founders', 'engineers', 'researchers']
+	},
+	{
+		slug: 'dragon-naturallyspeaking',
+		competitorName: 'Dragon NaturallySpeaking',
+		category: 'dictation',
+		categoryLabel: 'Voice Dictation',
+		verifiedAt: CATALOG_VERIFIED_DATE,
+		headline: 'Komma vs Dragon NaturallySpeaking',
+		subtitle: `Compare Komma’s $39 one-time offline voice typing and local meeting notes across ${PLATFORM_MANIFEST.summary} against Dragon’s Windows-only enterprise pricing.`,
+		cardSummary: `Modern offline neural ASR on ${PLATFORM_MANIFEST.summary} plus bot-free meeting notes for $39 once instead of multi-hundred-dollar Dragon licenses.`,
+		metaTitle: 'Komma vs Dragon NaturallySpeaking: Modern Offline Dictation | Komma',
+		metaDescription: `Compare Komma vs Dragon NaturallySpeaking: $39 one-time vs high-cost Dragon licensing, ${PLATFORM_MANIFEST.shortSummary} support, modern local ASR models, and built-in meeting notes.`,
+		ogDescription:
+			'Compare Komma’s $39 cross-platform offline dictation and local meeting notes against Dragon NaturallySpeaking.',
+		ogImage: 'https://komma.so/og/vs/dragon-naturallyspeaking.png',
+		summaryPoints: [
+			{
+				title: '$39 one-time vs. enterprise-tier pricing',
+				description: `Komma costs $39 once for up to 2 personal computers across ${PLATFORM_MANIFEST.summary} with a 7-day free trial, rather than hundreds of dollars per seat or annual subscriptions.`
+			},
+			{
+				title: 'Cross-platform neural ASR with zero voice training',
+				description:
+					'Dragon Desktop is Windows-only. Komma runs Parakeet TDT 0.6B v3 (710 MB) and Cohere Transcribe 2.0 Nano (504 MB) natively across Windows, macOS, and Linux out of the box.'
+			},
+			{
+				title: 'Dictation + bot-free local meeting notes',
+				description:
+					'Includes system-wide voice typing, custom text replacements, native system-audio capture, local speaker diarization (32 MB), and cited rough-note synthesis.'
+			}
+		],
+		whenCompetitorFits:
+			'Dragon fits Windows-only specialists who rely on legacy voice-command macros, deep EHR/legal command scripting, or specialized medical/legal enterprise deployments. Choose Komma for modern cross-platform offline dictation, local meeting notes, ~30 MB idle RAM, and $39 one-time pricing.',
+		rows: [
+			{
+				feature: 'Pricing & billing',
+				komma: KOMMA_SPECS.priceDetail,
+				competitor: 'High upfront license fee (Dragon Professional) or recurring enterprise/cloud subscriptions',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Free trial',
+				komma: KOMMA_SPECS.trial,
+				competitor: 'No self-serve free desktop trial without sales or purchase',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Operating systems',
+				komma: `${KOMMA_SPECS.platforms}; ${KOMMA_SPECS.devices}`,
+				competitor: 'Windows desktop (macOS Dragon was discontinued; no Linux support)',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Cloud audio upload',
+				komma: KOMMA_SPECS.cloudUpload,
+				competitor: 'Local on-device processing on Desktop editions; cloud tiers stream audio to Nuance/Microsoft servers',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Local speech models',
+				komma: 'Parakeet TDT 0.6B v3 (710 MB), Cohere Transcribe 2.0 Nano (504 MB) & Lite (367 MB)',
+				competitor: 'Proprietary Dragon acoustic/language profile requiring profile setup',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Bot-free meeting notes',
+				komma: 'Included: native mic + system audio capture, live diarization, verbatim citations',
+				competitor: 'Focused on solo dictation rather than multi-speaker meeting notes & synthesis',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Architecture & idle RAM',
+				komma: `${KOMMA_SPECS.idleRam}; ${KOMMA_SPECS.runtime}`,
+				competitor: 'Heavyweight Windows desktop suite',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			}
+		],
+		faqs: [
+			{
+				id: 'dragon-training',
+				question: 'Does Komma require reading voice-training scripts like older Dragon versions?',
+				answer:
+					'No. Parakeet TDT 0.6B v3 and Cohere Transcribe 2.0 Nano work accurately out of the box, and you can add custom text replacements for specialized terminology or proper nouns locally.'
+			},
+			{
+				id: 'dragon-offline',
+				question: 'Does Komma work completely offline like Dragon Desktop?',
+				answer:
+					'Yes. After one-time local model download and license activation, Komma runs 100% offline with 0 KB cloud upload and stores files under FileVault, BitLocker, or Linux LUKS.'
+			},
+			{
+				id: 'dragon-os',
+				question: 'Can I use Komma on macOS and Linux as well as Windows?',
+				answer: `Yes. One $39 license covers up to 2 personal computers across ${PLATFORM_MANIFEST.platforms}.`
+			}
+		],
+		relatedComparisons: ['windows-voice-access', 'wispr-flow', 'apple-dictation'],
+		relatedUseCases: ['lawyers', 'doctors', 'writers']
+	},
+	{
+		slug: 'windows-voice-access',
+		competitorName: 'Windows Voice Access',
+		category: 'dictation',
+		categoryLabel: 'Voice Dictation',
+		verifiedAt: CATALOG_VERIFIED_DATE,
+		headline: 'Komma vs Windows Voice Access',
+		subtitle: `Compare Komma’s multi-model offline dictation and local meeting notes across ${PLATFORM_MANIFEST.summary} against Windows 11’s built-in Voice Access.`,
+		cardSummary: `Upgrade from Windows-only built-in dictation to Parakeet & Cohere local models, custom replacements, ${PLATFORM_MANIFEST.shortSummary} parity, and bot-free meeting notes.`,
+		metaTitle: 'Komma vs Windows Voice Access: Pro Offline Dictation & Notes | Komma',
+		metaDescription: `Compare Komma vs Windows Voice Access on local ASR models (Parakeet & Cohere), custom replacements, searchable history, bot-free meeting notes, and ${PLATFORM_MANIFEST.shortSummary} support.`,
+		ogDescription:
+			'Outgrowing Windows 11 Voice Access? Compare Komma’s $39 cross-platform offline dictation and local meeting notes.',
+		ogImage: 'https://komma.so/og/vs/windows-voice-access.png',
+		summaryPoints: [
+			{
+				title: 'Selectable modern local ASR models + custom replacements',
+				description:
+					'Switch between Parakeet TDT 0.6B v3 (710 MB), Cohere Transcribe 2.0 Nano (504 MB), and Nano Lite (367 MB) with searchable local history, clipboard fallback, and custom replacements.'
+			},
+			{
+				title: 'Full bot-free meeting notes & speaker diarization',
+				description:
+					'Windows Voice Access does not record system audio or summarize calls. Komma captures mic + system audio natively, separates speakers locally, and synthesizes cited notes.'
+			},
+			{
+				title: `Consistent workflow across ${PLATFORM_MANIFEST.summary}`,
+				description: `Runs natively on Windows 10 & 11 (not just Windows 11), macOS 13+ (Apple Silicon), and Linux under one $39 license for up to 2 computers.`
+			}
+		],
+		whenCompetitorFits:
+			'Windows Voice Access is built into Windows 11 at no cost and excels at hands-free OS navigation (clicking menus, scrolling, and mouse-grid accessibility control). Choose Komma for faster daily dictation with modern ASR models, custom replacements, Windows 10/macOS/Linux parity, and local AI meeting notes.',
+		rows: [
+			{
+				feature: 'Pricing & billing',
+				komma: KOMMA_SPECS.priceDetail,
+				competitor: 'Included free with Windows 11',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Operating systems',
+				komma: `${KOMMA_SPECS.platforms}; ${KOMMA_SPECS.devices}`,
+				competitor: 'Windows 11 only (not available on Windows 10, macOS, or Linux)',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Offline operation & privacy',
+				komma: `${KOMMA_SPECS.cloudUpload}; ${KOMMA_SPECS.offline}`,
+				competitor: 'On-device speech pack downloaded locally on Windows 11',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Local speech models',
+				komma: 'Parakeet TDT 0.6B v3 (710 MB), Cohere Transcribe 2.0 Nano (504 MB) & Lite (367 MB)',
+				competitor: 'Fixed built-in Windows speech model',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Dictation power features',
+				komma: KOMMA_SPECS.dictation,
+				competitor: 'Hands-free OS UI control and basic dictation; no searchable dictation history or clipboard fallback',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Local AI meeting notes',
+				komma: 'Built-in: WASAPI/Core Audio/PipeWire capture, live diarization, verbatim citations',
+				competitor: 'Not included',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Architecture & idle RAM',
+				komma: `${KOMMA_SPECS.idleRam}; ${KOMMA_SPECS.runtime}`,
+				competitor: 'Built-in Windows 11 accessibility service',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			}
+		],
+		faqs: [
+			{
+				id: 'wva-win10',
+				question: 'Does Komma work on Windows 10 as well as Windows 11?',
+				answer: `Yes. Komma runs natively on ${PLATFORM_MANIFEST.platforms}, including Windows 10 and 11 (x64 & ARM64) with Vulkan 1.2+ acceleration or CPU fallback.`
+			},
+			{
+				id: 'wva-meetings',
+				question: 'Can Komma transcribe Zoom, Teams, or Meet calls in addition to dictation?',
+				answer: `Yes. Komma captures both your microphone and system audio natively via ${PLATFORM_MANIFEST.audioBackends} with live speaker diarization and cited local summaries.`
+			},
+			{
+				id: 'wva-trial',
+				question: 'Can I compare Komma alongside Windows Voice Access before buying?',
+				answer:
+					'Yes. Download Komma to start a 7-day free trial with no account and no credit card required.'
+			}
+		],
+		relatedComparisons: ['dragon-naturallyspeaking', 'apple-dictation', 'wispr-flow'],
+		relatedUseCases: ['engineers', 'writers', 'doctors']
+	},
+	{
+		slug: 'tactiq',
+		competitorName: 'Tactiq',
+		category: 'meeting-notes',
+		categoryLabel: 'Meeting Notes',
+		verifiedAt: CATALOG_VERIFIED_DATE,
+		headline: 'Komma vs Tactiq',
+		subtitle: `Compare Komma’s 100% local desktop capture and $39 one-time pricing against Tactiq’s Chrome extension and cloud AI meeting subscription.`,
+		cardSummary:
+			'Capture any desktop call or in-person meeting with 0 KB cloud upload and no browser-caption dependency for $39 one-time.',
+		metaTitle: 'Komma vs Tactiq: Offline Desktop Meeting Notes Alternative | Komma',
+		metaDescription: `Compare Komma vs Tactiq: native desktop audio capture vs Chrome extension captions, 0 KB cloud upload vs cloud AI summaries, offline mode, and $39 one-time pricing.`,
+		ogDescription:
+			'Want bot-free meeting notes that work beyond Chrome tabs with 0 KB cloud upload? Compare Komma vs Tactiq.',
+		ogImage: 'https://komma.so/og/vs/tactiq.png',
+		summaryPoints: [
+			{
+				title: 'Works everywhere, not just inside Chrome captions',
+				description: `Tactiq relies on a browser extension capturing web captions. Komma captures native audio via ${PLATFORM_MANIFEST.audioBackends} across desktop Zoom, Teams, Discord, and in-person meetings.`
+			},
+			{
+				title: '0 KB cloud upload & 100% offline processing',
+				description:
+					'Komma runs local ASR, speaker diarization, and note synthesis on your own hardware, keeping transcripts inside FileVault, BitLocker, or Linux LUKS encrypted storage.'
+			},
+			{
+				title: '$39 one-time + system-wide voice typing',
+				description:
+					'Avoid monthly per-user subscriptions and free-tier transcript caps, and get offline push-to-talk dictation into any desktop app included.'
+			}
+		],
+		whenCompetitorFits:
+			'Tactiq fits browser-first teams that live in Google Meet/Zoom web tabs and want lightweight Chrome-extension caption capture with cloud integrations (Notion, HubSpot, Slack). Choose Komma for native desktop + in-person capture, 0 KB cloud upload, offline operation, voice typing, and $39 one-time pricing.',
+		rows: [
+			{
+				feature: 'Pricing & billing',
+				komma: KOMMA_SPECS.priceDetail,
+				competitor: 'Free tier with monthly transcript/AI credit caps; recurring monthly/annual per-user plans',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Free trial',
+				komma: KOMMA_SPECS.trial,
+				competitor: 'Account signup and browser extension install required',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Capture method',
+				komma: KOMMA_SPECS.meetingBots,
+				competitor: 'Bot-free Chrome extension capturing live web-meeting captions',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Cloud upload & AI',
+				komma: KOMMA_SPECS.cloudUpload,
+				competitor: 'Transcripts and AI summaries processed and stored in Tactiq cloud workspace',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Offline & in-person meetings',
+				komma: KOMMA_SPECS.offline,
+				competitor: 'Requires online browser session and cloud connectivity',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'System-wide voice typing',
+				komma: KOMMA_SPECS.dictation,
+				competitor: 'Not included',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Architecture & idle RAM',
+				komma: `${KOMMA_SPECS.idleRam}; ${KOMMA_SPECS.runtime}`,
+				competitor: 'Chrome browser extension + cloud web dashboard',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			}
+		],
+		faqs: [
+			{
+				id: 'tactiq-desktop',
+				question: 'Does Komma work with native Zoom, Microsoft Teams, and Discord desktop apps?',
+				answer: `Yes. Komma captures audio directly at the OS level via ${PLATFORM_MANIFEST.audioBackends}, so it works with native desktop apps, browsers, and in-person meetings without needing Chrome captions.`
+			},
+			{
+				id: 'tactiq-privacy',
+				question: 'Are my transcripts stored on Komma servers?',
+				answer:
+					'No. Komma uploads 0 KB to the cloud. Every transcript, voiceprint, and note stays on your own disk under FileVault, BitLocker, or Linux LUKS.'
+			},
+			{
+				id: 'tactiq-pricing',
+				question: 'Are there monthly transcript or AI credit limits in Komma?',
+				answer:
+					'No. All transcription and note-enhancement models run locally on your hardware under a $39 one-time license.'
+			}
+		],
+		relatedComparisons: ['granola', 'read-ai', 'otter-ai'],
+		relatedUseCases: ['financial-advisors', 'researchers', 'founders']
+	},
+	{
+		slug: 'tldv',
+		competitorName: 'tl;dv',
+		category: 'meeting-notes',
+		categoryLabel: 'Meeting Notes',
+		verifiedAt: CATALOG_VERIFIED_DATE,
+		headline: 'Komma vs tl;dv',
+		subtitle: `Compare Komma’s bot-free, 100% local meeting notes and voice typing for $39 one-time against tl;dv’s cloud recording bot and team video library.`,
+		cardSummary:
+			'Skip the tl;dv call bot and recurring cloud seats with native OS capture, 0 KB cloud upload, and $39 one-time ownership.',
+		metaTitle: 'Komma vs tl;dv: Bot-Free, Offline Local Meeting Notes | Komma',
+		metaDescription: `Compare Komma vs tl;dv on meeting bots, 0 KB cloud upload, offline operation, system-wide voice typing, ${PLATFORM_MANIFEST.shortSummary} native app, and $39 one-time pricing.`,
+		ogDescription:
+			'Want private meeting notes without a tl;dv bot joining calls or uploading recordings to cloud libraries? Compare Komma vs tl;dv.',
+		ogImage: 'https://komma.so/og/vs/tldv.png',
+		summaryPoints: [
+			{
+				title: 'Zero bots in Zoom, Meet, or Teams calls',
+				description: `tl;dv dispatches a recording bot into scheduled video calls. Komma captures audio natively via ${PLATFORM_MANIFEST.audioBackends} so calls stay bot-free and private.`
+			},
+			{
+				title: '0 KB cloud upload vs. cloud video hosting',
+				description:
+					'All audio, transcripts, voiceprints, and cited notes stay on your local disk under FileVault, BitLocker, or Linux LUKS—with full offline support.'
+			},
+			{
+				title: '$39 one-time + built-in offline voice typing',
+				description:
+					'No recurring per-seat plans or cloud AI caps. One $39 license covers up to 2 personal computers and includes system-wide push-to-talk dictation.'
+			}
+		],
+		whenCompetitorFits:
+			'tl;dv fits sales, product, and CS teams that want shareable cloud video reels, multi-meeting AI coaching reports, and CRM automation across a team library. Choose Komma for zero call bots, 0 KB cloud upload, offline + in-person capture, voice typing, and $39 one-time pricing.',
+		rows: [
+			{
+				feature: 'Pricing & billing',
+				komma: KOMMA_SPECS.priceDetail,
+				competitor: 'Free tier with AI/integration limits; recurring monthly/annual per-seat plans for full AI & CRM features',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Free trial',
+				komma: KOMMA_SPECS.trial,
+				competitor: 'Account signup and calendar/platform connection required',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Meeting bots',
+				komma: KOMMA_SPECS.meetingBots,
+				competitor: 'Joins Zoom, Google Meet, and Microsoft Teams calls as a visible tl;dv bot',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Cloud video & audio upload',
+				komma: KOMMA_SPECS.cloudUpload,
+				competitor: 'Uploads call video, audio, and transcripts to tl;dv cloud servers',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Offline & in-person meetings',
+				komma: KOMMA_SPECS.offline,
+				competitor: 'Requires online video calls and cloud connectivity',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'System-wide voice typing',
+				komma: KOMMA_SPECS.dictation,
+				competitor: 'Not included',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Architecture & idle RAM',
+				komma: `${KOMMA_SPECS.idleRam}; ${KOMMA_SPECS.runtime}`,
+				competitor: 'Cloud web workspace + desktop/browser integrations',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			}
+		],
+		faqs: [
+			{
+				id: 'tldv-bot',
+				question: 'Does Komma join Zoom or Google Meet calls as a bot like tl;dv?',
+				answer: `No. Komma captures microphone and system audio locally through ${PLATFORM_MANIFEST.audioBackends} without joining any call as a participant.`
+			},
+			{
+				id: 'tldv-citations',
+				question: 'How does Komma let me verify quotes without cloud video clips?',
+				answer:
+					'Komma Brief 1.7B and Komma Jot 0.6B synthesize your rough notes locally and link structured points directly back to verbatim transcript citations on your machine.'
+			},
+			{
+				id: 'tldv-platforms',
+				question: 'Which operating systems does Komma support?',
+				answer: `Komma runs natively on ${PLATFORM_MANIFEST.platforms}, covering up to 2 personal computers on one $39 license.`
+			}
+		],
+		relatedComparisons: ['fathom', 'loom', 'fireflies-ai'],
+		relatedUseCases: ['founders', 'journalists', 'researchers']
+	},
+	{
+		slug: 'read-ai',
+		competitorName: 'Read.ai',
+		category: 'meeting-notes',
+		categoryLabel: 'Meeting Notes',
+		verifiedAt: CATALOG_VERIFIED_DATE,
+		headline: 'Komma vs Read.ai',
+		subtitle: `Compare Komma’s zero-bot, 100% local meeting notes and offline dictation for $39 one-time against Read.ai’s cloud meeting bot and engagement analytics.`,
+		cardSummary:
+			'Replace intrusive meeting bots and cloud analytics with 0 KB cloud upload, native local capture, and $39 one-time ownership.',
+		metaTitle: 'Komma vs Read.ai: Private, No-Bot Local Meeting Notes | Komma',
+		metaDescription: `Compare Komma vs Read.ai: zero meeting bots vs Read Assistant bot, 0 KB cloud upload vs cloud analytics, offline mode, voice typing, and $39 one-time pricing.`,
+		ogDescription:
+			'Want meeting notes without a Read.ai bot joining your calls or uploading audio to the cloud? Compare Komma vs Read.ai.',
+		ogImage: 'https://komma.so/og/vs/read-ai.png',
+		summaryPoints: [
+			{
+				title: 'No auto-joining bot in client or internal calls',
+				description: `Read.ai joins calls as a visible Read Assistant bot. Komma captures audio locally through ${PLATFORM_MANIFEST.audioBackends} with zero bots and zero calendar write OAuth.`
+			},
+			{
+				title: '0 KB cloud upload—no cloud engagement profiling',
+				description:
+					'Every recording, transcript, speaker voiceprint, and note stays strictly on your computer under FileVault, BitLocker, or Linux LUKS encryption.'
+			},
+			{
+				title: '$39 one-time + offline system-wide voice typing',
+				description:
+					'Replace monthly per-user seats with a single $39 license covering 2 computers, including offline push-to-talk dictation into any desktop app.'
+			}
+		],
+		whenCompetitorFits:
+			'Read.ai fits organizations that want cloud-wide meeting search, automated attendee engagement/sentiment scoring, and cross-workspace email/chat recaps. Choose Komma for zero call bots, 0 KB cloud upload, read-only .ics calendar sync, offline dictation, and $39 one-time pricing.',
+		rows: [
+			{
+				feature: 'Pricing & billing',
+				komma: KOMMA_SPECS.priceDetail,
+				competitor: 'Free tier with monthly report limits; recurring monthly/annual per-user plans',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Free trial',
+				komma: KOMMA_SPECS.trial,
+				competitor: 'Account signup and calendar OAuth connection required',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Meeting bots',
+				komma: KOMMA_SPECS.meetingBots,
+				competitor: 'Dispatches Read Assistant bot to join Zoom, Meet, and Teams calls',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Cloud upload & analytics',
+				komma: KOMMA_SPECS.cloudUpload,
+				competitor: 'Uploads meeting audio/video and transcripts to Read.ai cloud servers for summaries and metrics',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Calendar permissions',
+				komma: KOMMA_SPECS.calendarSync,
+				competitor: 'OAuth calendar integration to auto-join scheduled meetings',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Offline operation',
+				komma: KOMMA_SPECS.offline,
+				competitor: 'Requires internet connection and cloud processing',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'System-wide voice typing',
+				komma: KOMMA_SPECS.dictation,
+				competitor: 'Not included',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Architecture & idle RAM',
+				komma: `${KOMMA_SPECS.idleRam}; ${KOMMA_SPECS.runtime}`,
+				competitor: 'Cloud web platform + meeting bot service',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			}
+		],
+		faqs: [
+			{
+				id: 'readai-autojoin',
+				question: 'Will Komma ever auto-join my calendar meetings as a bot like Read.ai?',
+				answer:
+					'Never. Komma only reads optional read-only .ics calendar feeds locally to help organize note titles, and never dispatches a bot into any call.'
+			},
+			{
+				id: 'readai-privacy',
+				question: 'Does Komma analyze or upload participant audio to cloud servers?',
+				answer:
+					'No. Komma runs speech recognition, speaker diarization, and note enhancement 100% locally with 0 KB cloud upload.'
+			},
+			{
+				id: 'readai-devices',
+				question: 'How many computers does a $39 Komma license cover?',
+				answer: `One $39 license covers up to 2 personal computers across ${PLATFORM_MANIFEST.platforms}, with 1 year of updates included.`
+			}
+		],
+		relatedComparisons: ['otter-ai', 'fireflies-ai', 'tactiq'],
+		relatedUseCases: ['founders', 'therapists', 'financial-advisors']
 	}
 ];
 

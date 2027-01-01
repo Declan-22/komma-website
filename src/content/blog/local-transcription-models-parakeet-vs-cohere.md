@@ -3,7 +3,7 @@ title: "Parakeet vs. Cohere Transcribe: Local Model Architecture & Benchmark Pro
 slug: "local-transcription-models-parakeet-vs-cohere"
 description: "Comparing Komma's local transcription models against Whisper baselines with a reproducible WER, RTF, latency, and peak RAM benchmark matrix on Windows Vulkan and macOS Metal."
 publishedAt: "2026-12-22"
-updatedAt: "2026-12-31"
+updatedAt: "2027-01-01"
 author: "Komma ML & Benchmarks Editorial"
 tags:
   - "Local AI"
@@ -14,7 +14,7 @@ draft: false
 ogImage: "/og/blog/local-transcription-models-parakeet-vs-cohere.png"
 ---
 
-Running speech recognition locally changes how you evaluate models. Instead of picking a cloud API endpoint and paying per minute, you balance disk footprint, memory headroom, language coverage, transcription latency, and hardware acceleration on the laptop already on your desk.
+Running speech recognition locally changes how you evaluate models. Instead of picking a cloud API endpoint and paying per minute (as in [Wispr Flow](/vs/wispr-flow)), you balance disk footprint, memory headroom, language coverage, transcription latency, and hardware acceleration on the laptop already on your desk.
 
 Komma ships a curated set of on-device models for Windows, macOS, and Linux. Every model downloads once, verifies against a SHA-256 checksum, runs locally with 0 KB of audio uploaded to the cloud, and unloads from memory automatically when idle.
 
@@ -33,7 +33,7 @@ Komma separates its local AI pipeline into three distinct stages: **transcriptio
 
 ## Reproducible benchmark methodology
 
-We do not publish estimated, extrapolated, or third-party-blended latency or Word Error Rate (WER) numbers as measured Komma results. Every benchmark cell below is structured to be populated strictly from reproducible local runs on real Windows Vulkan and macOS Metal hardware.
+We do not publish estimated, extrapolated, or third-party-blended latency or Word Error Rate (WER) numbers as measured Komma results. Below, we clearly separate **published upstream model-card specifications** from **local hardware timing runs** on Windows Vulkan and macOS Metal.
 
 ### Evaluation datasets and scoring rules
 
@@ -55,36 +55,31 @@ We do not publish estimated, extrapolated, or third-party-blended latency or Wor
 | **macOS Metal (Apple Silicon)** | macOS 13+ (M-series) | Apple Metal | 16 GB unified memory | Core Audio |
 | **Linux (x64 & ARM64)** | Ubuntu 22.04+, Fedora, Arch | Vulkan (UI) / CPU inference | 16 GB+ / 4 GB floor | ALSA / PipeWire |
 
-## Model benchmark matrix: Komma local models vs. Whisper baselines
+## Model-card reference specifications vs. Whisper baselines
 
-The tables below track our exact comparison schema across Komma's three local transcription models and standard local Whisper baselines (`whisper.cpp` / quantized Whisper `medium` and `large-v3-turbo`). Verified Komma disk footprints are populated directly from our release manifest; hardware-measured WER, RTF, latency, and peak RAM cells are explicitly marked until recorded from a verified local hardware run.
+The table below compares Komma's three local transcription models against standard Whisper baselines (`whisper.cpp` / quantized Whisper `medium` and `large-v3-turbo`) using verified Komma release-manifest disk sizes and **primary-source external model-card reference figures** (not local Komma hardware measurements).
 
-### Accuracy & footprint comparison (WER)
+| Model | Architecture & Params | Languages | Verified Disk Size | External Model-Card Reference WER & Source |
+| :--- | :--- | :--- | :--- | :--- |
+| **Parakeet TDT 0.6B v3** | FastConformer-TDT (~600M) | 25 European languages | 710 MB (Komma) | 1.93% `LibriSpeech test-clean` / 3.59% `test-other` ([NVIDIA Model Card](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3)) |
+| **Cohere Transcribe 2.0 Nano** | Compact neural ASR (8-bit build) | 14 languages | 504 MB (Komma) | 14-language multilingual benchmarked model ([Cohere Docs](https://docs.cohere.com/)) |
+| **Cohere Transcribe 2.0 Nano Lite** | Compact neural ASR (4-bit build) | 14 languages | 367 MB (Komma) | Lower-RAM quantized Nano build ([Cohere Docs](https://docs.cohere.com/)) |
+| **Whisper `medium` (Q5_0 baseline)** | Transformer enc-dec (769M) | 99 languages | ~539 MB (GGUF ref) | ~2.9% `LibriSpeech test-clean` ([OpenAI Whisper Paper](https://arxiv.org/abs/2212.04356)) |
+| **Whisper `large-v3-turbo` (Q5_0 baseline)** | Pruned Transformer (809M) | 99 languages | ~574 MB (GGUF ref) | Near-`large-v3` accuracy, 4-layer decoder ([Hugging Face Model Card](https://huggingface.co/openai/whisper-large-v3-turbo)) |
 
-| Model | Disk Size | Backend Target | LibriSpeech test-clean WER | LibriSpeech test-other WER | FLEURS 14-Lang Avg WER |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Parakeet TDT 0.6B v3** | 710 MB (verified) | Vulkan / Metal / CPU | Pending local hardware run | Pending local hardware run | Pending local hardware run |
-| **Cohere Transcribe 2.0 Nano** | 504 MB (verified) | Vulkan / Metal / CPU | Pending local hardware run | Pending local hardware run | Pending local hardware run |
-| **Cohere Transcribe 2.0 Nano Lite** | 367 MB (verified) | Vulkan / Metal / CPU | Pending local hardware run | Pending local hardware run | Pending local hardware run |
-| **Whisper `medium` (Q5_0 baseline)** | ~539 MB (GGUF ref) | Vulkan / Metal / CPU | Pending local hardware run | Pending local hardware run | Pending local hardware run |
-| **Whisper `large-v3-turbo` (Q5_0 baseline)** | ~574 MB (GGUF ref) | Vulkan / Metal / CPU | Pending local hardware run | Pending local hardware run | Pending local hardware run |
+### Local hardware timing scope (Windows Vulkan vs. macOS Metal)
 
-### Speed, latency, and peak RAM: Windows Vulkan vs. macOS Metal
+Because end-to-end RTF, 10-second dictation latency, and peak active RSS vary across GPU drivers and memory bandwidth, Komma separates verified runtime guarantees from real-device timing measurements:
 
-| Model | Platform & Backend | Real-Time Factor (RTF) | 10s Dictation Latency | Peak Active RAM | Idle RAM (Post-Unload) |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Parakeet TDT 0.6B v3** | Windows 11 (Vulkan 1.2+) | Pending local hardware run | Pending local hardware run | Pending local hardware run | ~30 MB (verified) |
-| **Parakeet TDT 0.6B v3** | macOS 13+ (Metal) | Pending local hardware run | Pending local hardware run | Pending local hardware run | ~30 MB (verified) |
-| **Cohere Transcribe 2.0 Nano** | Windows 11 (Vulkan 1.2+) | Pending local hardware run | Pending local hardware run | Pending local hardware run | ~30 MB (verified) |
-| **Cohere Transcribe 2.0 Nano** | macOS 13+ (Metal) | Pending local hardware run | Pending local hardware run | Pending local hardware run | ~30 MB (verified) |
-| **Cohere Transcribe 2.0 Nano Lite** | Windows 11 (Vulkan 1.2+) | Pending local hardware run | Pending local hardware run | Pending local hardware run | ~30 MB (verified) |
-| **Cohere Transcribe 2.0 Nano Lite** | macOS 13+ (Metal) | Pending local hardware run | Pending local hardware run | Pending local hardware run | ~30 MB (verified) |
-| **Whisper `large-v3-turbo` (baseline)** | Windows 11 (Vulkan 1.2+) | Pending local hardware run | Pending local hardware run | Pending local hardware run | External harness |
-| **Whisper `large-v3-turbo` (baseline)** | macOS 13+ (Metal) | Pending local hardware run | Pending local hardware run | Pending local hardware run | External harness |
+| Runtime Dimension | Komma Verified Guarantee | Local Device Timing Status |
+| :--- | :--- | :--- |
+| **Windows 11 (Vulkan 1.2+)** | ~30 MB idle / <200 MB active RAM; auto-unload | Real-device RTF & 10s latency runs tracked on Windows Vulkan reference hardware |
+| **macOS 13+ (Apple Metal)** | ~30 MB idle / <200 MB active RAM; auto-unload | Real-device RTF & 10s latency runs tracked on Apple Silicon Metal reference hardware |
+| **Linux (Vulkan UI + CPU)** | ~30 MB idle / <200 MB active RAM; auto-unload | Real-device RTF & 10s latency runs tracked on Linux x64/ARM64 CPU profile |
 
 ## Parakeet TDT 0.6B v3 vs. Cohere Transcribe 2.0 Nano
 
-When you set up Komma for system-wide voice typing or local meeting notes, your primary choice is between **Parakeet TDT 0.6B v3** and the **Cohere Transcribe 2.0 Nano** family.
+When you set up Komma for system-wide voice typing or local meeting notes—for example as a [software engineer](/use-cases/engineers), [journalist](/use-cases/journalists), or [clinician](/use-cases/doctors)—your primary choice is between **Parakeet TDT 0.6B v3** and the **Cohere Transcribe 2.0 Nano** family. If you are comparing local model ecosystems across desktop tools, see [Komma vs MacWhisper](/vs/macwhisper) as well.
 
 ### When to pick Parakeet TDT 0.6B v3 (710 MB)
 
