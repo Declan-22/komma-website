@@ -1,4 +1,4 @@
-import { KOMMA_SPECS } from '../data/kommaSpecs.ts';
+import { KOMMA_SPECS, PLATFORM_MANIFEST } from '../data/kommaSpecs.ts';
 import type {
 	ComparisonCard,
 	ComparisonLink,
@@ -19,14 +19,12 @@ export const VS_HUB_FAQS: FaqItem[] = [
 	{
 		id: 'no-meeting-bots',
 		question: 'How does Komma record meetings without joining calls as a bot?',
-		answer:
-			'Komma captures your microphone and system audio directly through native OS audio APIs (WASAPI on Windows and Core Audio on macOS). It works silently alongside Zoom, Google Meet, Microsoft Teams, Discord, lectures, and in-person meetings without adding a bot participant.'
+		answer: `Komma captures your microphone and system audio directly through native OS audio APIs (${PLATFORM_MANIFEST.audioBackends}). It works silently alongside Zoom, Google Meet, Microsoft Teams, Discord, lectures, and in-person meetings without adding a bot participant.`
 	},
 	{
 		id: 'trial-and-devices',
 		question: 'Can I test Komma before switching from my current tool?',
-		answer:
-			'Yes. Komma includes a 7-day free trial with no account and no credit card required. When you buy a $39 license, it covers up to 2 personal computers across Windows and macOS and includes 1 year of updates, with perpetual use of your version.'
+		answer: `Yes. Komma includes a 7-day free trial with no account and no credit card required. When you buy a $39 license, it covers up to 2 personal computers across ${PLATFORM_MANIFEST.summary} and includes 1 year of updates, with perpetual use of your version.`
 	},
 	{
 		id: 'both-modes',
@@ -49,16 +47,14 @@ export const COMPARISONS: ComparisonPage[] = [
 		cardSummary:
 			'0 KB cloud upload and zero meeting bots for $39 one-time instead of recurring monthly cloud transcription seats.',
 		metaTitle: 'Komma vs Otter.ai: Offline, Bot-Free Alternative | Komma',
-		metaDescription:
-			'Compare Komma vs Otter.ai on pricing ($39 one-time vs subscription), privacy (0 KB cloud upload), bot-free capture, offline mode, and Windows & macOS support.',
+		metaDescription: `Compare Komma vs Otter.ai on pricing ($39 one-time vs subscription), privacy (0 KB cloud upload), bot-free capture, offline mode, and ${PLATFORM_MANIFEST.shortSummary} support.`,
 		ogDescription:
 			'See how Komma’s $39 one-time offline desktop app compares to Otter.ai on privacy, meeting bots, pricing, and system-wide voice typing.',
 		ogImage: 'https://komma.so/og/vs/otter-ai.png',
 		summaryPoints: [
 			{
 				title: 'Zero bots in your calls',
-				description:
-					'OtterPilot joins calls as a visible participant. Komma captures microphone and system audio natively through WASAPI on Windows and Core Audio on macOS, so no bot ever joins Zoom, Meet, Teams, or Discord.'
+				description: `OtterPilot joins calls as a visible participant. Komma captures microphone and system audio natively through ${PLATFORM_MANIFEST.audioBackends}, so no bot ever joins Zoom, Meet, Teams, or Discord.`
 			},
 			{
 				title: '0 KB uploaded to the cloud',
@@ -67,8 +63,7 @@ export const COMPARISONS: ComparisonPage[] = [
 			},
 			{
 				title: '$39 one-time vs monthly seat fees',
-				description:
-					'Instead of paying per user every month with monthly minute caps, Komma is a $39 one-time purchase covering up to 2 personal computers across Windows and macOS with a 7-day free trial.'
+				description: `Instead of paying per user every month with monthly minute caps, Komma is a $39 one-time purchase covering up to 2 personal computers across ${PLATFORM_MANIFEST.summary} with a 7-day free trial.`
 			}
 		],
 		whenCompetitorFits:
@@ -127,8 +122,7 @@ export const COMPARISONS: ComparisonPage[] = [
 			{
 				id: 'otter-bot-free',
 				question: 'Does Komma join Zoom or Google Meet calls like OtterPilot?',
-				answer:
-					'No. Komma never joins your calls as a bot. It records microphone and system audio locally through Windows WASAPI or macOS Core Audio, so other participants are never interrupted by a recording bot.'
+				answer: `No. Komma never joins your calls as a bot. It records microphone and system audio locally through ${PLATFORM_MANIFEST.audioBackends}, so other participants are never interrupted by a recording bot.`
 			},
 			{
 				id: 'otter-minutes',
@@ -145,8 +139,7 @@ export const COMPARISONS: ComparisonPage[] = [
 			{
 				id: 'otter-try',
 				question: 'How can I compare Komma alongside Otter.ai on my own calls?',
-				answer:
-					'Download Komma for Windows or macOS to start the 7-day free trial with no account or credit card required. You can test both local meeting notes and system-wide voice typing immediately.'
+				answer: `Download Komma for ${PLATFORM_MANIFEST.summary} to start the 7-day free trial with no account or credit card required. You can test both local meeting notes and system-wide voice typing immediately.`
 			}
 		],
 		relatedComparisons: ['fireflies-ai', 'fathom', 'granola'],
@@ -159,13 +152,11 @@ export const COMPARISONS: ComparisonPage[] = [
 		categoryLabel: 'Meeting Notes',
 		verifiedAt: VERIFIED_DATE,
 		headline: 'Komma vs Fireflies.ai',
-		subtitle:
-			'An offline-first, bot-free desktop app for Windows and macOS compared against Fireflies.ai’s cloud bot and subscription storage model.',
+		subtitle: `An offline-first, bot-free desktop app for ${PLATFORM_MANIFEST.summary} compared against Fireflies.ai’s cloud bot and subscription storage model.`,
 		cardSummary:
 			'Skip the Fred bot and recurring cloud seats with native local capture, on-device diarization, and $39 one-time ownership.',
 		metaTitle: 'Komma vs Fireflies.ai: No-Bot Local Meeting Notes | Komma',
-		metaDescription:
-			'Compare Komma vs Fireflies.ai: $39 one-time vs monthly subscription, 0 KB cloud upload vs cloud storage, no Fred meeting bot, and local Windows & macOS models.',
+		metaDescription: `Compare Komma vs Fireflies.ai: $39 one-time vs monthly subscription, 0 KB cloud upload vs cloud storage, no Fred meeting bot, and local ${PLATFORM_MANIFEST.shortSummary} models.`,
 		ogDescription:
 			'Compare Komma’s offline-first Rust desktop app against Fireflies.ai on meeting bots, privacy, pricing, and local AI notes.',
 		ogImage: 'https://komma.so/og/vs/fireflies-ai.png',
@@ -253,9 +244,8 @@ export const COMPARISONS: ComparisonPage[] = [
 			},
 			{
 				id: 'fireflies-platforms',
-				question: 'Can I use one Komma license on both Windows and macOS?',
-				answer:
-					'Yes. One $39 license covers up to 2 personal computers across Windows 10/11 (x64 & ARM64) and macOS 13+ (Apple Silicon & Intel).'
+				question: 'Can I use one Komma license across Windows, macOS, and Linux?',
+				answer: `Yes. One $39 license covers up to 2 personal computers across ${KOMMA_SPECS.platforms}.`
 			}
 		],
 		relatedComparisons: ['otter-ai', 'fathom', 'krisp'],
@@ -268,13 +258,10 @@ export const COMPARISONS: ComparisonPage[] = [
 		categoryLabel: 'Meeting Notes',
 		verifiedAt: VERIFIED_DATE,
 		headline: 'Komma vs Granola',
-		subtitle:
-			'Both tools skip meeting bots and turn rough notes into structured summaries. Here is how Komma’s 100% local, $39 one-time Windows & macOS app compares to Granola’s cloud AI notepad.',
-		cardSummary:
-			'Keep the bot-free rough-notes workflow while moving transcription and note synthesis 100% on-device for $39 one-time on Windows and macOS.',
+		subtitle: `Both tools skip meeting bots and turn rough notes into structured summaries. Here is how Komma’s 100% local, $39 one-time ${PLATFORM_MANIFEST.shortSummary} app compares to Granola’s cloud AI notepad.`,
+		cardSummary: `Keep the bot-free rough-notes workflow while moving transcription and note synthesis 100% on-device for $39 one-time on ${PLATFORM_MANIFEST.summary}.`,
 		metaTitle: 'Komma vs Granola: Local Offline AI Meeting Notes | Komma',
-		metaDescription:
-			'Compare Komma vs Granola: 100% local on-device AI vs cloud LLM processing, $39 one-time vs monthly subscription, Windows & macOS native Rust app, plus voice typing.',
+		metaDescription: `Compare Komma vs Granola: 100% local on-device AI vs cloud LLM processing, $39 one-time vs monthly subscription, ${PLATFORM_MANIFEST.shortSummary} native Rust app, plus voice typing.`,
 		ogDescription:
 			'Love bot-free meeting notes that build on your rough notes? Compare Komma’s local $39 desktop app with Granola.',
 		ogImage: 'https://komma.so/og/vs/granola.png',
@@ -285,9 +272,8 @@ export const COMPARISONS: ComparisonPage[] = [
 					'Just like Granola, Komma captures system audio with zero bots and synthesizes your rough notes with the transcript. Unlike Granola, Komma uploads 0 KB to cloud transcription or LLM APIs.'
 			},
 			{
-				title: 'Native Windows and macOS from day one',
-				description:
-					'Komma is built in Rust + GPUI for both Windows 10/11 (WASAPI + Vulkan) and macOS 13+ (Core Audio + Metal), idling around 30 MB of RAM instead of running Electron.'
+				title: `Native ${PLATFORM_MANIFEST.summary} from day one`,
+				description: `Komma is built in Rust + GPUI for ${KOMMA_SPECS.platforms} (${PLATFORM_MANIFEST.audioBackends}), idling around 30 MB of RAM instead of running Electron.`
 			},
 			{
 				title: 'Includes system-wide voice typing + $39 one-time pricing',
@@ -295,8 +281,7 @@ export const COMPARISONS: ComparisonPage[] = [
 					'Hold a shortcut to dictate into any desktop app, separate speakers locally with PyAnnote + WeSpeaker, and pay $39 once instead of an ongoing monthly subscription.'
 			}
 		],
-		whenCompetitorFits:
-			'Granola can suit teams that prefer cloud-hosted frontier LLM templates and collaborative cloud note sharing across an organization. Choose Komma if you need 0 KB cloud upload, offline operation, native Windows & macOS support, system-wide dictation, and a one-time $39 license.',
+		whenCompetitorFits: `Granola can suit teams that prefer cloud-hosted frontier LLM templates and collaborative cloud note sharing across an organization. Choose Komma if you need 0 KB cloud upload, offline operation, native ${PLATFORM_MANIFEST.shortSummary} support, system-wide dictation, and a one-time $39 license.`,
 		rows: [
 			{
 				feature: 'Pricing & billing',
@@ -486,21 +471,16 @@ export const COMPARISONS: ComparisonPage[] = [
 		categoryLabel: 'Voice Dictation',
 		verifiedAt: VERIFIED_DATE,
 		headline: 'Komma vs Superwhisper',
-		subtitle:
-			'Compare cross-platform Windows & macOS offline dictation and local AI meeting notes for $39 one-time against Superwhisper’s macOS-first dictation tool.',
-		cardSummary:
-			'Native Windows and macOS support, local meeting notes with speaker diarization, and $39 one-time pricing for up to 2 computers.',
-		metaTitle: 'Komma vs Superwhisper: Windows & macOS Offline Dictation + Notes | Komma',
-		metaDescription:
-			'Compare Komma vs Superwhisper: $39 one-time for 2 computers across Windows & macOS, built-in local AI meeting notes, live speaker diarization, and ~30 MB idle Rust app.',
-		ogDescription:
-			'Compare Komma vs Superwhisper on Windows & macOS support, local AI meeting notes, speaker diarization, and $39 one-time pricing.',
+		subtitle: `Compare cross-platform ${PLATFORM_MANIFEST.shortSummary} offline dictation and local AI meeting notes for $39 one-time against Superwhisper’s macOS-first dictation tool.`,
+		cardSummary: `Native ${PLATFORM_MANIFEST.summary} support, local meeting notes with speaker diarization, and $39 one-time pricing for up to 2 computers.`,
+		metaTitle: `Komma vs Superwhisper: ${PLATFORM_MANIFEST.shortSummary} Offline Dictation + Notes | Komma`,
+		metaDescription: `Compare Komma vs Superwhisper: $39 one-time for 2 computers across ${PLATFORM_MANIFEST.shortSummary}, built-in local AI meeting notes, live speaker diarization, and ~30 MB idle Rust app.`,
+		ogDescription: `Compare Komma vs Superwhisper on ${PLATFORM_MANIFEST.shortSummary} support, local AI meeting notes, speaker diarization, and $39 one-time pricing.`,
 		ogImage: 'https://komma.so/og/vs/superwhisper.png',
 		summaryPoints: [
 			{
-				title: 'Native Windows and macOS under one $39 license',
-				description:
-					'Komma runs natively in Rust + GPUI on Windows 10/11 (x64 & ARM64 with Vulkan) and macOS 13+ (Apple Silicon & Intel with Metal). One $39 license covers up to 2 personal computers across both platforms.'
+				title: `Native ${PLATFORM_MANIFEST.summary} under one $39 license`,
+				description: `Komma runs natively in Rust + GPUI on ${KOMMA_SPECS.platforms}. ${PLATFORM_MANIFEST.devicesSentence}`
 			},
 			{
 				title: 'Built-in local meeting notes & speaker diarization',
@@ -513,8 +493,7 @@ export const COMPARISONS: ComparisonPage[] = [
 					'Komma sits around 30 MB of RAM at idle, stays under 200 MB while transcribing or enhancing, and automatically unloads local models when idle.'
 			}
 		],
-		whenCompetitorFits:
-			'Superwhisper is a strong choice for Apple-only users who want deep macOS/iOS custom prompt modes and bring-your-own cloud API keys. Choose Komma if you want both Windows and macOS support, built-in local meeting notes with speaker diarization, and straightforward $39 one-time pricing.',
+		whenCompetitorFits: `Superwhisper is a strong choice for Apple-only users who want deep macOS/iOS custom prompt modes and bring-your-own cloud API keys. Choose Komma if you want ${PLATFORM_MANIFEST.summary} support, built-in local meeting notes with speaker diarization, and straightforward $39 one-time pricing.`,
 		rows: [
 			{
 				feature: 'Pricing & billing',
@@ -568,9 +547,8 @@ export const COMPARISONS: ComparisonPage[] = [
 		faqs: [
 			{
 				id: 'superwhisper-windows',
-				question: 'Does Komma run natively on Windows as well as macOS?',
-				answer:
-					'Yes. Komma runs natively on Windows 10 and 11 (x64 and ARM64) with WASAPI audio capture and Vulkan GPU acceleration, and on macOS 13+ (Apple Silicon and Intel) with Core Audio and Metal.'
+				question: 'Does Komma run natively on Windows, macOS, and Linux?',
+				answer: `Yes. Komma runs natively on ${KOMMA_SPECS.platforms}, with ${PLATFORM_MANIFEST.audioBackends} and ${PLATFORM_MANIFEST.gpuBackends}.`
 			},
 			{
 				id: 'superwhisper-models',
@@ -595,21 +573,16 @@ export const COMPARISONS: ComparisonPage[] = [
 		categoryLabel: 'Voice Dictation',
 		verifiedAt: NEW_VERIFIED_DATE,
 		headline: 'Komma vs MacWhisper',
-		subtitle:
-			'Compare cross-platform Windows & macOS offline voice typing and live local meeting notes for $39 one-time against MacWhisper’s macOS-only transcription utility.',
-		cardSummary:
-			'Native Windows and macOS support, live speaker diarization, and cited rough-note synthesis in one ~30 MB idle Rust app.',
-		metaTitle: 'Komma vs MacWhisper: Windows & macOS Local Dictation + Notes | Komma',
-		metaDescription:
-			'Compare Komma vs MacWhisper on Windows & macOS support, live speaker diarization, bot-free meeting notes, local Parakeet & Cohere models, and $39 one-time pricing.',
-		ogDescription:
-			'Need local speech-to-text on both Windows and macOS plus live meeting notes with speaker diarization? Compare Komma vs MacWhisper.',
+		subtitle: `Compare cross-platform ${PLATFORM_MANIFEST.shortSummary} offline voice typing and live local meeting notes for $39 one-time against MacWhisper’s macOS-only transcription utility.`,
+		cardSummary: `Native ${PLATFORM_MANIFEST.summary} support, live speaker diarization, and cited rough-note synthesis in one ~30 MB idle Rust app.`,
+		metaTitle: `Komma vs MacWhisper: ${PLATFORM_MANIFEST.shortSummary} Local Dictation + Notes | Komma`,
+		metaDescription: `Compare Komma vs MacWhisper on ${PLATFORM_MANIFEST.shortSummary} support, live speaker diarization, bot-free meeting notes, local Parakeet & Cohere models, and $39 one-time pricing.`,
+		ogDescription: `Need local speech-to-text across ${PLATFORM_MANIFEST.summary} plus live meeting notes with speaker diarization? Compare Komma vs MacWhisper.`,
 		ogImage: 'https://komma.so/og/vs/macwhisper.png',
 		summaryPoints: [
 			{
-				title: 'Native Windows and macOS under one $39 license',
-				description:
-					'MacWhisper is built exclusively for macOS. Komma runs natively in Rust + GPUI on both Windows 10/11 (x64 & ARM64 with Vulkan) and macOS 13+ (Apple Silicon & Intel with Metal), covering up to 2 personal computers on one $39 license.'
+				title: `Native ${PLATFORM_MANIFEST.summary} under one $39 license`,
+				description: `MacWhisper is built exclusively for macOS. Komma runs natively in Rust + GPUI on ${KOMMA_SPECS.platforms}, covering up to 2 personal computers on one $39 license.`
 			},
 			{
 				title: 'Complete local meeting notes workflow, not just file transcription',
@@ -622,8 +595,7 @@ export const COMPARISONS: ComparisonPage[] = [
 					'Komma ships Parakeet TDT 0.6B v3 (710 MB), Cohere Transcribe 2.0 Nano (504 MB), and Nano Lite (367 MB), idling around 30 MB of RAM and automatically unloading models once finished.'
 			}
 		],
-		whenCompetitorFits:
-			'MacWhisper is a strong macOS utility if your primary workflow is batch-transcribing pre-recorded audio/video files or podcasts on a Mac with Whisper variants and subtitle exports. Choose Komma if you want both Windows and macOS support, fast system-wide dictation, live speaker diarization, and cited local meeting notes.',
+		whenCompetitorFits: `MacWhisper is a strong macOS utility if your primary workflow is batch-transcribing pre-recorded audio/video files or podcasts on a Mac with Whisper variants and subtitle exports. Choose Komma if you want ${PLATFORM_MANIFEST.summary} support, fast system-wide dictation, live speaker diarization, and cited local meeting notes.`,
 		rows: [
 			{
 				feature: 'Pricing & billing',
@@ -677,9 +649,8 @@ export const COMPARISONS: ComparisonPage[] = [
 		faqs: [
 			{
 				id: 'macwhisper-windows',
-				question: 'Does Komma work on Windows as well as macOS?',
-				answer:
-					'Yes. One $39 Komma license covers up to 2 personal computers across Windows 10/11 (x64 & ARM64 with Vulkan) and macOS 13+ (Apple Silicon & Intel with Metal).'
+				question: 'Does Komma work on Windows and Linux as well as macOS?',
+				answer: `Yes. One $39 Komma license covers up to 2 personal computers across ${KOMMA_SPECS.platforms}.`
 			},
 			{
 				id: 'macwhisper-llm',
@@ -787,20 +758,18 @@ export const COMPARISONS: ComparisonPage[] = [
 			{
 				id: 'krisp-driver',
 				question: 'Does Komma require installing a virtual microphone driver like Krisp?',
-				answer:
-					'No. Komma captures your microphone and system audio directly through native OS APIs (WASAPI on Windows and Core Audio on macOS) without altering your default call audio routing.'
+				answer: `No. Komma captures your microphone and system audio directly through native OS APIs (${PLATFORM_MANIFEST.audioBackends}) without altering your default call audio routing.`
 			},
 			{
 				id: 'krisp-cloud',
 				question: 'Does Komma sync meeting transcripts to a web dashboard?',
 				answer:
-					'No. Komma uploads 0 KB to the cloud. Every transcript, voiceprint, and enhanced note stays inside your local application data directory protected by FileVault or BitLocker.'
+					'No. Komma uploads 0 KB to the cloud. Every transcript, voiceprint, and enhanced note stays inside your local application data directory protected by FileVault, BitLocker, or Linux LUKS.'
 			},
 			{
 				id: 'krisp-pricing',
 				question: 'Can I use Komma on both my work and personal computer?',
-				answer:
-					'Yes. One $39 license covers up to 2 personal computers across Windows 10/11 and macOS 13+.'
+				answer: `Yes. One $39 license covers up to 2 personal computers across ${PLATFORM_MANIFEST.summary}.`
 			}
 		],
 		relatedComparisons: ['granola', 'fathom', 'otter-ai'],
@@ -818,16 +787,14 @@ export const COMPARISONS: ComparisonPage[] = [
 		cardSummary:
 			'Capture Zoom, Meet, Teams, and in-person meetings locally with zero bots, 0 KB cloud upload, and no monthly team seats.',
 		metaTitle: 'Komma vs Fathom: Bot-Free, Offline Local Alternative | Komma',
-		metaDescription:
-			'Compare Komma vs Fathom on meeting bots, 0 KB cloud upload, offline operation, system-wide voice typing, Windows & macOS native performance, and $39 one-time pricing.',
+		metaDescription: `Compare Komma vs Fathom on meeting bots, 0 KB cloud upload, offline operation, system-wide voice typing, ${PLATFORM_MANIFEST.shortSummary} native performance, and $39 one-time pricing.`,
 		ogDescription:
 			'Want private meeting notes without a Fathom bot joining every call or uploading recordings to the cloud? Compare Komma vs Fathom.',
 		ogImage: 'https://komma.so/og/vs/fathom.png',
 		summaryPoints: [
 			{
 				title: 'Zero recording bots in client or internal calls',
-				description:
-					'Fathom joins Zoom, Google Meet, and Microsoft Teams calls as a visible bot participant. Komma captures audio natively through Windows WASAPI and macOS Core Audio, working silently alongside any call app or in-person conversation.'
+				description: `Fathom joins Zoom, Google Meet, and Microsoft Teams calls as a visible bot participant. Komma captures audio natively through ${PLATFORM_MANIFEST.audioBackends}, working silently alongside any call app or in-person conversation.`
 			},
 			{
 				title: '0 KB uploaded to external servers',
@@ -896,8 +863,7 @@ export const COMPARISONS: ComparisonPage[] = [
 			{
 				id: 'fathom-bot',
 				question: 'Will Komma ever appear in the Zoom or Teams participant list like Fathom?',
-				answer:
-					'No. Komma never joins your call as a participant. It captures microphone and system audio locally through native Windows WASAPI and macOS Core Audio APIs.'
+				answer: `No. Komma never joins your call as a participant. It captures microphone and system audio locally through native ${PLATFORM_MANIFEST.audioBackends}.`
 			},
 			{
 				id: 'fathom-inperson',
@@ -945,8 +911,7 @@ export const COMPARISONS: ComparisonPage[] = [
 			},
 			{
 				title: '$39 one-time instead of per-member monthly AI seats',
-				description:
-					'Instead of paying ongoing monthly workspace + AI seat fees, Komma is a $39 one-time purchase covering up to 2 personal computers across Windows and macOS.'
+				description: `Instead of paying ongoing monthly workspace + AI seat fees, Komma is a $39 one-time purchase covering up to 2 personal computers across ${PLATFORM_MANIFEST.summary}.`
 			}
 		],
 		whenCompetitorFits:
@@ -1031,21 +996,17 @@ export const COMPARISONS: ComparisonPage[] = [
 		categoryLabel: 'Voice Dictation',
 		verifiedAt: NEW_VERIFIED_DATE,
 		headline: 'Komma vs Apple Dictation & Voice Memos',
-		subtitle:
-			'Compare Komma’s cross-platform Windows & macOS voice typing and local AI meeting notes against macOS’s built-in Apple Dictation and Voice Memos.',
-		cardSummary:
-			'Upgrade from basic built-in dictation to multi-model local ASR, custom replacements, Windows + macOS support, and bot-free meeting notes.',
+		subtitle: `Compare Komma’s cross-platform ${PLATFORM_MANIFEST.shortSummary} voice typing and local AI meeting notes against macOS’s built-in Apple Dictation and Voice Memos.`,
+		cardSummary: `Upgrade from basic built-in dictation to multi-model local ASR, custom replacements, ${PLATFORM_MANIFEST.shortSummary} support, and bot-free meeting notes.`,
 		metaTitle: 'Komma vs Apple Dictation & Voice Memos: Pro Offline Upgrade | Komma',
-		metaDescription:
-			'Compare Komma vs Apple Dictation & Voice Memos: Windows & macOS support, Parakeet & Cohere local models, custom replacements, bot-free system audio meeting notes, and speaker diarization.',
+		metaDescription: `Compare Komma vs Apple Dictation & Voice Memos: ${PLATFORM_MANIFEST.shortSummary} support, Parakeet & Cohere local models, custom replacements, bot-free system audio meeting notes, and speaker diarization.`,
 		ogDescription:
 			'Outgrowing macOS Apple Dictation and Voice Memos? Compare Komma’s $39 cross-platform offline dictation and local meeting notes.',
 		ogImage: 'https://komma.so/og/vs/apple-dictation.png',
 		summaryPoints: [
 			{
-				title: 'Works identically on Windows and macOS',
-				description:
-					'Apple Dictation and Voice Memos are locked to Apple devices. Komma runs natively on both Windows 10/11 (Vulkan) and macOS 13+ (Metal) under a single $39 license for up to 2 personal computers.'
+				title: `Works identically on ${PLATFORM_MANIFEST.summary}`,
+				description: `Apple Dictation and Voice Memos are locked to Apple devices. Komma runs natively on ${KOMMA_SPECS.platforms} under a single $39 license for up to 2 personal computers.`
 			},
 			{
 				title: 'Full meeting notes: system audio, diarization & cited summaries',
@@ -1058,8 +1019,7 @@ export const COMPARISONS: ComparisonPage[] = [
 					'Choose between Parakeet TDT 0.6B v3 (710 MB), Cohere Transcribe 2.0 Nano (504 MB), and Nano Lite (367 MB), backed by searchable local dictation history, clipboard fallback, and custom text replacements.'
 			}
 		],
-		whenCompetitorFits:
-			'Apple Dictation and Voice Memos are already built into macOS and iOS at no extra cost and work well for occasional short phrases or quick solo voice reminders on Apple devices. Choose Komma if you dictate daily across Windows and macOS, need custom replacements and searchable history, or want bot-free local AI meeting notes.',
+		whenCompetitorFits: `Apple Dictation and Voice Memos are already built into macOS and iOS at no extra cost and work well for occasional short phrases or quick solo voice reminders on Apple devices. Choose Komma if you dictate daily across ${PLATFORM_MANIFEST.summary}, need custom replacements and searchable history, or want bot-free local AI meeting notes.`,
 		rows: [
 			{
 				feature: 'Pricing & billing',
@@ -1114,14 +1074,12 @@ export const COMPARISONS: ComparisonPage[] = [
 			{
 				id: 'apple-why-upgrade',
 				question: 'Why pay $39 for Komma when macOS already includes Apple Dictation?',
-				answer:
-					'Komma replaces both basic dictation and a separate meeting recorder: you get modern local ASR models (Parakeet TDT 0.6B v3 and Cohere Transcribe 2.0 Nano), custom text replacements, searchable dictation history, native system-audio meeting capture, live speaker diarization, cited local summaries, and Windows + macOS parity.'
+				answer: `Komma replaces both basic dictation and a separate meeting recorder: you get modern local ASR models (Parakeet TDT 0.6B v3 and Cohere Transcribe 2.0 Nano), custom text replacements, searchable dictation history, native system-audio meeting capture, live speaker diarization, cited local summaries, and ${PLATFORM_MANIFEST.shortSummary} parity.`
 			},
 			{
-				id: 'apple-intel',
-				question: 'Does Komma work on older Intel Macs as well as Apple Silicon?',
-				answer:
-					'Yes. Komma supports macOS 13 Ventura or later on both Apple Silicon and Intel Macs, plus Windows 10/11 (x64 and ARM64), with automatic CPU fallback when needed.'
+				id: 'apple-platforms',
+				question: 'Which Macs and desktop operating systems does Komma support?',
+				answer: `Komma runs natively on ${KOMMA_SPECS.platforms}. On macOS, Komma requires Apple Silicon (M1 or newer) running macOS 13 Ventura or later.`
 			},
 			{
 				id: 'apple-trial',
@@ -1158,8 +1116,7 @@ export const COMPARISONS: ComparisonPage[] = [
 			},
 			{
 				title: 'No meeting bots and full offline support',
-				description:
-					'Komma captures microphone and system audio natively via Windows WASAPI and macOS Core Audio with zero call bots, and works completely offline on flights, in-person sessions, or air-gapped machines.'
+				description: `Komma captures microphone and system audio natively via ${PLATFORM_MANIFEST.audioBackends} with zero call bots, and works completely offline on flights, in-person sessions, or air-gapped machines.`
 			},
 			{
 				title: '$39 one-time + system-wide voice typing',

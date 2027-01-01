@@ -33,7 +33,7 @@ function buildReceiptEmailHtml(params: {
     <tr>
       <td style="padding:38px 38px 32px;">
         <p style="margin:0 0 32px;font-size:13px;line-height:1.6;color:#6e6e68;">
-          Thank you for supporting independent, offline-first software. Your license covers up to 2 personal computers across Windows and macOS.
+          Thank you for supporting independent, offline-first software. Your license covers up to 2 personal computers across Windows, macOS, and Linux.
         </p>
 
         <h1 style="margin:0 0 26px;font-family:Georgia,'Times New Roman',serif;font-size:32px;font-weight:400;line-height:1.08;letter-spacing:-0.025em;color:#141413;">

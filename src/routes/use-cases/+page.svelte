@@ -34,7 +34,7 @@
 	/>
 	<meta
 		property="og:description"
-		content="Role-specific workflows for private offline voice typing and bot-free local AI meeting notes on Windows and macOS."
+		content="Role-specific workflows for private offline voice typing and bot-free local AI meeting notes on Windows, macOS, and Linux."
 	/>
 	<meta
 		name="twitter:title"
@@ -42,7 +42,7 @@
 	/>
 	<meta
 		name="twitter:description"
-		content="Role-specific workflows for private offline voice typing and bot-free local AI meeting notes on Windows and macOS."
+		content="Role-specific workflows for private offline voice typing and bot-free local AI meeting notes on Windows, macOS, and Linux."
 	/>
 	<svelte:element this={'script'} type="application/ld+json">{jsonLd}</svelte:element>
 </svelte:head>
@@ -63,8 +63,8 @@
 				<section class="doc-section" aria-labelledby="roles-heading">
 					<h2 id="roles-heading" class="section-title">Workflows by profession</h2>
 					<p class="section-desc">
-						Every workflow runs natively on Windows 10/11 and macOS 13+ with a 7-day free trial and
-						no account required.
+						Every workflow runs natively on Windows 10/11, macOS 13+ (Apple Silicon), and Linux with
+						a 7-day free trial and no account required.
 					</p>
 
 					<ul class="index-list">

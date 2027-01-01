@@ -25,6 +25,7 @@ Because Komma captures audio at the operating system level, it works uniformly a
 | :--- | :--- | :--- |
 | **Audio capture (Windows)** | Native **WASAPI** microphone + system audio capture | Stays on device (0 KB uploaded) |
 | **Audio capture (macOS)** | Native **Core Audio** microphone + system audio capture | Stays on device (0 KB uploaded) |
+| **Audio capture (Linux)** | Native **ALSA / PipeWire** microphone + system audio capture | Stays on device (0 KB uploaded) |
 | **Speech recognition** | Parakeet TDT 0.6B v3 (710 MB), Cohere Transcribe 2.0 Nano (504 MB), or Nano Lite (367 MB) | Local Vulkan / Metal / CPU inference |
 | **Speaker diarization** | PyAnnote Segmentation 3.0 + WeSpeaker ResNet34-LM (32 MB, ONNX Runtime) | Local voiceprints stored in user profile |
 | **Note synthesis** | Komma Brief 1.7B (1.85 GB) or Komma Jot 0.6B (400 MB) | Structured notes + verbatim transcript citations |
@@ -52,7 +53,7 @@ Native capture does not require broad, always-on surveillance:
 - **Strict recording scope:** Microphone and system audio permissions are used strictly while you actively hold your voice-typing shortcut or run a note transcription.
 - **Scoped input simulation:** Accessibility permissions are used solely to paste dictated text into your currently focused application when using system-wide voice typing.
 - **Read-only calendar sync:** Subscribe to `.ics` feeds from Google Calendar, Apple Calendar, or Outlook to keep meeting titles organized, and export `.ics` events directly from your notes.
-- **One-time ownership:** Komma is a **$39 USD one-time purchase** covering up to 2 personal computers across Windows and macOS (including 1 year of updates, and you keep using your version forever), with no monthly subscription or per-minute cloud fees.
+- **One-time ownership:** Komma is a **$39 USD one-time purchase** covering up to 2 personal computers across Windows, macOS, and Linux (including 1 year of updates, and you keep using your version forever), with no monthly subscription or per-minute cloud fees.
 
 ## Try bot-free local notes on your next call
 

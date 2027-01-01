@@ -1,4 +1,5 @@
 import { isSuccessRoutePath } from '#lib/analytics/gtm.ts';
+import { PLATFORM_MANIFEST } from '#lib/data/kommaSpecs.ts';
 
 export const SITE_ORIGIN = 'https://komma.so';
 export const ORGANIZATION_ID = `${SITE_ORIGIN}/#organization`;
@@ -17,7 +18,7 @@ export const ORGANIZATION_LOGO: ImageObjectSchema = {
 	url: ORGANIZATION_LOGO_URL
 };
 
-export const SOFTWARE_OPERATING_SYSTEM = 'Windows 10, Windows 11, macOS 13+';
+export const SOFTWARE_OPERATING_SYSTEM = PLATFORM_MANIFEST.operatingSystemSchema;
 
 export const SOFTWARE_FEATURE_LIST: readonly string[] = [
 	'System-wide offline voice typing',
@@ -270,7 +271,7 @@ export function buildSoftwareApplication(
 		downloadUrl: `${SITE_ORIGIN}/download`,
 		description:
 			options.description ??
-			'Offline dictation and local AI meeting notes for Windows and macOS. Dictate into any app, separate speakers locally, and synthesize rough notes with verbatim citations with 0 KB uploaded to the cloud.',
+			`Offline dictation and local AI meeting notes for ${PLATFORM_MANIFEST.summary}. Dictate into any app, separate speakers locally, and synthesize rough notes with verbatim citations with 0 KB uploaded to the cloud.`,
 		publisher: { '@id': ORGANIZATION_ID },
 		featureList: [...SOFTWARE_FEATURE_LIST],
 		offers: offer

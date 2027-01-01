@@ -1,9 +1,11 @@
+import { RELEASES_BASE_URL, RELEASE_VERSION } from './kommaSpecs.ts';
+
 export type DesktopOs = 'macos' | 'windows' | 'linux';
 
 /** Flip to `true` once your first release is live on Cloudflare R2 (`releases.komma.so`). */
 export const DOWNLOADS_LIVE = true;
 
-export const RELEASES_BASE_URL = 'https://releases.komma.so';
+export { RELEASES_BASE_URL, RELEASE_VERSION };
 
 export const DOWNLOAD_URLS = {
 	macosArm64: '/api/download/macos-arm64',

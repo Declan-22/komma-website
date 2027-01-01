@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { PLATFORM_MANIFEST } from '#lib/data/kommaSpecs.ts';
+
 	let { standalone = false }: { standalone?: boolean } = $props();
 
 	type FeatureIcon = 'voice' | 'notes' | 'diarization' | 'calendar' | 'platform' | 'updates';
@@ -8,7 +10,7 @@
 		{ label: 'Unlimited local meeting notes', icon: 'notes' },
 		{ label: 'Live speaker diarization & memory', icon: 'diarization' },
 		{ label: 'Calendar feed sync & .ics export', icon: 'calendar' },
-		{ label: 'Native Windows & macOS app', icon: 'platform' },
+		{ label: `Native ${PLATFORM_MANIFEST.shortSummary} app`, icon: 'platform' },
 		{ label: '1 year of updates, yours forever', icon: 'updates' }
 	];
 </script>
@@ -48,9 +50,9 @@
 					</span>
 				</div>
 				<div class="pitch-point">
-					<span class="pitch-title">Windows &amp; macOS included</span>
+					<span class="pitch-title">{PLATFORM_MANIFEST.shortSummary} included</span>
 					<span class="pitch-desc">
-						One license covers up to 2 personal computers across both Windows and macOS.
+						{PLATFORM_MANIFEST.devicesSentence}
 					</span>
 				</div>
 			</div>

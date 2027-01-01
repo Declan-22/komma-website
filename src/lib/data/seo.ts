@@ -1,4 +1,5 @@
 import type { BlogPostSummary } from './blogFormat.ts';
+import { PLATFORM_MANIFEST } from './kommaSpecs.ts';
 import {
 	ORGANIZATION_ID,
 	ORGANIZATION_LOGO,
@@ -93,7 +94,7 @@ export function buildModelsStructuredData() {
 				'@type': 'TechArticle',
 				headline: 'Komma Local AI Models',
 				description:
-					'On-device speech recognition, speaker diarization, and note enhancement models supported by Komma on Windows and macOS.',
+					`On-device speech recognition, speaker diarization, and note enhancement models supported by Komma on ${PLATFORM_MANIFEST.summary}.`,
 				url: canonicalUrl,
 				mainEntityOfPage: {
 					'@type': 'WebPage',

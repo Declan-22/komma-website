@@ -28,17 +28,17 @@
 	<title>Komma | Offline Voice Typing &amp; Local AI Meeting Notes</title>
 	<meta
 		name="description"
-		content="Speak to type. Record to remember. Komma is an offline-first Windows and macOS desktop app for system-wide voice typing, local meeting notes, live speaker diarization, and calendar sync. $39 one-time with a 7-day free trial."
+		content="Speak to type. Record to remember. Komma is an offline-first Windows, macOS, and Linux desktop app for system-wide voice typing, local meeting notes, live speaker diarization, and calendar sync. $39 one-time with a 7-day free trial."
 	/>
 	<meta property="og:title" content="Komma | Offline Voice Typing & Local AI Meeting Notes" />
 	<meta
 		property="og:description"
-		content="Dictate directly into any app or record conversations locally with zero cloud uploads and no meeting bots. $39 one-time for Windows and macOS."
+		content="Dictate directly into any app or record conversations locally with zero cloud uploads and no meeting bots. $39 one-time for Windows, macOS, and Linux."
 	/>
 	<meta name="twitter:title" content="Komma | Offline Voice Typing & Local AI Meeting Notes" />
 	<meta
 		name="twitter:description"
-		content="Dictate directly into any app or record conversations locally with zero cloud uploads and no meeting bots. $39 one-time for Windows and macOS."
+		content="Dictate directly into any app or record conversations locally with zero cloud uploads and no meeting bots. $39 one-time for Windows, macOS, and Linux."
 	/>
 	<svelte:element this={'script'} type="application/ld+json">{homeStructuredData}</svelte:element>
 </svelte:head>

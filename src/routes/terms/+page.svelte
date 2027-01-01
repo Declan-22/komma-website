@@ -1,5 +1,6 @@
 <script lang="ts">
 	import LegalPage from '#lib/components/LegalPage.svelte';
+	import { PLATFORM_MANIFEST } from '#lib/data/kommaSpecs.ts';
 </script>
 
 <LegalPage
@@ -14,7 +15,7 @@
 			<ul>
 				<li>
 					<strong>Grant of License:</strong> We grant you a personal, non-exclusive, non-transferable,
-					revocable license to install and use Komma on compatible Windows and macOS devices in
+					revocable license to install and use Komma on compatible {PLATFORM_MANIFEST.summary} devices in
 					accordance with your plan or license tier.
 				</li>
 				<li>
