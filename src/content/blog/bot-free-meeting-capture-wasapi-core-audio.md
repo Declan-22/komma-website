@@ -13,7 +13,7 @@ draft: false
 ogImage: "/og/blog/bot-free-meeting-capture-wasapi-core-audio.png"
 ---
 
-Cloud meeting recorders usually work by injecting a virtual participant bot into your Zoom, Google Meet, or Microsoft Teams call. That bot announces itself to every attendee, streams raw audio to third-party cloud servers, and breaks down completely during in-person conversations, lectures, or air-gapped calls.
+Cloud meeting recorders (like [Otter.ai](/vs/otter-ai) or [Fireflies.ai](/vs/fireflies-ai)) usually work by injecting a virtual participant bot into your Zoom, Google Meet, or Microsoft Teams call. That bot announces itself to every attendee, streams raw audio to third-party cloud servers, and breaks down completely during in-person conversations, lectures, or air-gapped calls.
 
 Komma captures meetings without ever joining a call as a bot. Instead, it taps directly into native operating system audio APIs and runs the entire transcription, diarization, and note-synthesis pipeline locally on your computer.
 
@@ -39,7 +39,7 @@ Komma runs **PyAnnote Segmentation 3.0 + WeSpeaker ResNet34-LM** (32 MB via ONNX
 
 ## Rough notes synthesized with verbatim citations
 
-During a meeting, you still want to jot down quick bullet points, decisions, and follow-ups in your own words. Komma combines your rough notes with the local diarized transcript using a fine-tuned on-device model:
+During a meeting, you still want to jot down quick bullet points, decisions, and follow-ups in your own words—similar to the rough-notes workflow compared in [Komma vs Granola](/vs/granola), but executed 100% locally. Komma combines your rough notes with the local diarized transcript using a fine-tuned on-device model:
 
 - **Komma Brief 1.7B (1.85 GB):** Fine-tuned for longer, multi-topic meetings where structured detail matters.
 - **Komma Jot 0.6B (400 MB):** Built for fast local note enhancement and lower-memory machines.
@@ -57,4 +57,4 @@ Native capture does not require broad, always-on surveillance:
 
 ## Try bot-free local notes on your next call
 
-Inspect the on-device models powering Komma on the [Models](/models) page, see how Komma compares with cloud recorders on [Comparisons](/vs), or [download Komma](/download) to start a 7-day free trial with no account and no credit card required.
+Inspect the on-device models powering Komma on the [Models](/models) page, see how [lawyers](/use-cases/lawyers) and [founders](/use-cases/founders) run bot-free local workflows, compare Komma against browser extensions like [Tactiq](/vs/tactiq) on [Comparisons](/vs), or [download Komma](/download) to start a 7-day free trial with no account and no credit card required.

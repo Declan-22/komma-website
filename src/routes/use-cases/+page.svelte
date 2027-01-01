@@ -11,11 +11,22 @@
 		{ name: 'Use Cases', href: '/use-cases' }
 	];
 
+	function formatList(items: string[]): string {
+		if (items.length <= 1) return items[0] ?? '';
+		if (items.length === 2) return `${items[0]} and ${items[1]}`;
+		return `${items.slice(0, -1).join(', ')}, and ${items[items.length - 1]}`;
+	}
+
+	let roleList = $derived(data.useCases.map((u) => u.role));
+
+	let hubDescription = $derived(
+		`See how ${formatList(roleList)} use Komma for 100% local voice typing and bot-free AI meeting notes with 0 KB cloud upload on Windows, macOS, and Linux.`
+	);
+
 	let jsonLd = $derived(
 		buildPageStructuredData(breadcrumbs, data.faqs, {
 			name: 'Use Cases | Offline Voice Typing & Local Meeting Notes by Role | Komma',
-			description:
-				'See how lawyers, doctors, software engineers, journalists, and researchers use Komma for 100% local voice typing and bot-free AI meeting notes with 0 KB cloud upload.',
+			description: hubDescription,
 			pathname: '/use-cases',
 			pageType: 'CollectionPage'
 		})
@@ -24,10 +35,7 @@
 
 <svelte:head>
 	<title>Use Cases | Offline Voice Typing &amp; Local Meeting Notes by Role | Komma</title>
-	<meta
-		name="description"
-		content="See how lawyers, doctors, software engineers, journalists, and researchers use Komma for 100% local voice typing and bot-free AI meeting notes with 0 KB cloud upload."
-	/>
+	<meta name="description" content={hubDescription} />
 	<meta
 		property="og:title"
 		content="Use Cases | Offline Voice Typing & Local Meeting Notes by Role | Komma"

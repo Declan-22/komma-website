@@ -74,7 +74,7 @@ export const SECURITY_SECTIONS: readonly SecuritySection[] = [
 					{
 						label: 'OS-Level Encryption',
 						description:
-							"Notes, transcripts, and speaker embeddings are stored only inside your local user profile directory and inherit your system's full-disk encryption (such as macOS FileVault or Windows BitLocker)."
+							"Notes, transcripts, and speaker embeddings are stored only inside your local user profile directory and inherit your system's full-disk encryption (such as macOS FileVault, Windows BitLocker, or Linux LUKS)."
 					},
 					{
 						label: 'User Access Controls',

@@ -57,6 +57,6 @@ Even with strong neural embeddings, audio quality shapes diarization accuracy:
 
 ## Keeping voiceprints strictly on-device
 
-Voice embeddings are biometric data. When diarization runs in the cloud, your team's and clients' voice signatures live on someone else's servers. Running PyAnnote + WeSpeaker locally ensures every voiceprint stays on your own computer, where you can rename or delete it at any time.
+Voice embeddings are biometric data. When diarization runs in the cloud—as in tools compared in [Komma vs Otter.ai](/vs/otter-ai) or [Komma vs Fathom](/vs/fathom)—your team's and clients' voice signatures live on someone else's servers. Running PyAnnote + WeSpeaker locally ensures every voiceprint stays on your own computer, where [academic & UX researchers](/use-cases/researchers), [journalists](/use-cases/journalists), and [therapists](/use-cases/therapists) can rename or delete it at any time.
 
 You can see the exact diarization and transcription models Komma ships on our [Models page](/models), or read how Komma keeps its entire native runtime near 30 MB at idle in [Built in Rust and GPUI](/blog/rust-gpui-30mb-idle-memory-architecture).

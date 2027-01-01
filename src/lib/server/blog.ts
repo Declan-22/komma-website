@@ -1,10 +1,11 @@
 import { Marked, type Tokens } from 'marked';
 import { parse as parseYaml } from 'yaml';
-import type {
-	BlogFrontmatter,
-	BlogPost,
-	BlogPostSummary,
-	BlogTocItem
+import {
+	rankRelatedPosts,
+	type BlogFrontmatter,
+	type BlogPost,
+	type BlogPostSummary,
+	type BlogTocItem
 } from '../data/blogFormat.js';
 
 export type { BlogFrontmatter, BlogPost, BlogPostSummary, BlogTocItem };
@@ -283,8 +284,5 @@ export function getPublishedPostBySlug(slug: string): BlogPost | undefined {
 }
 
 export function getRelatedPosts(currentSlug: string, limit = 2): BlogPostSummary[] {
-	return getPublishedPosts()
-		.filter((post) => post.slug !== currentSlug)
-		.slice(0, limit)
-		.map(toPostSummary);
+	return rankRelatedPosts(getPublishedPosts(), currentSlug, limit).map(toPostSummary);
 }

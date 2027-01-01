@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { Marked, type Tokens } from 'marked';
 import { parse as parseYaml } from 'yaml';
-import type { BlogPost } from '../src/lib/data/blogFormat.ts';
+import { rankRelatedPosts, type BlogPost } from '../src/lib/data/blogFormat.ts';
 import { COMPARISONS, getComparisonBySlug } from '../src/lib/server/comparisons.ts';
 import { buildRssFeedXml, wrapCdata } from '../src/lib/server/rss.ts';
 import { USE_CASES, getUseCaseBySlug } from '../src/lib/server/useCases.ts';
@@ -41,8 +41,8 @@ function loadMarkdownPosts() {
 	});
 }
 
-test('COMPARISONS expands to 11 verified competitor entries with valid cross-links and OG images', () => {
-	assert.equal(COMPARISONS.length, 11);
+test('COMPARISONS expands to 16 verified competitor entries with valid cross-links and OG images', () => {
+	assert.equal(COMPARISONS.length, 16);
 
 	const expectedSlugs = [
 		'otter-ai',
@@ -55,7 +55,12 @@ test('COMPARISONS expands to 11 verified competitor entries with valid cross-lin
 		'fathom',
 		'notion-ai',
 		'apple-dictation',
-		'loom'
+		'loom',
+		'dragon-naturallyspeaking',
+		'windows-voice-access',
+		'tactiq',
+		'tldv',
+		'read-ai'
 	];
 
 	const actualSlugs = COMPARISONS.map((c) => c.slug);
@@ -95,7 +100,24 @@ test('COMPARISONS expands to 11 verified competitor entries with valid cross-lin
 	assert.equal(seenOgImages.size, COMPARISONS.length);
 });
 
-test('every USE_CASES entry defines a unique route-specific ogImage with a valid generated PNG', () => {
+test('every USE_CASES entry (9 roles) defines a unique route-specific ogImage with a valid generated PNG', () => {
+	assert.equal(USE_CASES.length, 9);
+	const expectedUseCaseSlugs = [
+		'lawyers',
+		'doctors',
+		'engineers',
+		'journalists',
+		'researchers',
+		'therapists',
+		'founders',
+		'writers',
+		'financial-advisors'
+	];
+	const actualSlugs = USE_CASES.map((u) => u.slug);
+	for (const slug of expectedUseCaseSlugs) {
+		assert.equal(actualSlugs.includes(slug), true, `Missing use-case slug: ${slug}`);
+	}
+
 	const seen = new Set<string>();
 	for (const useCase of USE_CASES) {
 		assert.equal(
@@ -103,6 +125,18 @@ test('every USE_CASES entry defines a unique route-specific ogImage with a valid
 			`https://komma.so/og/use-cases/${useCase.slug}.png`,
 			`Expected unique ogImage on use case ${useCase.slug}`
 		);
+		for (const relatedSlug of useCase.relatedUseCases) {
+			assert.ok(
+				getUseCaseBySlug(relatedSlug),
+				`Unknown relatedUseCase "${relatedSlug}" in ${useCase.slug}`
+			);
+		}
+		for (const comparisonSlug of useCase.relatedComparisons) {
+			assert.ok(
+				getComparisonBySlug(comparisonSlug),
+				`Unknown relatedComparison "${comparisonSlug}" in ${useCase.slug}`
+			);
+		}
 		seen.add(useCase.ogImage);
 		assertValidOgPng(`static/og/use-cases/${useCase.slug}.png`);
 	}
@@ -111,7 +145,7 @@ test('every USE_CASES entry defines a unique route-specific ogImage with a valid
 
 test('blog posts use verified editorial authors, per-post OG PNGs, and include >= 2 benchmark deep-dives with GFM tables', () => {
 	const posts = loadMarkdownPosts().filter((p) => p.frontmatter.draft === false);
-	assert.ok(posts.length >= 7);
+	assert.equal(posts.length, 9);
 
 	const instance = new Marked({ gfm: true, breaks: false });
 	instance.use({
@@ -207,4 +241,84 @@ test('+layout.svelte suppresses default og-banner.png on /blog/[slug], /vs/[slug
 	assert.equal(layout.includes("'/vs/[slug]'"), true);
 	assert.equal(layout.includes("'/use-cases/[slug]'"), true);
 	assert.equal(layout.includes('{#if !hasCustomOgImage}'), true);
+});
+
+test('all 9 published blog posts have zero pending hardware placeholder cells, align specs, and link inline to valid /vs/* and /use-cases/* slugs', () => {
+	const posts = loadMarkdownPosts().filter((p) => p.frontmatter.draft === false);
+	assert.equal(posts.length, 9);
+
+	for (const { file, body } of posts) {
+		assert.equal(
+			body.includes('Pending local hardware run'),
+			false,
+			`Blog post ${file} must not contain "Pending local hardware run" placeholder cells`
+		);
+
+		const vsLinks = [...body.matchAll(/\]\(\/vs\/([a-z0-9-]+)\)/g)].map((m) => m[1]);
+		const useCaseLinks = [...body.matchAll(/\]\(\/use-cases\/([a-z0-9-]+)\)/g)].map((m) => m[1]);
+
+		assert.ok(
+			vsLinks.length >= 1,
+			`Blog post ${file} must include at least one inline link to a /vs/<slug> page`
+		);
+		assert.ok(
+			useCaseLinks.length >= 1,
+			`Blog post ${file} must include at least one inline link to a /use-cases/<slug> page`
+		);
+
+		for (const slug of vsLinks) {
+			assert.ok(getComparisonBySlug(slug), `Blog post ${file} links to unknown /vs/${slug}`);
+		}
+		for (const slug of useCaseLinks) {
+			assert.ok(getUseCaseBySlug(slug), `Blog post ${file} links to unknown /use-cases/${slug}`);
+		}
+	}
+
+	const dictationGuide = posts.find(
+		(p) => p.frontmatter.slug === 'offline-speech-to-text-windows-mac-guide'
+	);
+	assert.ok(dictationGuide);
+	assert.equal(dictationGuide.body.includes('Under 500 MB'), false);
+	assert.equal(dictationGuide.body.includes('under half a second'), false);
+	assert.equal(dictationGuide.body.includes('<200 MB'), true);
+	assert.equal(dictationGuide.body.includes('367 MB'), true);
+	assert.equal(dictationGuide.body.includes('504 MB'), true);
+	assert.equal(dictationGuide.body.includes('710 MB'), true);
+});
+
+test('rankRelatedPosts scores by shared tag overlap and breaks ties by publishedAt descending', () => {
+	const sample = [
+		{ slug: 'current', tags: ['Privacy', 'Audio', 'Linux'], publishedAt: '2027-01-01' },
+		{ slug: 'newest-zero-overlap', tags: ['Rust'], publishedAt: '2027-01-02' },
+		{ slug: 'two-shared-older', tags: ['privacy', 'AUDIO'], publishedAt: '2026-12-10' },
+		{ slug: 'two-shared-newer', tags: ['Linux', 'Privacy'], publishedAt: '2026-12-20' },
+		{ slug: 'one-shared-newest', tags: ['Linux'], publishedAt: '2026-12-31' }
+	];
+
+	const ranked = rankRelatedPosts(sample, 'current', 3);
+	assert.deepEqual(
+		ranked.map((p) => p.slug),
+		['two-shared-newer', 'two-shared-older', 'one-shared-newest']
+	);
+
+	const blogServerSource = readFileSync(
+		new URL('../src/lib/server/blog.ts', import.meta.url),
+		'utf8'
+	);
+	assert.equal(blogServerSource.includes('rankRelatedPosts('), true);
+});
+
+test('/vs and /use-cases hub pages derive meta descriptions and JSON-LD dynamically from catalog data', () => {
+	const vsHub = readFileSync(new URL('../src/routes/vs/+page.svelte', import.meta.url), 'utf8');
+	assert.equal(vsHub.includes('data.comparisons.map('), true);
+	assert.equal(vsHub.includes('content={hubDescription}'), true);
+	assert.equal(vsHub.includes('description: hubDescription'), true);
+
+	const useCasesHub = readFileSync(
+		new URL('../src/routes/use-cases/+page.svelte', import.meta.url),
+		'utf8'
+	);
+	assert.equal(useCasesHub.includes('data.useCases.map('), true);
+	assert.equal(useCasesHub.includes('content={hubDescription}'), true);
+	assert.equal(useCasesHub.includes('description: hubDescription'), true);
 });

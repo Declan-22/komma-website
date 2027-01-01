@@ -13,7 +13,7 @@ draft: false
 ogImage: "/og/blog/record-zoom-teams-meet-without-bot.png"
 ---
 
-Nothing changes the tone of a candid conversation faster than an uninvited bot joining the call. Whether it is a client discovery call, a sensitive 1:1, a clinical consultation, or a legal discussion, having `"OtterPilot"` or `"Fireflies Notetaker"` sit in the participant list creates friction and often gets blocked by the host's organization.
+Nothing changes the tone of a candid conversation faster than an uninvited bot joining the call. Whether it is a client discovery call for [financial advisors](/use-cases/financial-advisors), a sensitive 1:1, a clinical consultation for [therapists](/use-cases/therapists), or a privileged discussion for [lawyers](/use-cases/lawyers), having `"OtterPilot"`, `"Fireflies Notetaker"`, `"tl;dv"`, or `"Read Assistant"` sit in the participant list creates friction and often gets blocked by the host's organization—see our breakdowns of [Komma vs Otter.ai](/vs/otter-ai), [Komma vs Fireflies.ai](/vs/fireflies-ai), [Komma vs tl;dv](/vs/tldv), and [Komma vs Read.ai](/vs/read-ai).
 
 Fortunately, you do not need a cloud bot to record and transcribe Zoom, Google Meet, Microsoft Teams, or Discord calls. Windows, macOS, and Linux all expose native operating-system audio APIs that capture meetings cleanly on your own device.
 
@@ -42,7 +42,7 @@ Because your microphone and your computer's output stream are captured on separa
 
 ## Bot-free does not automatically mean private
 
-One important distinction: skipping the meeting bot only hides the recorder from the call UI. Several popular "bot-free" desktop notetakers still stream your captured audio or full transcripts to cloud LLM providers for processing.
+One important distinction: skipping the meeting bot only hides the recorder from the call UI. Several popular "bot-free" desktop notetakers (such as [Granola](/vs/granola) or [Krisp](/vs/krisp)) still stream your captured audio or full transcripts to cloud LLM providers for processing.
 
 If confidentiality matters for your work, check two things:
 

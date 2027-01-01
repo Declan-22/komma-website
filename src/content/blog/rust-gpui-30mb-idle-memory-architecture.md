@@ -13,13 +13,13 @@ draft: false
 ogImage: "/og/blog/rust-gpui-30mb-idle-memory-architecture.png"
 ---
 
-Voice typing and meeting note tools live in the background all day. If an app consumes hundreds of megabytes of memory just waiting for a keyboard shortcut, developers, writers, and researchers quickly quit it—especially when an IDE, browser, and video call are already competing for RAM.
+Voice typing and meeting note tools live in the background all day. If an app consumes hundreds of megabytes of memory just waiting for a keyboard shortcut, [software engineers](/use-cases/engineers), [writers](/use-cases/writers), and [researchers](/use-cases/researchers) quickly quit it—especially when an IDE, browser, and video call are already competing for RAM.
 
 That constraint shaped Komma's core engineering decision: build a native desktop application in **Rust** with **GPUI**, rather than wrapping a web app inside Electron.
 
 ## The cost of background desktop apps
 
-Most modern dictation and meeting-note desktop apps bundle a full Chromium browser and Node.js runtime. Even before any speech recognition happens, that runtime carries memory overhead, increases the local attack surface, and slows down cold starts.
+Most modern dictation and meeting-note desktop apps—including Electron workspaces compared in [Komma vs Notion AI](/vs/notion-ai) or cloud clients compared in [Komma vs Wispr Flow](/vs/wispr-flow)—bundle a full Chromium browser and Node.js runtime. Even before any speech recognition happens, that runtime carries memory overhead, increases the local attack surface, and slows down cold starts.
 
 Komma takes a different approach:
 
