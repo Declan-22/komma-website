@@ -2,6 +2,7 @@
 	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
 	import PageFaq from '#lib/components/PageFaq.svelte';
 	import { buildPageStructuredData, type BreadcrumbItem } from '#lib/data/seo.js';
+	import { buildItemList } from '#lib/seo/structuredData.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -35,7 +36,13 @@
 			name: 'Comparisons | Komma vs Cloud Dictation & Meeting Note Tools',
 			description: hubDescription,
 			pathname: '/vs',
-			pageType: 'CollectionPage'
+			pageType: 'CollectionPage',
+			mainEntity: buildItemList(
+				data.comparisons.map((item) => ({
+					name: item.headline,
+					href: `/vs/${item.slug}`
+				}))
+			)
 		})
 	);
 </script>

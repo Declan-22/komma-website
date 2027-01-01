@@ -10,8 +10,9 @@
 	} from '#lib/data/downloads.ts';
 	import { SYSTEM_REQUIREMENTS } from '#lib/data/kommaSpecs.ts';
 	import {
+		SOFTWARE_ID,
 		buildBreadcrumbList,
-		buildSoftwareApplication,
+		buildWebPage,
 		serializeJsonLd
 	} from '#lib/seo/structuredData.js';
 
@@ -69,10 +70,12 @@
 	const jsonLd = serializeJsonLd({
 		'@context': 'https://schema.org',
 		'@graph': [
-			buildSoftwareApplication({
-				softwareVersion: VERSION,
+			buildWebPage({
+				name: 'Download | Komma',
 				description:
-					'Download Komma for Windows, macOS, and Linux. Offline voice typing, local meeting notes, live speaker diarization, and calendar sync with a 7-day free trial.'
+					'Download Komma for Windows, macOS, and Linux. Offline voice typing, local meeting notes, live speaker diarization, and calendar sync with a 7-day free trial.',
+				pathname: '/download',
+				about: { '@id': SOFTWARE_ID }
 			}),
 			buildBreadcrumbList([
 				{ name: 'Home', href: '/' },

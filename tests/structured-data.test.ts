@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
+import { parse as parseYaml } from 'yaml';
+import type { BlogPostSummary } from '../src/lib/data/blogFormat.ts';
 import {
 	HOME_FAQ_ITEMS,
 	HOME_FAQ_PRIVACY_SECURITY_SUFFIX,
@@ -29,6 +31,7 @@ import {
 	buildCollectionPage,
 	buildContactPage,
 	buildFaqPage,
+	buildItemList,
 	buildOrganization,
 	buildSiteGraph,
 	buildSoftwareApplication,
@@ -38,6 +41,8 @@ import {
 	normalizeSiteUrl,
 	serializeJsonLd
 } from '../src/lib/seo/structuredData.ts';
+import { COMPARISONS } from '../src/lib/server/comparisons.ts';
+import { USE_CASES } from '../src/lib/server/useCases.ts';
 
 test('static/komma-logo.png exists and matches src/lib/assets/komma-logo.png', () => {
 	const staticLogo = new URL('../static/komma-logo.png', import.meta.url);
@@ -65,10 +70,14 @@ test('normalizeSiteUrl strips trailing slashes except for root path', () => {
 	assert.equal(normalizeSiteUrl('terms/'), `${SITE_ORIGIN}/terms`);
 });
 
-test('buildSiteGraph links Organization and WebSite with @id and public brand mark logo', () => {
+test('buildSiteGraph links Organization, WebSite, and SoftwareApplication with @id, Discord sameAs, and default softwareVersion', () => {
 	const graph = buildSiteGraph();
 	assert.equal(graph['@context'], 'https://schema.org');
-	assert.equal(graph['@graph'].length, 2);
+	assert.equal(graph['@graph'].length, 3);
+	assert.deepEqual(
+		graph['@graph'].map((node) => node['@type']),
+		['Organization', 'WebSite', 'SoftwareApplication']
+	);
 
 	const org = buildOrganization();
 	assert.equal(org['@type'], 'Organization');
@@ -79,14 +88,19 @@ test('buildSiteGraph links Organization and WebSite with @id and public brand ma
 		url: ORGANIZATION_LOGO_URL
 	});
 	assert.equal(org.logo.url, 'https://komma.so/komma-logo.png');
+	assert.deepEqual(org.sameAs, ['https://x.com/komma_so', 'https://discord.gg/4KpVJ7TFXc']);
 
 	const website = buildWebSite();
 	assert.equal(website['@type'], 'WebSite');
 	assert.equal(website['@id'], WEBSITE_ID);
 	assert.deepEqual(website.publisher, { '@id': ORGANIZATION_ID });
+
+	const software = graph['@graph'][2];
+	assert.equal(software['@id'], SOFTWARE_ID);
+	assert.equal(software.softwareVersion, RELEASE_VERSION);
 });
 
-test('buildSoftwareApplication uses consistent @id, operatingSystem, publisher, featureList, and supports route overrides', () => {
+test('buildSoftwareApplication uses consistent @id, operatingSystem, publisher, featureList, default softwareVersion, and supports route overrides', () => {
 	const base = buildSoftwareApplication();
 	assert.equal(base['@type'], 'SoftwareApplication');
 	assert.equal(base['@id'], SOFTWARE_ID);
@@ -97,15 +111,38 @@ test('buildSoftwareApplication uses consistent @id, operatingSystem, publisher, 
 	assert.deepEqual(base.publisher, { '@id': ORGANIZATION_ID });
 	assert.deepEqual(base.featureList, [...SOFTWARE_FEATURE_LIST]);
 	assert.ok(base.featureList.length > 0);
-	assert.equal(base.softwareVersion, undefined);
+	assert.equal(base.softwareVersion, RELEASE_VERSION);
 
-	const download = buildSoftwareApplication({
-		softwareVersion: RELEASE_VERSION,
+	const custom = buildSoftwareApplication({
+		softwareVersion: '0.2.0',
 		offers: { description: 'Custom offer description' }
 	});
-	assert.equal(download.softwareVersion, RELEASE_VERSION);
-	assert.equal(download.offers.price, '39');
-	assert.equal(download.offers.description, 'Custom offer description');
+	assert.equal(custom.softwareVersion, '0.2.0');
+	assert.equal(custom.offers.price, '39');
+	assert.equal(custom.offers.description, 'Custom offer description');
+});
+
+test('buildItemList produces Schema.org ItemList with numberOfItems and normalized 1-based ListItem URLs', () => {
+	const list = buildItemList([
+		{ name: 'Komma vs Otter.ai', href: '/vs/otter/' },
+		{ name: 'Komma vs Granola', href: '/vs/granola' }
+	]);
+	assert.equal(list['@type'], 'ItemList');
+	assert.equal(list.numberOfItems, 2);
+	assert.deepEqual(list.itemListElement, [
+		{
+			'@type': 'ListItem',
+			position: 1,
+			name: 'Komma vs Otter.ai',
+			url: 'https://komma.so/vs/otter'
+		},
+		{
+			'@type': 'ListItem',
+			position: 2,
+			name: 'Komma vs Granola',
+			url: 'https://komma.so/vs/granola'
+		}
+	]);
 });
 
 test('buildBreadcrumbList normalizes breadcrumb URLs without trailing slashes', () => {
@@ -219,19 +256,21 @@ test('getHomeFaqStructuredDataEntries matches HOME_FAQ_ITEMS and appends plain-t
 	);
 });
 
-test('buildPageStructuredData links WebPage and CollectionPage nodes to WEBSITE_ID and SOFTWARE_ID and omits empty FAQPage', () => {
+test('buildPageStructuredData links WebPage and CollectionPage nodes to WEBSITE_ID and SOFTWARE_ID, forwards mainEntity, and omits empty FAQPage', () => {
 	const breadcrumbs = [
 		{ name: 'Home', href: '/' },
 		{ name: 'Comparisons', href: '/vs' }
 	];
 	const faqs = [{ id: 'f1', question: 'Is Komma offline?', answer: 'Yes, 100% local.' }];
+	const mainEntity = buildItemList([{ name: 'Komma vs Otter.ai', href: '/vs/otter' }]);
 
 	const collectionGraph = JSON.parse(
 		buildPageStructuredData(breadcrumbs, faqs, {
 			name: 'Comparisons | Komma',
 			description: 'Compare Komma with cloud tools.',
 			pathname: '/vs',
-			pageType: 'CollectionPage'
+			pageType: 'CollectionPage',
+			mainEntity
 		})
 	);
 	assert.deepEqual(
@@ -241,6 +280,7 @@ test('buildPageStructuredData links WebPage and CollectionPage nodes to WEBSITE_
 	assert.equal(collectionGraph['@graph'][0]['@id'], 'https://komma.so/vs#webpage');
 	assert.deepEqual(collectionGraph['@graph'][0].isPartOf, { '@id': WEBSITE_ID });
 	assert.deepEqual(collectionGraph['@graph'][0].about, { '@id': SOFTWARE_ID });
+	assert.deepEqual(collectionGraph['@graph'][0].mainEntity, mainEntity);
 
 	const webPageGraph = JSON.parse(
 		buildPageStructuredData(
@@ -263,40 +303,61 @@ test('buildPageStructuredData links WebPage and CollectionPage nodes to WEBSITE_
 	assert.deepEqual(webPageGraph['@graph'][0].about, { '@id': SOFTWARE_ID });
 });
 
-test('buildBlogPostStructuredData and buildBlogIndexStructuredData share Organization @id and ImageObject logo', () => {
-	const samplePost = {
+test('buildBlogPostStructuredData and buildBlogIndexStructuredData avoid #organization author collisions and emit BlogPosting metadata', () => {
+	const editorialPost: BlogPostSummary = {
 		slug: 'local-transcription-models',
 		title: 'Local Transcription Models',
 		description: 'Comparing local transcription models.',
 		publishedAt: '2026-12-22',
 		updatedAt: '2026-12-23',
-		author: 'Komma Team',
+		author: 'Komma ML & Benchmarks Editorial',
 		tags: ['local-ai', 'transcription'],
+		draft: false,
 		ogImage: SITE_OG_IMAGE_URL,
 		readingTimeMinutes: 5,
-		readingTimeLabel: '5 min read'
+		readingTimeLabel: '5 min read',
+		wordCount: 1120
+	};
+	const kommaAuthoredPost: BlogPostSummary = {
+		...editorialPost,
+		slug: 'komma-release-notes',
+		title: 'Komma Release Notes',
+		author: 'Komma',
+		wordCount: 0
 	};
 	const breadcrumbs = [
 		{ name: 'Home', href: '/' },
 		{ name: 'Blog', href: '/blog' },
-		{ name: samplePost.title, href: `/blog/${samplePost.slug}` }
+		{ name: editorialPost.title, href: `/blog/${editorialPost.slug}` }
 	];
 
-	const postGraph = JSON.parse(buildBlogPostStructuredData(samplePost, breadcrumbs));
+	const postGraph = JSON.parse(buildBlogPostStructuredData(editorialPost, breadcrumbs));
 	const blogPosting = postGraph['@graph'][0];
 	assert.equal(blogPosting['@type'], 'BlogPosting');
 	assert.deepEqual(blogPosting.author, {
 		'@type': 'Organization',
-		'@id': ORGANIZATION_ID,
-		name: 'Komma Team',
-		url: SITE_ORIGIN
+		name: 'Komma ML & Benchmarks Editorial',
+		url: SITE_ORIGIN,
+		parentOrganization: { '@id': ORGANIZATION_ID }
 	});
-	assert.deepEqual(blogPosting.publisher.logo, ORGANIZATION_LOGO);
+	assert.equal('@id' in blogPosting.author, false);
+	assert.deepEqual(blogPosting.publisher, { '@id': ORGANIZATION_ID });
+	assert.deepEqual(blogPosting.isPartOf, { '@id': WEBSITE_ID });
+	assert.deepEqual(blogPosting.about, { '@id': SOFTWARE_ID });
+	assert.equal(blogPosting.wordCount, 1120);
 
-	const indexGraph = JSON.parse(buildBlogIndexStructuredData(breadcrumbs.slice(0, 2), [samplePost]));
+	const kommaPostGraph = JSON.parse(buildBlogPostStructuredData(kommaAuthoredPost, breadcrumbs));
+	const kommaPosting = kommaPostGraph['@graph'][0];
+	assert.deepEqual(kommaPosting.author, { '@id': ORGANIZATION_ID });
+	assert.equal('wordCount' in kommaPosting, false);
+
+	const indexGraph = JSON.parse(
+		buildBlogIndexStructuredData(breadcrumbs.slice(0, 2), [editorialPost, kommaAuthoredPost])
+	);
 	const blogNode = indexGraph['@graph'][0].mainEntity;
-	assert.deepEqual(blogNode.publisher.logo, ORGANIZATION_LOGO);
+	assert.deepEqual(blogNode.publisher, { '@id': ORGANIZATION_ID });
 	assert.deepEqual(blogNode.blogPost[0].author, blogPosting.author);
+	assert.deepEqual(blogNode.blogPost[1].author, { '@id': ORGANIZATION_ID });
 });
 
 test('buildModelsStructuredData emits complete TechArticle Rich Results fields and static/og-banner.png exists', () => {
@@ -324,5 +385,325 @@ test('buildModelsStructuredData emits complete TechArticle Rich Results fields a
 		'@type': 'WebPage',
 		'@id': 'https://komma.so/models'
 	});
-	assert.equal(article.about['@id'], SOFTWARE_ID);
+	assert.deepEqual(article.about, { '@id': SOFTWARE_ID });
+});
+
+const FRONTMATTER_REGEX = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/;
+
+function loadPublishedBlogPostsFromDisk(): BlogPostSummary[] {
+	const blogDir = new URL('../src/content/blog/', import.meta.url);
+	const files = readdirSync(blogDir).filter((file) => file.endsWith('.md'));
+
+	return files
+		.map((file): BlogPostSummary => {
+			const raw = readFileSync(new URL(file, blogDir), 'utf8');
+			const match = raw.match(FRONTMATTER_REGEX);
+			assert.ok(match, `Missing frontmatter in ${file}`);
+			const fm = parseYaml(match[1]) as Record<string, unknown>;
+			const plainText = match[2]
+				.replace(/```[\s\S]*?```/g, ' ')
+				.replace(/`[^`]*`/g, ' ')
+				.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+				.replace(/[#>*_~|-]+/g, ' ')
+				.trim();
+			const wordCount = plainText ? plainText.split(/\s+/).length : 0;
+			const readingTimeMinutes = Math.max(1, Math.ceil(wordCount / 220));
+
+			return {
+				title: String(fm.title),
+				slug: String(fm.slug),
+				description: String(fm.description),
+				publishedAt: String(fm.publishedAt),
+				updatedAt: String(fm.updatedAt),
+				author: String(fm.author),
+				tags: Array.isArray(fm.tags) ? fm.tags.map(String) : [],
+				draft: Boolean(fm.draft),
+				ogImage: fm.ogImage ? String(fm.ogImage) : SITE_OG_IMAGE_URL,
+				readingTimeMinutes,
+				readingTimeLabel: `${readingTimeMinutes} min read`,
+				wordCount
+			};
+		})
+		.filter((post) => !post.draft);
+}
+
+function assertMergedGraphIntegrity(routeLabel: string, routeGraphNodes: Array<Record<string, unknown>>) {
+	const siteNodes = buildSiteGraph()['@graph'];
+	const mergedNodes = [...siteNodes, ...routeGraphNodes];
+
+	const definedIds = new Set<string>();
+	const referencedHashIds = new Set<string>();
+	const namesById = new Map<string, Set<string>>();
+	let softwareDefinitionCount = 0;
+
+	function walk(value: unknown) {
+		if (Array.isArray(value)) {
+			for (const item of value) {
+				walk(item);
+			}
+			return;
+		}
+		if (!value || typeof value !== 'object') {
+			return;
+		}
+
+		const record = value as Record<string, unknown>;
+		const keys = Object.keys(record);
+		const id = typeof record['@id'] === 'string' ? record['@id'] : undefined;
+
+		if (id) {
+			const isPureRef = keys.length === 1 && keys[0] === '@id';
+			if (isPureRef) {
+				if (id.includes('#')) {
+					referencedHashIds.add(id);
+				}
+			} else {
+				definedIds.add(id);
+				if (id === SOFTWARE_ID && record['@type'] === 'SoftwareApplication') {
+					softwareDefinitionCount++;
+				}
+				if (typeof record.name === 'string') {
+					const seen = namesById.get(id) ?? new Set<string>();
+					seen.add(record.name);
+					namesById.set(id, seen);
+				}
+			}
+		}
+
+		for (const child of Object.values(record)) {
+			walk(child);
+		}
+	}
+
+	walk(mergedNodes);
+
+	for (const refId of referencedHashIds) {
+		assert.equal(
+			definedIds.has(refId),
+			true,
+			`Route ${routeLabel} has unresolved @id reference: ${refId}`
+		);
+	}
+
+	for (const [id, names] of namesById.entries()) {
+		assert.equal(
+			names.size,
+			1,
+			`Route ${routeLabel} has conflicting names for ${id}: ${[...names].join(', ')}`
+		);
+	}
+
+	assert.equal(
+		softwareDefinitionCount,
+		1,
+		`Route ${routeLabel} must define exactly one canonical ${SOFTWARE_ID} node, found ${softwareDefinitionCount}`
+	);
+}
+
+test('merged site + route JSON-LD graphs have zero unresolved # @id refs, zero name collisions, and complete metadata across all routes', () => {
+	const publishedPosts = loadPublishedBlogPostsFromDisk();
+	assert.ok(publishedPosts.length > 0);
+
+	// Verify site graph baseline fields
+	const siteGraph = buildSiteGraph()['@graph'];
+	const orgNode = siteGraph.find((node) => node['@id'] === ORGANIZATION_ID);
+	const softwareNode = siteGraph.find((node) => node['@id'] === SOFTWARE_ID);
+	assert.ok(orgNode);
+	assert.ok(softwareNode);
+	assert.equal(
+		(orgNode.sameAs as string[]).includes('https://discord.gg/4KpVJ7TFXc'),
+		true,
+		'Organization.sameAs must include Discord URL'
+	);
+	assert.equal(softwareNode.softwareVersion, RELEASE_VERSION);
+
+	// Verify /, /pricing, /download route templates do not emit duplicate SoftwareApplication nodes
+	for (const relPath of [
+		'../src/routes/+page.svelte',
+		'../src/routes/pricing/+page.svelte',
+		'../src/routes/download/+page.svelte'
+	]) {
+		const source = readFileSync(new URL(relPath, import.meta.url), 'utf8');
+		assert.equal(
+			source.includes('buildSoftwareApplication'),
+			false,
+			`${relPath} must not emit a duplicate buildSoftwareApplication() node alongside +layout.svelte`
+		);
+	}
+
+	// Home route
+	assertMergedGraphIntegrity('/', [
+		buildBreadcrumbList([{ name: 'Home', href: '/' }]) as unknown as Record<string, unknown>,
+		buildFaqPage(getHomeFaqStructuredDataEntries(HOME_FAQ_ITEMS)) as unknown as Record<string, unknown>
+	]);
+
+	// Pricing route
+	assertMergedGraphIntegrity('/pricing', [
+		buildWebPage({
+			name: 'Pricing | Komma',
+			description: 'Pricing overview',
+			pathname: '/pricing',
+			about: { '@id': SOFTWARE_ID }
+		}) as unknown as Record<string, unknown>,
+		buildBreadcrumbList([
+			{ name: 'Home', href: '/' },
+			{ name: 'Pricing', href: '/pricing' }
+		]) as unknown as Record<string, unknown>
+	]);
+
+	// Download route
+	assertMergedGraphIntegrity('/download', [
+		buildWebPage({
+			name: 'Download | Komma',
+			description: 'Download Komma',
+			pathname: '/download',
+			about: { '@id': SOFTWARE_ID }
+		}) as unknown as Record<string, unknown>,
+		buildBreadcrumbList([
+			{ name: 'Home', href: '/' },
+			{ name: 'Download', href: '/download' }
+		]) as unknown as Record<string, unknown>
+	]);
+
+	// Models route
+	assertMergedGraphIntegrity('/models', JSON.parse(buildModelsStructuredData())['@graph']);
+
+	// Support route
+	assertMergedGraphIntegrity(
+		'/support',
+		JSON.parse(
+			buildSupportStructuredData({
+				name: 'Support | Komma',
+				description: 'Support page',
+				pathname: '/support',
+				email: 'support@komma.so'
+			})
+		)['@graph']
+	);
+
+	// /vs hub and detail routes
+	const vsHubGraph = JSON.parse(
+		buildPageStructuredData(
+			[
+				{ name: 'Home', href: '/' },
+				{ name: 'Comparisons', href: '/vs' }
+			],
+			[],
+			{
+				name: 'Comparisons | Komma',
+				description: 'Compare Komma with cloud tools.',
+				pathname: '/vs',
+				pageType: 'CollectionPage',
+				mainEntity: buildItemList(
+					COMPARISONS.map((item) => ({
+						name: item.headline,
+						href: `/vs/${item.slug}`
+					}))
+				)
+			}
+		)
+	)['@graph'];
+	assertMergedGraphIntegrity('/vs', vsHubGraph);
+	assert.equal(vsHubGraph[0].mainEntity['@type'], 'ItemList');
+	assert.equal(vsHubGraph[0].mainEntity.numberOfItems, COMPARISONS.length);
+	assert.equal(vsHubGraph[0].mainEntity.itemListElement.length, COMPARISONS.length);
+
+	for (const item of COMPARISONS) {
+		const detailGraph = JSON.parse(
+			buildPageStructuredData(
+				[
+					{ name: 'Home', href: '/' },
+					{ name: 'Comparisons', href: '/vs' },
+					{ name: item.headline, href: `/vs/${item.slug}` }
+				],
+				[],
+				{
+					name: item.metaTitle,
+					description: item.metaDescription,
+					pathname: `/vs/${item.slug}`,
+					pageType: 'WebPage'
+				}
+			)
+		)['@graph'];
+		assertMergedGraphIntegrity(`/vs/${item.slug}`, detailGraph);
+	}
+
+	// /use-cases hub and detail routes
+	const useCasesHubGraph = JSON.parse(
+		buildPageStructuredData(
+			[
+				{ name: 'Home', href: '/' },
+				{ name: 'Use Cases', href: '/use-cases' }
+			],
+			[],
+			{
+				name: 'Use Cases | Komma',
+				description: 'Workflows by role.',
+				pathname: '/use-cases',
+				pageType: 'CollectionPage',
+				mainEntity: buildItemList(
+					USE_CASES.map((item) => ({
+						name: item.role,
+						href: `/use-cases/${item.slug}`
+					}))
+				)
+			}
+		)
+	)['@graph'];
+	assertMergedGraphIntegrity('/use-cases', useCasesHubGraph);
+	assert.equal(useCasesHubGraph[0].mainEntity['@type'], 'ItemList');
+	assert.equal(useCasesHubGraph[0].mainEntity.numberOfItems, USE_CASES.length);
+	assert.equal(useCasesHubGraph[0].mainEntity.itemListElement.length, USE_CASES.length);
+
+	for (const item of USE_CASES) {
+		const detailGraph = JSON.parse(
+			buildPageStructuredData(
+				[
+					{ name: 'Home', href: '/' },
+					{ name: 'Use Cases', href: '/use-cases' },
+					{ name: item.role, href: `/use-cases/${item.slug}` }
+				],
+				[],
+				{
+					name: item.metaTitle,
+					description: item.metaDescription,
+					pathname: `/use-cases/${item.slug}`,
+					pageType: 'WebPage'
+				}
+			)
+		)['@graph'];
+		assertMergedGraphIntegrity(`/use-cases/${item.slug}`, detailGraph);
+	}
+
+	// /blog index route with all real published posts
+	const blogIndexGraph = JSON.parse(
+		buildBlogIndexStructuredData(
+			[
+				{ name: 'Home', href: '/' },
+				{ name: 'Blog', href: '/blog' }
+			],
+			publishedPosts
+		)
+	)['@graph'];
+	assertMergedGraphIntegrity('/blog', blogIndexGraph);
+
+	// /blog/[slug] routes with all real published posts
+	for (const post of publishedPosts) {
+		const postGraph = JSON.parse(
+			buildBlogPostStructuredData(post, [
+				{ name: 'Home', href: '/' },
+				{ name: 'Blog', href: '/blog' },
+				{ name: post.title, href: `/blog/${post.slug}` }
+			])
+		)['@graph'];
+		assertMergedGraphIntegrity(`/blog/${post.slug}`, postGraph);
+
+		const posting = postGraph[0];
+		assert.deepEqual(posting.isPartOf, { '@id': WEBSITE_ID });
+		assert.deepEqual(posting.about, { '@id': SOFTWARE_ID });
+		assert.ok(
+			typeof posting.wordCount === 'number' && posting.wordCount > 0,
+			`Expected positive wordCount on /blog/${post.slug}`
+		);
+	}
 });

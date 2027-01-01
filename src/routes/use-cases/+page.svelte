@@ -2,6 +2,7 @@
 	import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
 	import PageFaq from '#lib/components/PageFaq.svelte';
 	import { buildPageStructuredData, type BreadcrumbItem } from '#lib/data/seo.js';
+	import { buildItemList } from '#lib/seo/structuredData.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -28,7 +29,13 @@
 			name: 'Use Cases | Offline Voice Typing & Local Meeting Notes by Role | Komma',
 			description: hubDescription,
 			pathname: '/use-cases',
-			pageType: 'CollectionPage'
+			pageType: 'CollectionPage',
+			mainEntity: buildItemList(
+				data.useCases.map((item) => ({
+					name: item.role,
+					href: `/use-cases/${item.slug}`
+				}))
+			)
 		})
 	);
 </script>
