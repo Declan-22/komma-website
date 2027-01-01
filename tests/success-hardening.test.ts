@@ -65,6 +65,11 @@ test('hooks.server.ts applies Cache-Control: no-store and Referrer-Policy: no-re
 			'no-referrer',
 			`referrer-policy for ${url}`
 		);
+		assert.equal(
+			response.headers.get('x-robots-tag'),
+			'noindex, nofollow',
+			`x-robots-tag for ${url}`
+		);
 	}
 });
 
@@ -78,6 +83,7 @@ test('hooks.server.ts applies security headers to immutable /success responses (
 	assert.equal(response.headers.get('location'), 'https://komma.so/success');
 	assert.equal(response.headers.get('cache-control'), 'no-store');
 	assert.equal(response.headers.get('referrer-policy'), 'no-referrer');
+	assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow');
 });
 
 test('hooks.server.ts does not alter Cache-Control or Referrer-Policy on non-success routes', async () => {
@@ -86,7 +92,8 @@ test('hooks.server.ts does not alter Cache-Control or Referrer-Policy on non-suc
 		'https://komma.so/pricing',
 		'https://komma.so/download',
 		'https://komma.so/blog/hello',
-		'https://komma.so/successful'
+		'https://komma.so/successful',
+		'https://komma.so/api-docs'
 	];
 
 	for (const url of otherUrls) {
@@ -108,6 +115,11 @@ test('hooks.server.ts does not alter Cache-Control or Referrer-Policy on non-suc
 			response.headers.get('referrer-policy'),
 			null,
 			`referrer-policy unchanged for ${url}`
+		);
+		assert.equal(
+			response.headers.get('x-robots-tag'),
+			null,
+			`x-robots-tag unchanged for ${url}`
 		);
 	}
 });
@@ -426,4 +438,72 @@ test('hooks.server.ts preserves streamed /success response bodies without buffer
 
 	const end = await reader.read();
 	assert.equal(end.done, true);
+});
+
+test('hooks.server.ts sets X-Robots-Tag: noindex, nofollow on /api/* normal, encoded, immutable, and rate-limited responses', async () => {
+	resetInMemoryRateLimiter();
+
+	const apiUrls = [
+		'https://komma.so/api/checkout',
+		'https://komma.so/api/download/macos',
+		'https://komma.so/%61pi/checkout',
+		'https://komma.so/api'
+	];
+
+	for (const url of apiUrls) {
+		const response = await runThroughHook(
+			url,
+			() => Response.json({ ok: true }),
+			{
+				headers: { 'cf-connecting-ip': '198.51.100.80' },
+				platform: { env: {} }
+			}
+		);
+		assert.equal(response.status, 200);
+		assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow', `x-robots-tag for ${url}`);
+	}
+
+	// Immutable redirect response on /api/* must also receive X-Robots-Tag.
+	const redirectRes = await runThroughHook(
+		'https://komma.so/api/download/macos',
+		() => Response.redirect('https://cdn.komma.so/komma.dmg', 302),
+		{
+			headers: { 'cf-connecting-ip': '198.51.100.81' },
+			platform: { env: {} }
+		}
+	);
+	assert.equal(redirectRes.status, 302);
+	assert.equal(redirectRes.headers.get('location'), 'https://cdn.komma.so/komma.dmg');
+	assert.equal(redirectRes.headers.get('x-robots-tag'), 'noindex, nofollow');
+
+	// Rate-limited 429 response on /api/checkout must also receive X-Robots-Tag.
+	const mockLimiter: RateLimiterLike = {
+		async limit() {
+			return { success: false };
+		}
+	};
+	const rateLimitedApi = await runThroughHook(
+		'https://komma.so/api/checkout',
+		() => Response.json({ ok: true }),
+		{
+			headers: { 'cf-connecting-ip': '198.51.100.82' },
+			platform: { env: { CHECKOUT_RATE_LIMITER: mockLimiter } },
+			routeId: '/api/checkout'
+		}
+	);
+	assert.equal(rateLimitedApi.status, 429);
+	assert.equal(rateLimitedApi.headers.get('x-robots-tag'), 'noindex, nofollow');
+
+	// Rate-limited 429 response on /success must also receive X-Robots-Tag.
+	const rateLimitedSuccess = await runThroughHook(
+		'https://komma.so/success',
+		() => new Response('ok', { status: 200 }),
+		{
+			headers: { 'cf-connecting-ip': '198.51.100.83' },
+			platform: { env: { SUCCESS_RATE_LIMITER: mockLimiter } },
+			routeId: '/success'
+		}
+	);
+	assert.equal(rateLimitedSuccess.status, 429);
+	assert.equal(rateLimitedSuccess.headers.get('x-robots-tag'), 'noindex, nofollow');
 });
