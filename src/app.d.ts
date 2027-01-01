@@ -46,6 +46,7 @@ declare global {
 				POLAR_ENVIRONMENT?: string;
 				POLAR_ORGANIZATION_ID?: string;
 				POLAR_WEBHOOK_SECRET?: string;
+				RESEND_API_KEY?: string;
 				KOMMA_TRIAL_SECRET?: string;
 				KOMMA_TRIALS?: CloudflareKV;
 				TRIAL_RATE_LIMITER?: CloudflareRateLimiter;
@@ -58,6 +59,9 @@ declare global {
 				CF_ANALYTICS_API_TOKEN?: string;
 				DOWNLOAD_ANALYTICS_DATASET?: string;
 				TRUSTED_PROXY_HOPS?: string;
+			};
+			ctx?: {
+				waitUntil(promise: Promise<unknown>): void;
 			};
 		}
 	}
