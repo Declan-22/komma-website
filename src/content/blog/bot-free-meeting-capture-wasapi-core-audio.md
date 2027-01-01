@@ -3,13 +3,14 @@ title: "Bot-Free Meeting Notes"
 slug: "bot-free-meeting-capture-wasapi-core-audio"
 description: "Native WASAPI and Core Audio capture with zero meeting bots."
 publishedAt: "2026-12-14"
-updatedAt: "2026-12-14"
-author: "Komma Team"
+updatedAt: "2026-12-31"
+author: "Komma Systems Engineering"
 tags:
   - "Meeting Notes"
   - "Privacy"
   - "Audio"
 draft: false
+ogImage: "/og/blog/bot-free-meeting-capture-wasapi-core-audio.png"
 ---
 
 Cloud meeting recorders usually work by injecting a virtual participant bot into your Zoom, Google Meet, or Microsoft Teams call. That bot announces itself to every attendee, streams raw audio to third-party cloud servers, and breaks down completely during in-person conversations, lectures, or air-gapped calls.

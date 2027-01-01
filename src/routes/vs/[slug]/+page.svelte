@@ -24,6 +24,11 @@
 			pageType: 'WebPage'
 		})
 	);
+
+	let ogImage = $derived(comparison.ogImage ?? 'https://komma.so/og-banner.png');
+	let isGeneratedOgCard = $derived(ogImage.includes('/og/'));
+	let ogImageWidth = $derived(isGeneratedOgCard ? '1200' : '1600');
+	let ogImageHeight = $derived(isGeneratedOgCard ? '630' : '840');
 </script>
 
 <svelte:head>
@@ -31,8 +36,16 @@
 	<meta name="description" content={comparison.metaDescription} />
 	<meta property="og:title" content={comparison.metaTitle} />
 	<meta property="og:description" content={comparison.ogDescription} />
+	<meta property="og:image" content={ogImage} />
+	<meta property="og:image:secure_url" content={ogImage} />
+	<meta property="og:image:type" content="image/png" />
+	<meta property="og:image:width" content={ogImageWidth} />
+	<meta property="og:image:height" content={ogImageHeight} />
+	<meta property="og:image:alt" content={comparison.headline} />
 	<meta name="twitter:title" content={comparison.metaTitle} />
 	<meta name="twitter:description" content={comparison.ogDescription} />
+	<meta name="twitter:image" content={ogImage} />
+	<meta name="twitter:image:alt" content={comparison.headline} />
 	<svelte:element this={'script'} type="application/ld+json">{jsonLd}</svelte:element>
 </svelte:head>
 

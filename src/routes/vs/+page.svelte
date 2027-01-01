@@ -20,7 +20,7 @@
 		buildPageStructuredData(breadcrumbs, data.faqs, {
 			name: 'Comparisons | Komma vs Cloud Dictation & Meeting Note Tools',
 			description:
-				"Compare Komma's $39 one-time offline desktop app for Windows and macOS against Otter.ai, Fireflies.ai, Granola, Wispr Flow, and Superwhisper. 0 KB cloud upload and zero meeting bots.",
+				"Compare Komma's $39 one-time offline desktop app for Windows and macOS against Otter.ai, Fireflies.ai, Granola, Krisp, Fathom, Notion AI, Loom, Wispr Flow, Superwhisper, MacWhisper, and Apple Dictation & Voice Memos. 0 KB cloud upload and zero meeting bots.",
 			pathname: '/vs',
 			pageType: 'CollectionPage'
 		})
@@ -31,7 +31,7 @@
 	<title>Comparisons | Komma vs Cloud Dictation &amp; Meeting Note Tools</title>
 	<meta
 		name="description"
-		content="Compare Komma's $39 one-time offline desktop app for Windows and macOS against Otter.ai, Fireflies.ai, Granola, Wispr Flow, and Superwhisper. 0 KB cloud upload and zero meeting bots."
+		content="Compare Komma's $39 one-time offline desktop app for Windows and macOS against Otter.ai, Fireflies.ai, Granola, Krisp, Fathom, Notion AI, Loom, Wispr Flow, Superwhisper, MacWhisper, and Apple Dictation & Voice Memos. 0 KB cloud upload and zero meeting bots."
 	/>
 	<meta property="og:title" content="Comparisons | Komma vs Cloud Dictation & Meeting Note Tools" />
 	<meta

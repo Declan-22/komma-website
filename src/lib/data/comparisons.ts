@@ -27,6 +27,7 @@ export interface ComparisonPage {
 	metaTitle: string;
 	metaDescription: string;
 	ogDescription: string;
+	ogImage?: string;
 	summaryPoints: ComparisonSummaryPoint[];
 	whenCompetitorFits: string;
 	rows: ComparisonRow[];

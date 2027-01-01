@@ -3,13 +3,14 @@ title: "Built in Rust and GPUI"
 slug: "rust-gpui-30mb-idle-memory-architecture"
 description: "How Komma stays around 30 MB at idle and runs 100% locally."
 publishedAt: "2026-12-18"
-updatedAt: "2026-12-18"
-author: "Komma Team"
+updatedAt: "2026-12-31"
+author: "Komma Systems Engineering"
 tags:
   - "Architecture"
   - "Rust"
   - "Performance"
 draft: false
+ogImage: "/og/blog/rust-gpui-30mb-idle-memory-architecture.png"
 ---
 
 Voice typing and meeting note tools live in the background all day. If an app consumes hundreds of megabytes of memory just waiting for a keyboard shortcut, developers, writers, and researchers quickly quit it—especially when an IDE, browser, and video call are already competing for RAM.

@@ -29,6 +29,7 @@ export interface UseCasePage {
 	metaTitle: string;
 	metaDescription: string;
 	ogDescription: string;
+	ogImage?: string;
 	privacyGuarantees: PrivacyGuarantee[];
 	workflowSteps: WorkflowStep[];
 	localModelNotes: ModelRecommendation[];

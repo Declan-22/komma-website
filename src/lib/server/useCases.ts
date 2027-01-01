@@ -37,6 +37,7 @@ export const USE_CASES: UseCasePage[] = [
 			'Offline-first dictation and bot-free meeting notes for attorneys. 0 KB cloud upload, verbatim transcript citations, local speaker diarization, $39 one-time for Windows & macOS.',
 		ogDescription:
 			'Private, 100% local meeting notes and system-wide voice typing built for privileged legal conversations. $39 one-time.',
+		ogImage: 'https://komma.so/og/use-cases/lawyers.png',
 		privacyGuarantees: [
 			{
 				title: '0 KB cloud upload for privileged conversations',
@@ -134,6 +135,7 @@ export const USE_CASES: UseCasePage[] = [
 			'100% on-device voice typing and local meeting notes for healthcare practitioners. 0 KB cloud upload, works offline, ~30 MB idle RAM, $39 one-time for Windows & macOS.',
 		ogDescription:
 			'Dictate notes directly into desktop apps and record conversations locally with 0 KB cloud upload. $39 one-time for Windows & macOS.',
+		ogImage: 'https://komma.so/og/use-cases/doctors.png',
 		privacyGuarantees: [
 			{
 				title: 'Patient audio never leaves the workstation',
@@ -231,6 +233,7 @@ export const USE_CASES: UseCasePage[] = [
 			'Offline voice typing and local AI meeting notes built in Rust + GPUI (~30 MB idle RAM). Dictate into IDEs, terminals, and PRs, and record standups with zero bots. $39 one-time.',
 		ogDescription:
 			'Native Rust + GPUI (~30 MB idle RAM) offline voice typing and bot-free meeting notes for software engineers. $39 one-time.',
+		ogImage: 'https://komma.so/og/use-cases/engineers.png',
 		privacyGuarantees: [
 			{
 				title: 'Source code discussions stay off third-party clouds',
@@ -328,6 +331,7 @@ export const USE_CASES: UseCasePage[] = [
 			'Protect sources with 100% offline interview transcription, live speaker diarization, verbatim quote citations, and 0 KB cloud upload. $39 one-time for Windows & macOS.',
 		ogDescription:
 			'Air-gapped interview transcription, local speaker separation, and verbatim quote citations for journalists. $39 one-time.',
+		ogImage: 'https://komma.so/og/use-cases/journalists.png',
 		privacyGuarantees: [
 			{
 				title: 'Source protection with 0 KB cloud upload',
@@ -425,6 +429,7 @@ export const USE_CASES: UseCasePage[] = [
 			'Offline-first interview transcription and local AI notes for academic and UX researchers. 0 KB cloud upload, live speaker diarization, verbatim citations, $39 one-time.',
 		ogDescription:
 			'Keep participant recordings strictly local with on-device transcription, speaker diarization, and verbatim citations. $39 one-time.',
+		ogImage: 'https://komma.so/og/use-cases/researchers.png',
 		privacyGuarantees: [
 			{
 				title: 'Aligned with strict participant data handling',

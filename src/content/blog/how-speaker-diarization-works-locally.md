@@ -3,13 +3,14 @@ title: "How Local Speaker Diarization Works"
 slug: "how-speaker-diarization-works-locally"
 description: "Turning raw meeting audio into speaker-labeled transcripts entirely on your device."
 publishedAt: "2026-12-30"
-updatedAt: "2026-12-30"
-author: "Komma Team"
+updatedAt: "2026-12-31"
+author: "Komma Systems Engineering"
 tags:
   - "Architecture"
   - "Local AI"
   - "Diarization"
 draft: false
+ogImage: "/og/blog/how-speaker-diarization-works-locally.png"
 ---
 
 A raw meeting transcript without speaker labels is almost unreadable. When four people talk over 45 minutes, a wall of unattributed text makes it impossible to tell who committed to an action item, who raised a concern, or who made the final call.
