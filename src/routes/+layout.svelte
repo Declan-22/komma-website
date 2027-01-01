@@ -23,6 +23,7 @@
 	import Footer from '#lib/components/Footer.svelte';
 	import {
 		buildSiteGraph,
+		normalizeSiteUrl,
 		serializeJsonLd,
 		shouldEmitIndexableHeadMetadata
 	} from '#lib/seo/structuredData.js';
@@ -112,9 +113,7 @@
 		return cleanup;
 	});
 
-	let canonicalUrl = $derived(
-		`https://komma.so${page.url.pathname === '/' ? '/' : page.url.pathname.replace(/\/$/, '')}`
-	);
+	let canonicalUrl = $derived(normalizeSiteUrl(page.url.pathname));
 
 	let emitIndexableHeadMetadata = $derived(
 		shouldEmitIndexableHeadMetadata({
@@ -162,26 +161,24 @@
 		title="Komma Blog"
 		href="https://komma.so/rss.xml"
 	/>
-	<meta property="og:site_name" content="Komma" />
 	{#if emitIndexableHeadMetadata}
+		<meta property="og:site_name" content="Komma" />
 		<meta property="og:url" content={canonicalUrl} />
-	{/if}
-	<meta name="twitter:card" content="summary_large_image" />
-	<meta name="twitter:site" content="@komma_so" />
-	{#if !isBlogArticle}
-		<meta property="og:type" content="website" />
-	{/if}
-	{#if !hasCustomOgImage}
-		<meta property="og:image" content="https://komma.so/og-banner.png" />
-		<meta property="og:image:secure_url" content="https://komma.so/og-banner.png" />
-		<meta property="og:image:type" content="image/png" />
-		<meta property="og:image:width" content="1600" />
-		<meta property="og:image:height" content="840" />
-		<meta property="og:image:alt" content="Komma: Offline voice typing and local AI meeting notes" />
-		<meta name="twitter:image" content="https://komma.so/og-banner.png" />
-		<meta name="twitter:image:alt" content="Komma: Offline voice typing and local AI meeting notes" />
-	{/if}
-	{#if emitIndexableHeadMetadata}
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:site" content="@komma_so" />
+		{#if !isBlogArticle}
+			<meta property="og:type" content="website" />
+		{/if}
+		{#if !hasCustomOgImage}
+			<meta property="og:image" content="https://komma.so/og-banner.png" />
+			<meta property="og:image:secure_url" content="https://komma.so/og-banner.png" />
+			<meta property="og:image:type" content="image/png" />
+			<meta property="og:image:width" content="1600" />
+			<meta property="og:image:height" content="840" />
+			<meta property="og:image:alt" content="Komma: Offline voice typing and local AI meeting notes" />
+			<meta name="twitter:image" content="https://komma.so/og-banner.png" />
+			<meta name="twitter:image:alt" content="Komma: Offline voice typing and local AI meeting notes" />
+		{/if}
 		<svelte:element this={'script'} type="application/ld+json">{siteStructuredData}</svelte:element>
 	{/if}
 </svelte:head>

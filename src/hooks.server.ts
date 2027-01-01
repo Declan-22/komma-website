@@ -50,15 +50,34 @@ function applyLlmsDiscoveryLinkHeader(response: Response): Response {
 	}
 }
 
+const NOINDEX_ROBOTS_HEADER = 'noindex, nofollow';
+
+function applyNoIndexRobotsHeader(response: Response): Response {
+	try {
+		response.headers.set('X-Robots-Tag', NOINDEX_ROBOTS_HEADER);
+		return response;
+	} catch {
+		const headers = new Headers(response.headers);
+		headers.set('X-Robots-Tag', NOINDEX_ROBOTS_HEADER);
+		return new Response(response.body, {
+			status: response.status,
+			statusText: response.statusText,
+			headers
+		});
+	}
+}
+
 function applySuccessSecurityHeaders(response: Response): Response {
 	try {
 		response.headers.set('Cache-Control', 'no-store');
 		response.headers.set('Referrer-Policy', 'no-referrer');
+		response.headers.set('X-Robots-Tag', NOINDEX_ROBOTS_HEADER);
 		return response;
 	} catch {
 		const headers = new Headers(response.headers);
 		headers.set('Cache-Control', 'no-store');
 		headers.set('Referrer-Policy', 'no-referrer');
+		headers.set('X-Robots-Tag', NOINDEX_ROBOTS_HEADER);
 		return new Response(response.body, {
 			status: response.status,
 			statusText: response.statusText,
@@ -132,6 +151,9 @@ export const handle: Handle = async ({ event, resolve }) => {
 			if (isSuccessRoute(event.url.pathname, routeId)) {
 				return applySuccessSecurityHeaders(rateLimitedResponse);
 			}
+			if (isApiRoute(event.url.pathname, routeId)) {
+				return applyNoIndexRobotsHeader(rateLimitedResponse);
+			}
 			return rateLimitedResponse;
 		}
 	}
@@ -139,6 +161,9 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const response = await resolve(event);
 	if (isSuccessRoute(event.url.pathname, routeId)) {
 		return applySuccessSecurityHeaders(response);
+	}
+	if (isApiRoute(event.url.pathname, routeId)) {
+		return applyNoIndexRobotsHeader(response);
 	}
 	if (shouldApplyLlmsDiscoveryLinkHeader(event.url.pathname, routeId, response)) {
 		return applyLlmsDiscoveryLinkHeader(response);

@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
+import { MODELS_ARTICLE_MODIFIED_AT } from '../src/lib/data/seo.ts';
 import { shouldEmitIndexableHeadMetadata } from '../src/lib/seo/structuredData.ts';
+import { COMPARISONS } from '../src/lib/server/comparisons.ts';
+import { buildSitemapXml } from '../src/lib/server/sitemap.ts';
+import { USE_CASES } from '../src/lib/server/useCases.ts';
 
 interface RobotsRule {
 	type: 'allow' | 'disallow';
@@ -190,6 +194,94 @@ test('shouldEmitIndexableHeadMetadata allows indexable routes and sibling /succe
 			shouldEmitIndexableHeadMetadata(input),
 			true,
 			`expected true for ${JSON.stringify(input)}`
+		);
+	}
+});
+
+test('src/routes/+error.svelte exists with noindex meta tag, status title, and home link', () => {
+	const errorPageUrl = new URL('../src/routes/+error.svelte', import.meta.url);
+	assert.equal(existsSync(errorPageUrl), true, 'Expected src/routes/+error.svelte to exist');
+
+	const errorPage = readFileSync(errorPageUrl, 'utf8');
+	assert.equal(errorPage.includes('<meta name="robots" content="noindex, nofollow" />'), true);
+	assert.equal(errorPage.includes('<title>'), true);
+	assert.equal(errorPage.includes('href="/"'), true);
+});
+
+test('+layout.svelte uses normalizeSiteUrl for canonicalUrl and gates OG/Twitter tags behind emitIndexableHeadMetadata', () => {
+	const layout = readFileSync(new URL('../src/routes/+layout.svelte', import.meta.url), 'utf8');
+	assert.equal(layout.includes('normalizeSiteUrl(page.url.pathname)'), true);
+
+	const headMatch = layout.match(/<svelte:head>([\s\S]*?)<\/svelte:head>/);
+	assert.ok(headMatch, 'Expected <svelte:head> in +layout.svelte');
+	const head = headMatch[1];
+
+	// Extract all {#if emitIndexableHeadMetadata} ... {/if} blocks accounting for nested {#if} blocks.
+	const gatedBlocks: string[] = [];
+	const openToken = '{#if emitIndexableHeadMetadata}';
+	let searchFrom = 0;
+	while (true) {
+		const start = head.indexOf(openToken, searchFrom);
+		if (start === -1) break;
+		let depth = 1;
+		let cursor = start + openToken.length;
+		const tagRegex = /\{#if\b|\{\/if\}/g;
+		tagRegex.lastIndex = cursor;
+		let match: RegExpExecArray | null;
+		while ((match = tagRegex.exec(head)) !== null) {
+			if (match[0] === '{/if}') {
+				depth -= 1;
+				if (depth === 0) {
+					gatedBlocks.push(head.slice(start + openToken.length, match.index));
+					searchFrom = match.index + match[0].length;
+					break;
+				}
+			} else {
+				depth += 1;
+			}
+		}
+		if (depth !== 0) break;
+	}
+
+	const combinedGated = gatedBlocks.join('\n');
+	assert.equal(combinedGated.includes('property="og:site_name"'), true);
+	assert.equal(combinedGated.includes('property="og:url"'), true);
+	assert.equal(combinedGated.includes('property="og:type"'), true);
+	assert.equal(combinedGated.includes('property="og:image"'), true);
+	assert.equal(combinedGated.includes('name="twitter:card"'), true);
+	assert.equal(combinedGated.includes('name="twitter:site"'), true);
+	assert.equal(combinedGated.includes('name="twitter:image"'), true);
+	assert.equal(combinedGated.includes('{#if !hasCustomOgImage}'), true);
+});
+
+test('buildSitemapXml emits lastmod for /models, /vs, and all /vs/[slug] entries', () => {
+	const xml = buildSitemapXml({
+		posts: [
+			{ slug: 'sample-post', updatedAt: '2026-12-30' }
+		],
+		comparisons: COMPARISONS,
+		useCases: USE_CASES,
+		modelsModifiedAt: MODELS_ARTICLE_MODIFIED_AT
+	});
+
+	const getLastmodForLoc = (loc: string): string | null => {
+		const escaped = loc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+		const blockMatch = xml.match(new RegExp(`<url>\\s*<loc>${escaped}</loc>([\\s\\S]*?)</url>`));
+		assert.ok(blockMatch, `Expected <url> entry for ${loc}`);
+		const lastmodMatch = blockMatch[1].match(/<lastmod>([^<]+)<\/lastmod>/);
+		return lastmodMatch ? lastmodMatch[1] : null;
+	};
+
+	assert.equal(getLastmodForLoc('https://komma.so/models'), MODELS_ARTICLE_MODIFIED_AT);
+
+	const expectedMaxComparisonDate = COMPARISONS.map((c) => c.verifiedAt).sort().at(-1);
+	assert.equal(getLastmodForLoc('https://komma.so/vs'), expectedMaxComparisonDate);
+
+	for (const comparison of COMPARISONS) {
+		assert.equal(
+			getLastmodForLoc(`https://komma.so/vs/${comparison.slug}`),
+			comparison.verifiedAt,
+			`Expected lastmod for /vs/${comparison.slug}`
 		);
 	}
 });

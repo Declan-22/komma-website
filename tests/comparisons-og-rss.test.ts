@@ -5,7 +5,7 @@ import { Marked, type Tokens } from 'marked';
 import { parse as parseYaml } from 'yaml';
 import { rankRelatedPosts, type BlogPost } from '../src/lib/data/blogFormat.ts';
 import { COMPARISONS, getComparisonBySlug } from '../src/lib/server/comparisons.ts';
-import { buildRssFeedXml, wrapCdata } from '../src/lib/server/rss.ts';
+import { absolutizeRootRelativeUrls, buildRssFeedXml, wrapCdata } from '../src/lib/server/rss.ts';
 import { USE_CASES, getUseCaseBySlug } from '../src/lib/server/useCases.ts';
 
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -233,6 +233,86 @@ test('buildRssFeedXml declares content and dc namespaces, emits full HTML CDATA 
 		),
 		true
 	);
+});
+
+test('root _headers exists (not static/_headers, per @sveltejs/adapter-cloudflare v10) and configures Content-Type for /rss.xml', () => {
+	const rootHeadersUrl = new URL('../_headers', import.meta.url);
+	const staticHeadersUrl = new URL('../static/_headers', import.meta.url);
+
+	assert.equal(existsSync(rootHeadersUrl), true, 'Root _headers must exist for @sveltejs/adapter-cloudflare v10');
+	assert.equal(
+		existsSync(staticHeadersUrl),
+		false,
+		'static/_headers must not exist because @sveltejs/adapter-cloudflare v10 rejects it'
+	);
+
+	const content = readFileSync(rootHeadersUrl, 'utf8');
+	assert.match(
+		content,
+		/^\/rss\.xml\r?\n\s+Content-Type:\s*application\/rss\+xml;\s*charset=utf-8$/m
+	);
+});
+
+test('buildRssFeedXml computes lastBuildDate from max updatedAt and absolutizes root-relative links while preserving non-root URLs', () => {
+	const sampleHtml = [
+		'<p><a href="/pricing">Pricing</a> and <a href=\'/\'>Home</a> and <img src="/og/blog/post.png" alt="OG" /></p>',
+		'<p><a href="//cdn.example.com/file.js">Proto</a> <a href="https://example.com/x">HTTPS</a> <a href="http://example.com/y">HTTP</a></p>',
+		'<p><a href="mailto:support@komma.so">Email</a> <a href="#faq">Anchor</a> <span data-href="/keep-me">Data</span></p>'
+	].join('');
+
+	const absolutized = absolutizeRootRelativeUrls(sampleHtml);
+	assert.equal(absolutized.includes('href="https://komma.so/pricing"'), true);
+	assert.equal(absolutized.includes("href='https://komma.so/'"), true);
+	assert.equal(absolutized.includes('src="https://komma.so/og/blog/post.png"'), true);
+	assert.equal(absolutized.includes('href="//cdn.example.com/file.js"'), true);
+	assert.equal(absolutized.includes('href="https://example.com/x"'), true);
+	assert.equal(absolutized.includes('href="http://example.com/y"'), true);
+	assert.equal(absolutized.includes('href="mailto:support@komma.so"'), true);
+	assert.equal(absolutized.includes('href="#faq"'), true);
+	assert.equal(absolutized.includes('data-href="/keep-me"'), true);
+
+	const posts: BlogPost[] = [
+		{
+			title: 'Newer Published Post',
+			slug: 'newer-published',
+			description: 'Published later, updated earlier.',
+			publishedAt: '2026-12-31',
+			updatedAt: '2026-12-31',
+			author: 'Komma Editorial',
+			tags: ['Engineering'],
+			draft: false,
+			ogImage: 'https://komma.so/og/blog/newer-published.png',
+			readingTimeMinutes: 3,
+			readingTimeLabel: '3 min read',
+			html: sampleHtml,
+			toc: []
+		},
+		{
+			title: 'Older Published, Freshly Updated Post',
+			slug: 'older-published-newer-update',
+			description: 'Published earlier, updated more recently.',
+			publishedAt: '2026-12-01',
+			updatedAt: '2027-01-01',
+			author: 'Komma Editorial',
+			tags: ['Engineering'],
+			draft: false,
+			ogImage: 'https://komma.so/og/blog/older-published-newer-update.png',
+			readingTimeMinutes: 4,
+			readingTimeLabel: '4 min read',
+			html: '<p><a href="/vs/otter-ai">Compare</a></p>',
+			toc: []
+		}
+	];
+
+	const xml = buildRssFeedXml(posts);
+	assert.equal(
+		xml.includes(`<lastBuildDate>${new Date('2027-01-01').toUTCString()}</lastBuildDate>`),
+		true
+	);
+	assert.equal(xml.includes('href="https://komma.so/pricing"'), true);
+	assert.equal(xml.includes('href="https://komma.so/vs/otter-ai"'), true);
+	assert.equal(xml.includes('href="/pricing"'), false);
+	assert.equal(xml.includes('src="/og/blog/post.png"'), false);
 });
 
 test('+layout.svelte suppresses default og-banner.png on /blog/[slug], /vs/[slug], and /use-cases/[slug]', () => {

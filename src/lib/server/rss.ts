@@ -15,11 +15,24 @@ export function wrapCdata(value: string): string {
 	return `<![CDATA[${value.replaceAll(']]>', ']]]]><![CDATA[>')}]]>`;
 }
 
+const ROOT_RELATIVE_ATTR_REGEX = /(\s)(href|src)(\s*=\s*)(["'])\/(?!\/)/gi;
+
+export function absolutizeRootRelativeUrls(html: string, origin = SITE_ORIGIN): string {
+	const normalizedOrigin = origin.replace(/\/+$/, '');
+	return html.replace(ROOT_RELATIVE_ATTR_REGEX, `$1$2$3$4${normalizedOrigin}/`);
+}
+
 export function buildRssFeedXml(posts: BlogPost[]): string {
+	const latestUpdatedAt = posts.reduce<number | null>((latest, post) => {
+		const timestamp = new Date(post.updatedAt).getTime();
+		if (Number.isNaN(timestamp)) {
+			return latest;
+		}
+		return latest === null || timestamp > latest ? timestamp : latest;
+	}, null);
+
 	const lastBuildDate =
-		posts.length > 0
-			? new Date(posts[0].updatedAt).toUTCString()
-			: new Date().toUTCString();
+		latestUpdatedAt !== null ? new Date(latestUpdatedAt).toUTCString() : new Date().toUTCString();
 
 	const itemsXml = posts
 		.map((post) => {
@@ -37,7 +50,7 @@ export function buildRssFeedXml(posts: BlogPost[]): string {
 				`\t\t\t<pubDate>${escapeXml(pubDate)}</pubDate>`,
 				`\t\t\t<dc:creator>${escapeXml(post.author)}</dc:creator>`,
 				`\t\t\t<description>${escapeXml(post.description)}</description>`,
-				`\t\t\t<content:encoded>${wrapCdata(post.html)}</content:encoded>`,
+				`\t\t\t<content:encoded>${wrapCdata(absolutizeRootRelativeUrls(post.html))}</content:encoded>`,
 				categories,
 				'\t\t</item>'
 			]
