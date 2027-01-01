@@ -1,9 +1,53 @@
 import type { Handle } from '@sveltejs/kit/hooks';
 import { isSuccessRoutePath, safeDecodePathname } from '#lib/analytics/gtm.ts';
+import { LLMS_DISCOVERY_LINK_HEADER } from '#lib/data/llmsTxt.ts';
 import { checkRateLimit, RATE_LIMIT_POLICIES, type RateLimitPolicy } from '#lib/server/rate-limit.ts';
 
 function isSuccessRoute(pathname: string, routeId?: string | null): boolean {
 	return routeId === '/success' || isSuccessRoutePath(pathname);
+}
+
+function isApiRoute(pathname: string, routeId?: string | null): boolean {
+	if (routeId === '/api' || routeId?.startsWith('/api/')) {
+		return true;
+	}
+	const decoded = safeDecodePathname(pathname);
+	return decoded === '/api' || decoded.startsWith('/api/');
+}
+
+function shouldApplyLlmsDiscoveryLinkHeader(
+	pathname: string,
+	routeId: string | null | undefined,
+	response: Response
+): boolean {
+	if (response.status !== 200) {
+		return false;
+	}
+	if (isSuccessRoute(pathname, routeId) || isApiRoute(pathname, routeId)) {
+		return false;
+	}
+	const contentType = response.headers.get('content-type') ?? '';
+	return contentType.toLowerCase().includes('text/html');
+}
+
+function applyLlmsDiscoveryLinkHeader(response: Response): Response {
+	const existingLink = response.headers.get('link');
+	if (existingLink?.includes('https://komma.so/llms.txt')) {
+		return response;
+	}
+
+	try {
+		response.headers.append('Link', LLMS_DISCOVERY_LINK_HEADER);
+		return response;
+	} catch {
+		const headers = new Headers(response.headers);
+		headers.append('Link', LLMS_DISCOVERY_LINK_HEADER);
+		return new Response(response.body, {
+			status: response.status,
+			statusText: response.statusText,
+			headers
+		});
+	}
 }
 
 function applySuccessSecurityHeaders(response: Response): Response {
@@ -95,6 +139,9 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const response = await resolve(event);
 	if (isSuccessRoute(event.url.pathname, routeId)) {
 		return applySuccessSecurityHeaders(response);
+	}
+	if (shouldApplyLlmsDiscoveryLinkHeader(event.url.pathname, routeId, response)) {
+		return applyLlmsDiscoveryLinkHeader(response);
 	}
 	return response;
 };
