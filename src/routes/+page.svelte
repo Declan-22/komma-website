@@ -1,6 +1,6 @@
 <script lang="ts">
-	import kommaGraphic from '#lib/assets/kommagraphic.png';
-	import mockupBg from '#lib/assets/mockup-bg.jpeg';
+	import kommaGraphic from '#lib/assets/kommagraphic.png?w=256;128&enhanced';
+	import mockupBg from '#lib/assets/mockup-bg.jpeg?w=1800;1200;800&enhanced';
 	import DownloadButton from '#lib/components/DownloadButton.svelte';
 	import KommaMockup from '#lib/components/KommaMockup.svelte';
 	import ModesSection from '#lib/components/ModesSection.svelte';
@@ -45,7 +45,13 @@
 	<h1 id="hero-headline" class="headline">
 		<span class="headline-line">
 			<span>Speak</span>
-			<img src={kommaGraphic} alt="" aria-hidden="true" class="inline-graphic" />
+			<enhanced:img
+				src={kommaGraphic}
+				alt=""
+				aria-hidden="true"
+				sizes="(max-width: 768px) 96px, 112px"
+				class="inline-graphic"
+			/>
 			<span>to type.</span>
 		</span>
 		<span class="headline-line">
@@ -136,7 +142,14 @@
 <section class="mockup-band" aria-label="Komma application preview">
 	<div class="band-dash top" aria-hidden="true"></div>
 	<div class="mockup-band-inner">
-		<img src={mockupBg} alt="" aria-hidden="true" class="mockup-bg-img" />
+		<enhanced:img
+			src={mockupBg}
+			alt=""
+			aria-hidden="true"
+			sizes="(max-width: 780px) 100vw, 1200px"
+			fetchpriority="high"
+			class="mockup-bg-img"
+		/>
 		<div class="mockup-stage">
 			<KommaMockup />
 		</div>

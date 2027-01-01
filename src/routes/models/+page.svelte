@@ -1,5 +1,5 @@
 <script lang="ts">
-	import kommaModelsGraphic from '#lib/assets/kommagraphicmodels.png';
+	import kommaModelsGraphic from '#lib/assets/kommagraphicmodels.png?w=256;128&enhanced';
 	import { MODEL_GROUPS } from '#lib/data/models.ts';
 	import { buildModelsStructuredData } from '#lib/data/seo.js';
 
@@ -29,7 +29,13 @@
 	<header class="models-header">
 		<h1 class="models-title">
 			<span>Models</span>
-			<img src={kommaModelsGraphic} alt="" aria-hidden="true" class="models-inline-graphic" />
+			<enhanced:img
+				src={kommaModelsGraphic}
+				alt=""
+				aria-hidden="true"
+				sizes="(max-width: 768px) 90px, 104px"
+				class="models-inline-graphic"
+			/>
 		</h1>
 		<p class="models-subtitle">
 			Every model runs locally via Vulkan or Metal, verifies with SHA-256, and unloads when idle.

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import kommaCelebration from '#lib/assets/kommagraphiccelebration.png';
-	import kommaLogo from '#lib/assets/kommatransparent.png';
+	import kommaCelebration from '#lib/assets/kommagraphiccelebration.png?w=320;160&enhanced';
+	import kommaLogo from '#lib/assets/kommatransparent.png?w=128;64&enhanced';
 	import Tooltip from '#lib/components/Tooltip.svelte';
 	import {
 		DOWNLOADS_LIVE,
@@ -125,9 +125,10 @@
 
 <section class="receipt-page">
 	<div class="celebration-header">
-		<img
+		<enhanced:img
 			src={kommaCelebration}
 			alt="Komma celebrating mascot"
+			sizes="(max-width: 768px) 120px, 144px"
 			class="celebration-graphic"
 		/>
 	</div>
@@ -142,7 +143,7 @@
 			</p>
 
 			<div class="paper-emblem">
-				<img src={kommaLogo} alt="Komma" class="receipt-logo" />
+				<enhanced:img src={kommaLogo} alt="Komma" sizes="32px" class="receipt-logo" />
 			</div>
 
 			<h1 class="paper-headline">
