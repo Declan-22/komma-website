@@ -32,23 +32,58 @@ export async function getSiteOrigin(platform: App.Platform | undefined): Promise
 	return SITE_ORIGIN;
 }
 
-let cfEnvPromise: Promise<Record<string, unknown> | undefined> | null = null;
+interface CloudflareWorkersModule {
+	env?: Record<string, unknown>;
+	waitUntil?: (promise: Promise<unknown>) => void;
+}
 
-async function getCloudflareEnv(): Promise<Record<string, unknown> | undefined> {
-	if (!cfEnvPromise) {
-		cfEnvPromise = (async () => {
+let cfWorkersPromise: Promise<CloudflareWorkersModule | undefined> | null = null;
+
+async function getCloudflareWorkers(): Promise<CloudflareWorkersModule | undefined> {
+	if (!cfWorkersPromise) {
+		cfWorkersPromise = (async () => {
 			try {
 				const specifier = 'cloudflare:workers';
-				const mod = (await import(/* @vite-ignore */ specifier)) as {
-					env?: Record<string, unknown>;
-				};
-				return mod.env;
+				return (await import(/* @vite-ignore */ specifier)) as CloudflareWorkersModule;
 			} catch {
 				return undefined;
 			}
 		})();
 	}
-	return cfEnvPromise;
+	return cfWorkersPromise;
+}
+
+async function getCloudflareEnv(): Promise<Record<string, unknown> | undefined> {
+	const mod = await getCloudflareWorkers();
+	return mod?.env;
+}
+
+export async function runInBackground(
+	platform: App.Platform | undefined,
+	task: () => Promise<unknown>
+): Promise<void> {
+	const runTask = (): Promise<void> =>
+		Promise.resolve()
+			.then(task)
+			.then(
+				() => undefined,
+				(err) => {
+					console.error('Background task failed unexpectedly:', err);
+				}
+			);
+
+	if (typeof platform?.ctx?.waitUntil === 'function') {
+		platform.ctx.waitUntil(runTask());
+		return;
+	}
+
+	const cfWorkers = await getCloudflareWorkers();
+	if (typeof cfWorkers?.waitUntil === 'function') {
+		cfWorkers.waitUntil(runTask());
+		return;
+	}
+
+	await runTask();
 }
 
 export async function isCloudflareRuntime(platform: App.Platform | undefined): Promise<boolean> {

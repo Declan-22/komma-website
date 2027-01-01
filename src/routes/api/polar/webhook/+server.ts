@@ -1,6 +1,14 @@
 import { webhooks } from '@polar-sh/sdk/2026-10';
 import type { RequestHandler } from './$types';
-import { getEnvVar, getPolarClient } from '#lib/server/polar.ts';
+import { getEnvVar, getPolarClient, runInBackground } from '#lib/server/polar.ts';
+
+const RESEND_TIMEOUT_MS = 8_000;
+
+interface BenefitGrantCreatedData {
+	id?: string;
+	customer?: { email?: string | null };
+	properties?: { license_key_id?: string; display_key?: string };
+}
 
 function escapeHtml(s: string): string {
 	return s
@@ -107,12 +115,31 @@ function buildReceiptEmailHtml(params: {
 </html>`;
 }
 
-async function sendLicenseEmailViaResend(
-	resendApiKey: string,
-	to: string,
-	licenseKey: string,
-	receiptNumber: string
-) {
+function formatNonPiiError(err: unknown): string {
+	if (err instanceof Error) {
+		return err.name ? `${err.name}: ${err.message}` : err.message;
+	}
+	return typeof err === 'string' ? err : 'Unknown error';
+}
+
+function buildResendIdempotencyKey(grantId: string | undefined, webhookId: string): string | undefined {
+	const trimmedGrantId = grantId?.trim();
+	if (trimmedGrantId) {
+		return `polar-license-email:${trimmedGrantId}`;
+	}
+	const trimmedWebhookId = webhookId.trim();
+	return trimmedWebhookId ? `polar-license-email:${trimmedWebhookId}` : undefined;
+}
+
+async function sendLicenseEmailViaResend(params: {
+	resendApiKey: string;
+	to: string;
+	licenseKey: string;
+	receiptNumber: string;
+	idempotencyKey?: string;
+	grantId?: string;
+	webhookId: string;
+}) {
 	const dateStr = new Intl.DateTimeFormat('en-US', {
 		month: 'short',
 		day: 'numeric',
@@ -120,30 +147,114 @@ async function sendLicenseEmailViaResend(
 	}).format(new Date());
 
 	const html = buildReceiptEmailHtml({
-		licenseKey,
-		receiptNumber,
-		customerEmail: to,
+		licenseKey: params.licenseKey,
+		receiptNumber: params.receiptNumber,
+		customerEmail: params.to,
 		dateStr
 	});
 
+	const requestHeaders: Record<string, string> = {
+		Authorization: `Bearer ${params.resendApiKey}`,
+		'Content-Type': 'application/json'
+	};
+	if (params.idempotencyKey) {
+		requestHeaders['Idempotency-Key'] = params.idempotencyKey;
+	}
+
 	const resp = await fetch('https://api.resend.com/emails', {
 		method: 'POST',
-		headers: {
-			Authorization: `Bearer ${resendApiKey}`,
-			'Content-Type': 'application/json'
-		},
+		headers: requestHeaders,
+		signal: AbortSignal.timeout(RESEND_TIMEOUT_MS),
 		body: JSON.stringify({
 			from: 'Komma <billing@komma.so>',
 			reply_to: 'support@komma.so',
-			to: [to],
+			to: [params.to],
 			subject: 'Your Komma license key',
 			html
 		})
 	});
 
 	if (!resp.ok) {
-		const errText = await resp.text().catch(() => '');
-		console.error('Resend email delivery failed:', resp.status, errText);
+		console.error('Polar webhook fulfillment failed:', {
+			stage: 'resend_email_delivery',
+			grantId: params.grantId ?? null,
+			webhookId: params.webhookId || null,
+			status: resp.status
+		});
+	}
+}
+
+async function fulfillBenefitGrantCreated(
+	platform: App.Platform | undefined,
+	grant: BenefitGrantCreatedData,
+	webhookId: string
+): Promise<void> {
+	const grantId = grant.id?.trim() || undefined;
+	try {
+		const resendApiKey = await getEnvVar(platform, 'RESEND_API_KEY');
+		if (!resendApiKey) {
+			return;
+		}
+
+		const customerEmail = grant.customer?.email ?? null;
+		const licenseKeyId = grant.properties?.license_key_id;
+		let fullKey: string | null = null;
+
+		if (licenseKeyId) {
+			try {
+				const polar = await getPolarClient(platform);
+				const lk = (await (
+					polar as unknown as {
+						licenseKeys: { get: (id: string) => Promise<{ key?: string }> };
+					}
+				).licenseKeys.get(licenseKeyId)) as { key?: string };
+				if (typeof lk?.key === 'string') {
+					fullKey = lk.key;
+				}
+			} catch (err) {
+				console.error('Polar webhook fulfillment failed:', {
+					stage: 'polar_license_lookup',
+					grantId: grantId ?? null,
+					webhookId: webhookId || null,
+					error: formatNonPiiError(err)
+				});
+			}
+		}
+
+		if (customerEmail && fullKey) {
+			const receiptNumber = (grant.id ?? '000001')
+				.replace(/[^a-zA-Z0-9]/g, '')
+				.toUpperCase()
+				.slice(-6)
+				.padStart(6, '0');
+			const idempotencyKey = buildResendIdempotencyKey(grant.id, webhookId);
+
+			try {
+				await sendLicenseEmailViaResend({
+					resendApiKey,
+					to: customerEmail,
+					licenseKey: fullKey,
+					receiptNumber,
+					idempotencyKey,
+					grantId,
+					webhookId
+				});
+			} catch (err) {
+				console.error('Polar webhook fulfillment failed:', {
+					stage: 'resend_email_delivery',
+					grantId: grantId ?? null,
+					webhookId: webhookId || null,
+					error: formatNonPiiError(err)
+				});
+			}
+		}
+	} catch (err) {
+		console.error('Polar webhook fulfillment failed:', {
+			stage: 'unexpected',
+			grantId: grantId ?? null,
+			webhookId: webhookId || null,
+			error: formatNonPiiError(err)
+		});
 	}
 }
 
@@ -177,42 +288,10 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 	}
 
 	if (event.type === 'benefit_grant.created') {
-		const resendApiKey = await getEnvVar(platform, 'RESEND_API_KEY');
-		if (resendApiKey) {
-			const grant = event.data as unknown as {
-				id?: string;
-				customer?: { email?: string | null };
-				properties?: { license_key_id?: string; display_key?: string };
-			};
-			const customerEmail = grant.customer?.email ?? null;
-			const licenseKeyId = grant.properties?.license_key_id;
-			let fullKey: string | null = null;
-
-			if (licenseKeyId) {
-				try {
-					const polar = await getPolarClient(platform);
-					const lk = (await (
-						polar as unknown as {
-							licenseKeys: { get: (id: string) => Promise<{ key?: string }> };
-						}
-					).licenseKeys.get(licenseKeyId)) as { key?: string };
-					if (typeof lk?.key === 'string') {
-						fullKey = lk.key;
-					}
-				} catch (err) {
-					console.error('Failed to fetch full Polar license key:', err);
-				}
-			}
-
-			if (customerEmail && fullKey) {
-				const receiptNumber = (grant.id ?? '000001')
-					.replace(/[^a-zA-Z0-9]/g, '')
-					.toUpperCase()
-					.slice(-6)
-					.padStart(6, '0');
-				await sendLicenseEmailViaResend(resendApiKey, customerEmail, fullKey, receiptNumber);
-			}
-		}
+		const grant = event.data as unknown as BenefitGrantCreatedData;
+		await runInBackground(platform, () =>
+			fulfillBenefitGrantCreated(platform, grant, headers['webhook-id'])
+		);
 	}
 
 	return Response.json({ received: true }, { status: 202 });
