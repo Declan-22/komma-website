@@ -28,6 +28,7 @@ export interface BlogPostSummary {
 	ogImage: string;
 	readingTimeMinutes: number;
 	readingTimeLabel: string;
+	wordCount?: number;
 }
 
 export interface BlogPost extends BlogPostSummary {

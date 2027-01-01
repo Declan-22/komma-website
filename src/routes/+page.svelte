@@ -10,14 +10,12 @@
 	import {
 		buildBreadcrumbList,
 		buildFaqPage,
-		buildSoftwareApplication,
 		serializeJsonLd
 	} from '#lib/seo/structuredData.js';
 
 	const homeStructuredData = serializeJsonLd({
 		'@context': 'https://schema.org',
 		'@graph': [
-			buildSoftwareApplication(),
 			buildBreadcrumbList([{ name: 'Home', href: '/' }]),
 			buildFaqPage(getHomeFaqStructuredDataEntries(HOME_FAQ_ITEMS))
 		]

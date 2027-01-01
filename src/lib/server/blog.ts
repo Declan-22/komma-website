@@ -152,6 +152,7 @@ function slugifyHeading(text: string, seen: Map<string, number>): string {
 function estimateReadingTime(markdownBody: string): {
 	minutes: number;
 	label: string;
+	wordCount: number;
 } {
 	const plainText = markdownBody
 		.replace(/```[\s\S]*?```/g, ' ')
@@ -164,7 +165,8 @@ function estimateReadingTime(markdownBody: string): {
 	const minutes = Math.max(1, Math.ceil(words / WORDS_PER_MINUTE));
 	return {
 		minutes,
-		label: `${minutes} min read`
+		label: `${minutes} min read`,
+		wordCount: words
 	};
 }
 
@@ -243,6 +245,7 @@ function loadAllPosts(): BlogPost[] {
 			ogImage: frontmatter.ogImage ?? DEFAULT_OG_IMAGE,
 			readingTimeMinutes: readingTime.minutes,
 			readingTimeLabel: readingTime.label,
+			wordCount: readingTime.wordCount,
 			html,
 			toc
 		});
@@ -267,7 +270,8 @@ export function toPostSummary(post: BlogPost): BlogPostSummary {
 		draft: post.draft,
 		ogImage: post.ogImage,
 		readingTimeMinutes: post.readingTimeMinutes,
-		readingTimeLabel: post.readingTimeLabel
+		readingTimeLabel: post.readingTimeLabel,
+		wordCount: post.wordCount
 	};
 }
 

@@ -2,7 +2,6 @@ import type { BlogPostSummary } from './blogFormat.ts';
 import { PLATFORM_MANIFEST } from './kommaSpecs.ts';
 import {
 	ORGANIZATION_ID,
-	ORGANIZATION_LOGO,
 	SITE_OG_IMAGE_URL,
 	SITE_ORIGIN,
 	SOFTWARE_ID,
@@ -10,10 +9,10 @@ import {
 	buildBreadcrumbList,
 	buildCollectionPage,
 	buildFaqPage,
-	buildSoftwareApplication,
 	buildWebPage,
 	serializeJsonLd,
-	type BreadcrumbItem
+	type BreadcrumbItem,
+	type ItemListSchema
 } from '../seo/structuredData.ts';
 
 export type { BreadcrumbItem };
@@ -29,15 +28,21 @@ export interface PageStructuredDataOptions {
 	description: string;
 	pathname: string;
 	pageType?: 'WebPage' | 'CollectionPage';
+	mainEntity?: ItemListSchema | Record<string, unknown>;
 }
 
-const KOMMA_PUBLISHER = {
-	'@type': 'Organization',
-	'@id': ORGANIZATION_ID,
-	name: 'Komma',
-	url: SITE_ORIGIN,
-	logo: { ...ORGANIZATION_LOGO }
-};
+function buildBlogAuthor(authorName: string) {
+	const trimmed = authorName.trim();
+	if (trimmed === 'Komma') {
+		return { '@id': ORGANIZATION_ID };
+	}
+	return {
+		'@type': 'Organization',
+		name: trimmed,
+		url: SITE_ORIGIN,
+		parentOrganization: { '@id': ORGANIZATION_ID }
+	};
+}
 
 export { serializeJsonLd };
 
@@ -65,7 +70,10 @@ export function buildPageStructuredData(
 		};
 		const pageNode =
 			page.pageType === 'CollectionPage'
-				? buildCollectionPage(pageOptions)
+				? buildCollectionPage({
+						...pageOptions,
+						...(page.mainEntity ? { mainEntity: page.mainEntity } : {})
+					})
 				: buildWebPage(pageOptions);
 		graph.push(pageNode as unknown as Record<string, unknown>);
 	}
@@ -106,7 +114,7 @@ export function buildModelsStructuredData() {
 				author: { '@id': ORGANIZATION_ID },
 				isPartOf: { '@id': WEBSITE_ID },
 				publisher: { '@id': ORGANIZATION_ID },
-				about: buildSoftwareApplication()
+				about: { '@id': SOFTWARE_ID }
 			},
 			buildBreadcrumbList([
 				{ name: 'Home', href: '/' },
@@ -134,7 +142,7 @@ export function buildBlogIndexStructuredData(
 					description:
 						'Engineering essays, local AI architecture notes, and release updates from the Komma team.',
 					url: `${SITE_ORIGIN}/blog`,
-					publisher: KOMMA_PUBLISHER,
+					publisher: { '@id': ORGANIZATION_ID },
 					blogPost: posts.map((post) => ({
 						'@type': 'BlogPosting',
 						headline: post.title,
@@ -142,12 +150,7 @@ export function buildBlogIndexStructuredData(
 						url: `${SITE_ORIGIN}/blog/${post.slug}`,
 						datePublished: post.publishedAt,
 						dateModified: post.updatedAt,
-						author: {
-							'@type': 'Organization',
-							'@id': ORGANIZATION_ID,
-							name: post.author,
-							url: SITE_ORIGIN
-						}
+						author: buildBlogAuthor(post.author)
 					}))
 				}
 			}),
@@ -176,13 +179,13 @@ export function buildBlogPostStructuredData(
 				image: [post.ogImage],
 				datePublished: post.publishedAt,
 				dateModified: post.updatedAt,
-				author: {
-					'@type': 'Organization',
-					'@id': ORGANIZATION_ID,
-					name: post.author,
-					url: SITE_ORIGIN
-				},
-				publisher: KOMMA_PUBLISHER,
+				author: buildBlogAuthor(post.author),
+				publisher: { '@id': ORGANIZATION_ID },
+				isPartOf: { '@id': WEBSITE_ID },
+				about: { '@id': SOFTWARE_ID },
+				...(typeof post.wordCount === 'number' && post.wordCount > 0
+					? { wordCount: post.wordCount }
+					: {}),
 				keywords: post.tags.join(', ')
 			},
 			buildBreadcrumbJsonLd(breadcrumbs)

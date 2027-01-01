@@ -1,5 +1,5 @@
 import { isSuccessRoutePath } from '#lib/analytics/gtm.ts';
-import { PLATFORM_MANIFEST } from '#lib/data/kommaSpecs.ts';
+import { PLATFORM_MANIFEST, RELEASE_VERSION } from '#lib/data/kommaSpecs.ts';
 
 export const SITE_ORIGIN = 'https://komma.so';
 export const ORGANIZATION_ID = `${SITE_ORIGIN}/#organization`;
@@ -82,7 +82,7 @@ export interface SoftwareApplicationSchema {
 	publisher: SchemaIdRef;
 	featureList: string[];
 	offers: OfferSchema;
-	softwareVersion?: string;
+	softwareVersion: string;
 }
 
 export interface SoftwareApplicationOptions {
@@ -99,6 +99,22 @@ export interface BreadcrumbListSchema {
 		position: number;
 		name: string;
 		item: string;
+	}>;
+}
+
+export interface ItemListEntry {
+	name: string;
+	href: string;
+}
+
+export interface ItemListSchema {
+	'@type': 'ItemList';
+	numberOfItems: number;
+	itemListElement: Array<{
+		'@type': 'ListItem';
+		position: number;
+		name: string;
+		url: string;
 	}>;
 }
 
@@ -136,7 +152,7 @@ export interface CollectionPageOptions {
 	description: string;
 	pathname: string;
 	about?: SchemaIdRef | Record<string, unknown>;
-	mainEntity?: Record<string, unknown>;
+	mainEntity?: ItemListSchema | Record<string, unknown>;
 }
 
 export interface CollectionPageSchema {
@@ -147,7 +163,7 @@ export interface CollectionPageSchema {
 	description: string;
 	isPartOf: SchemaIdRef;
 	about?: SchemaIdRef | Record<string, unknown>;
-	mainEntity?: Record<string, unknown>;
+	mainEntity?: ItemListSchema | Record<string, unknown>;
 }
 
 export interface ContactPageOptions {
@@ -226,7 +242,7 @@ export function buildOrganization(): OrganizationSchema {
 		name: 'Komma',
 		url: SITE_ORIGIN,
 		logo: { ...ORGANIZATION_LOGO },
-		sameAs: ['https://x.com/komma_so']
+		sameAs: ['https://x.com/komma_so', 'https://discord.gg/4KpVJ7TFXc']
 	};
 }
 
@@ -245,7 +261,11 @@ export function buildWebSite(): WebSiteSchema {
 export function buildSiteGraph(): JsonLdGraph {
 	return {
 		'@context': 'https://schema.org',
-		'@graph': [buildOrganization() as unknown as Record<string, unknown>, buildWebSite() as unknown as Record<string, unknown>]
+		'@graph': [
+			buildOrganization() as unknown as Record<string, unknown>,
+			buildWebSite() as unknown as Record<string, unknown>,
+			buildSoftwareApplication() as unknown as Record<string, unknown>
+		]
 	};
 }
 
@@ -261,7 +281,7 @@ export function buildSoftwareApplication(
 		...options.offers
 	};
 
-	const schema: SoftwareApplicationSchema = {
+	return {
 		'@type': 'SoftwareApplication',
 		'@id': SOFTWARE_ID,
 		name: 'Komma',
@@ -274,14 +294,22 @@ export function buildSoftwareApplication(
 			`Offline dictation and local AI meeting notes for ${PLATFORM_MANIFEST.summary}. Dictate into any app, separate speakers locally, and synthesize rough notes with verbatim citations with 0 KB uploaded to the cloud.`,
 		publisher: { '@id': ORGANIZATION_ID },
 		featureList: [...SOFTWARE_FEATURE_LIST],
-		offers: offer
+		offers: offer,
+		softwareVersion: options.softwareVersion ?? RELEASE_VERSION
 	};
+}
 
-	if (options.softwareVersion) {
-		schema.softwareVersion = options.softwareVersion;
-	}
-
-	return schema;
+export function buildItemList(items: readonly ItemListEntry[]): ItemListSchema {
+	return {
+		'@type': 'ItemList',
+		numberOfItems: items.length,
+		itemListElement: items.map((item, index) => ({
+			'@type': 'ListItem',
+			position: index + 1,
+			name: item.name,
+			url: normalizeSiteUrl(item.href)
+		}))
+	};
 }
 
 export function buildBreadcrumbList(items: BreadcrumbItem[]): BreadcrumbListSchema {
