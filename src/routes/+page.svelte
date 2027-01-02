@@ -8,16 +8,26 @@
 	import FaqSection from '#lib/components/FaqSection.svelte';
 	import { HOME_FAQ_ITEMS, getHomeFaqStructuredDataEntries } from '#lib/data/faq.ts';
 	import {
-		buildBreadcrumbList,
+		SITE_ORIGIN,
+		SOFTWARE_ID,
 		buildFaqPage,
+		buildOgImageObject,
+		buildWebPage,
 		serializeJsonLd
 	} from '#lib/seo/structuredData.js';
 
 	const homeStructuredData = serializeJsonLd({
 		'@context': 'https://schema.org',
 		'@graph': [
-			buildBreadcrumbList([{ name: 'Home', href: '/' }]),
-			buildFaqPage(getHomeFaqStructuredDataEntries(HOME_FAQ_ITEMS))
+			buildWebPage({
+				name: 'Komma | Offline Voice Typing & Local AI Meeting Notes',
+				description:
+					'Offline-first Windows, macOS, and Linux desktop app for system-wide voice typing, bot-free local meeting notes, and live speaker diarization. $39 one-time.',
+				pathname: '/',
+				about: { '@id': SOFTWARE_ID },
+				primaryImageOfPage: buildOgImageObject(`${SITE_ORIGIN}/og/pages/home.png`)
+			}),
+			buildFaqPage(getHomeFaqStructuredDataEntries(HOME_FAQ_ITEMS), '/')
 		]
 	});
 </script>

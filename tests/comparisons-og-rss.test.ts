@@ -4,6 +4,7 @@ import test from 'node:test';
 import { Marked, type Tokens } from 'marked';
 import { parse as parseYaml } from 'yaml';
 import { rankRelatedPosts, type BlogPost } from '../src/lib/data/blogFormat.ts';
+import { CORE_PAGE_OG_CARDS, getCorePageOgCard } from '../src/lib/data/ogPages.ts';
 import { COMPARISONS, getComparisonBySlug } from '../src/lib/server/comparisons.ts';
 import { absolutizeRootRelativeUrls, buildRssFeedXml, wrapCdata } from '../src/lib/server/rss.ts';
 import { USE_CASES, getUseCaseBySlug } from '../src/lib/server/useCases.ts';
@@ -328,12 +329,53 @@ test('buildRssFeedXml computes lastBuildDate from max updatedAt and absolutizes 
 	assert.equal(xml.includes('src="/og/blog/post.png"'), false);
 });
 
-test('+layout.svelte suppresses default og-banner.png on /blog/[slug], /vs/[slug], and /use-cases/[slug]', () => {
+test('+layout.svelte suppresses default og-banner.png on /blog/[slug], /vs/[slug], and /use-cases/[slug] and maps all 11 core/hub routes to generated OG cards', () => {
 	const layout = readFileSync(new URL('../src/routes/+layout.svelte', import.meta.url), 'utf8');
 	assert.equal(layout.includes("'/blog/[slug]'"), true);
 	assert.equal(layout.includes("'/vs/[slug]'"), true);
 	assert.equal(layout.includes("'/use-cases/[slug]'"), true);
 	assert.equal(layout.includes('{#if !hasCustomOgImage}'), true);
+	assert.equal(layout.includes('getCorePageOgCard('), true);
+
+	const expectedCoreRoutes = [
+		{ pathname: '/', slug: 'home' },
+		{ pathname: '/blog', slug: 'blog' },
+		{ pathname: '/download', slug: 'download' },
+		{ pathname: '/models', slug: 'models' },
+		{ pathname: '/pricing', slug: 'pricing' },
+		{ pathname: '/privacy', slug: 'privacy' },
+		{ pathname: '/security', slug: 'security' },
+		{ pathname: '/support', slug: 'support' },
+		{ pathname: '/terms', slug: 'terms' },
+		{ pathname: '/use-cases', slug: 'use-cases' },
+		{ pathname: '/vs', slug: 'vs' }
+	];
+	assert.equal(CORE_PAGE_OG_CARDS.length, expectedCoreRoutes.length);
+
+	for (const { pathname, slug } of expectedCoreRoutes) {
+		const card = getCorePageOgCard(pathname);
+		assert.ok(card, `Missing core OG card definition for ${pathname}`);
+		assert.equal(card.slug, slug);
+		assert.equal(card.imageUrl, `https://komma.so/og/pages/${slug}.png`);
+		assertValidOgPng(`static/og/pages/${slug}.png`);
+	}
+
+	assert.equal(getCorePageOgCard('/unmapped-route'), undefined);
+});
+
+test('src/routes/blog/[slug]/+page.svelte emits a canonical URL in article:author instead of plain text', () => {
+	const blogPostPage = readFileSync(
+		new URL('../src/routes/blog/[slug]/+page.svelte', import.meta.url),
+		'utf8'
+	);
+	assert.equal(
+		blogPostPage.includes('<meta property="article:author" content="https://komma.so/blog" />'),
+		true
+	);
+	assert.equal(
+		blogPostPage.includes('<meta property="article:author" content={post.author} />'),
+		false
+	);
 });
 
 test('all 12 published blog posts have zero pending hardware placeholder cells, link to /download and /pricing, rebalance /vs/loom and /vs/krisp, and cite model-specific Cohere docs', () => {

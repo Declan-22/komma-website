@@ -1,9 +1,12 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
+	import { getCorePageOgCard } from '#lib/data/ogPages.js';
 	import {
 		buildBreadcrumbList,
+		buildOgImageObject,
 		buildWebPage,
+		normalizeSiteUrl,
 		serializeJsonLd
 	} from '#lib/seo/structuredData.js';
 
@@ -20,22 +23,32 @@
 	let resolvedTitle = $derived(metaTitle ?? `${title} | Komma`);
 	let resolvedDescription = $derived(metaDescription ?? intro);
 
-	let jsonLd = $derived(
-		serializeJsonLd({
+	let jsonLd = $derived.by(() => {
+		const pathname = page.url.pathname;
+		const url = normalizeSiteUrl(pathname);
+		const coreOgCard = getCorePageOgCard(pathname);
+		return serializeJsonLd({
 			'@context': 'https://schema.org',
 			'@graph': [
 				buildWebPage({
 					name: resolvedTitle,
 					description: resolvedDescription,
-					pathname: page.url.pathname
+					pathname,
+					breadcrumb: { '@id': `${url}#breadcrumb` },
+					...(coreOgCard
+						? { primaryImageOfPage: buildOgImageObject(coreOgCard.imageUrl) }
+						: {})
 				}),
-				buildBreadcrumbList([
-					{ name: 'Home', href: '/' },
-					{ name: title, href: page.url.pathname }
-				])
+				buildBreadcrumbList(
+					[
+						{ name: 'Home', href: '/' },
+						{ name: title, href: pathname }
+					],
+					pathname
+				)
 			]
-		})
-	);
+		});
+	});
 </script>
 
 <svelte:head>

@@ -27,6 +27,7 @@
 			description: hubDescription,
 			pathname: '/vs',
 			pageType: 'CollectionPage',
+			primaryImageOfPage: 'https://komma.so/og/pages/vs.png',
 			mainEntity: buildItemList(
 				data.comparisons.map((item) => ({
 					name: item.headline,

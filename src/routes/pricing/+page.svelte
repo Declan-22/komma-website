@@ -2,10 +2,13 @@
 	import PricingSection from '#lib/components/PricingSection.svelte';
 	import { PLATFORM_MANIFEST } from '#lib/data/kommaSpecs.ts';
 	import {
+		SITE_ORIGIN,
 		SOFTWARE_ID,
 		buildBreadcrumbList,
 		buildFaqPage,
+		buildOgImageObject,
 		buildWebPage,
+		normalizeSiteUrl,
 		serializeJsonLd
 	} from '#lib/seo/structuredData.js';
 
@@ -53,6 +56,7 @@
 		}
 	];
 
+	const pricingUrl = normalizeSiteUrl('/pricing');
 	const jsonLd = serializeJsonLd({
 		'@context': 'https://schema.org',
 		'@graph': [
@@ -60,13 +64,18 @@
 				name: 'Pricing | Komma',
 				description: `Komma is a $39 one-time purchase for ${PLATFORM_MANIFEST.summary}. One-time license for up to 2 personal computers, with 1 year of updates and a 7-day free trial.`,
 				pathname: '/pricing',
-				about: { '@id': SOFTWARE_ID }
+				about: { '@id': SOFTWARE_ID },
+				breadcrumb: { '@id': `${pricingUrl}#breadcrumb` },
+				primaryImageOfPage: buildOgImageObject(`${SITE_ORIGIN}/og/pages/pricing.png`)
 			}),
-			buildBreadcrumbList([
-				{ name: 'Home', href: '/' },
-				{ name: 'Pricing', href: '/pricing' }
-			]),
-			buildFaqPage(PRICING_FAQS)
+			buildBreadcrumbList(
+				[
+					{ name: 'Home', href: '/' },
+					{ name: 'Pricing', href: '/pricing' }
+				],
+				'/pricing'
+			),
+			buildFaqPage(PRICING_FAQS, '/pricing')
 		]
 	});
 

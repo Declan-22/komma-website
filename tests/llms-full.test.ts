@@ -399,7 +399,10 @@ test('homepage and FaqSection share HOME_FAQ_ITEMS with zero UI changes', () => 
 	);
 
 	assert.equal(homePage.includes("from '#lib/data/faq.ts'"), true);
-	assert.equal(homePage.includes('buildFaqPage(getHomeFaqStructuredDataEntries(HOME_FAQ_ITEMS))'), true);
+	assert.equal(
+		homePage.includes("buildFaqPage(getHomeFaqStructuredDataEntries(HOME_FAQ_ITEMS), '/')"),
+		true
+	);
 	assert.equal(homePage.includes('What is Komma?'), false);
 	assert.equal(homePage.includes('HowItWorksSection'), false);
 	assert.equal(faqSection.includes("from '#lib/data/faq.ts'"), true);

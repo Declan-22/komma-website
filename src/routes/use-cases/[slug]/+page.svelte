@@ -16,6 +16,11 @@
 		{ name: useCase.role, href: `/use-cases/${useCase.slug}` }
 	]);
 
+	let ogImage = $derived(useCase.ogImage ?? 'https://komma.so/og-banner.png');
+	let isGeneratedOgCard = $derived(ogImage.includes('/og/'));
+	let ogImageWidth = $derived(isGeneratedOgCard ? '1200' : '1600');
+	let ogImageHeight = $derived(isGeneratedOgCard ? '630' : '840');
+
 	let jsonLd = $derived(
 		buildPageStructuredData(breadcrumbs, useCase.faqs, {
 			name: useCase.metaTitle,
@@ -26,14 +31,21 @@
 			audience: {
 				'@type': 'Audience',
 				audienceType: useCase.role
-			}
+			},
+			primaryImageOfPage: ogImage,
+			howTo:
+				useCase.workflowSteps.length > 0
+					? {
+							name: `How ${useCase.role.toLowerCase()} use Komma`,
+							description: useCase.subtitle,
+							steps: useCase.workflowSteps.map((item) => ({
+								name: item.title,
+								text: item.description
+							}))
+						}
+					: undefined
 		})
 	);
-
-	let ogImage = $derived(useCase.ogImage ?? 'https://komma.so/og-banner.png');
-	let isGeneratedOgCard = $derived(ogImage.includes('/og/'));
-	let ogImageWidth = $derived(isGeneratedOgCard ? '1200' : '1600');
-	let ogImageHeight = $derived(isGeneratedOgCard ? '630' : '840');
 </script>
 
 <svelte:head>

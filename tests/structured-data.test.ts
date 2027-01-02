@@ -9,6 +9,7 @@ import {
 	getHomeFaqStructuredDataEntries
 } from '../src/lib/data/faq.ts';
 import { KOMMA_SPECS, PLATFORM_MANIFEST, RELEASE_VERSION } from '../src/lib/data/kommaSpecs.ts';
+import { MODEL_GROUPS } from '../src/lib/data/models.ts';
 import {
 	MODELS_ARTICLE_MODIFIED_AT,
 	MODELS_ARTICLE_PUBLISHED_AT,
@@ -32,7 +33,9 @@ import {
 	buildCollectionPage,
 	buildContactPage,
 	buildFaqPage,
+	buildHowTo,
 	buildItemList,
+	buildOgImageObject,
 	buildOrganization,
 	buildSiteGraph,
 	buildSoftwareApplication,
@@ -195,12 +198,16 @@ test('buildItemList produces Schema.org ItemList with numberOfItems and normaliz
 	]);
 });
 
-test('buildBreadcrumbList normalizes breadcrumb URLs without trailing slashes', () => {
-	const breadcrumbs = buildBreadcrumbList([
-		{ name: 'Home', href: '/' },
-		{ name: 'Security', href: '/security/' }
-	]);
+test('buildBreadcrumbList normalizes breadcrumb URLs without trailing slashes and emits optional @id', () => {
+	const breadcrumbs = buildBreadcrumbList(
+		[
+			{ name: 'Home', href: '/' },
+			{ name: 'Security', href: '/security/' }
+		],
+		'/security/'
+	);
 	assert.equal(breadcrumbs['@type'], 'BreadcrumbList');
+	assert.equal(breadcrumbs['@id'], 'https://komma.so/security#breadcrumb');
 	assert.deepEqual(breadcrumbs.itemListElement, [
 		{
 			'@type': 'ListItem',
@@ -217,12 +224,15 @@ test('buildBreadcrumbList normalizes breadcrumb URLs without trailing slashes', 
 	]);
 });
 
-test('buildWebPage and buildCollectionPage link to #website with normalized URLs', () => {
+test('buildWebPage, buildCollectionPage, and buildHowTo link to #website and #webpage with normalized URLs', () => {
 	const webPage = buildWebPage({
 		name: 'Privacy Policy | Komma',
 		description: 'Privacy overview',
 		pathname: '/privacy/',
 		dateModified: '2026-12-31',
+		breadcrumb: { '@id': 'https://komma.so/privacy#breadcrumb' },
+		primaryImageOfPage: buildOgImageObject('https://komma.so/og/pages/privacy.png'),
+		mentions: [{ '@type': 'SoftwareApplication', name: 'Otter.ai' }],
 		audience: {
 			'@type': 'Audience',
 			audienceType: 'Lawyers & Legal Teams'
@@ -233,6 +243,14 @@ test('buildWebPage and buildCollectionPage link to #website with normalized URLs
 	assert.equal(webPage.url, 'https://komma.so/privacy');
 	assert.deepEqual(webPage.isPartOf, { '@id': WEBSITE_ID });
 	assert.equal(webPage.dateModified, '2026-12-31');
+	assert.deepEqual(webPage.breadcrumb, { '@id': 'https://komma.so/privacy#breadcrumb' });
+	assert.deepEqual(webPage.primaryImageOfPage, {
+		'@type': 'ImageObject',
+		url: 'https://komma.so/og/pages/privacy.png',
+		width: 1200,
+		height: 630
+	});
+	assert.deepEqual(webPage.mentions, [{ '@type': 'SoftwareApplication', name: 'Otter.ai' }]);
 	assert.deepEqual(webPage.audience, {
 		'@type': 'Audience',
 		audienceType: 'Lawyers & Legal Teams'
@@ -242,24 +260,44 @@ test('buildWebPage and buildCollectionPage link to #website with normalized URLs
 		name: 'Blog | Komma',
 		description: 'Engineering essays',
 		pathname: '/blog',
-		about: { '@id': SOFTWARE_ID }
+		about: { '@id': SOFTWARE_ID },
+		breadcrumb: { '@id': 'https://komma.so/blog#breadcrumb' }
 	});
 	assert.equal(collectionPage['@type'], 'CollectionPage');
 	assert.equal(collectionPage['@id'], 'https://komma.so/blog#webpage');
 	assert.deepEqual(collectionPage.isPartOf, { '@id': WEBSITE_ID });
 	assert.deepEqual(collectionPage.about, { '@id': SOFTWARE_ID });
+	assert.deepEqual(collectionPage.breadcrumb, { '@id': 'https://komma.so/blog#breadcrumb' });
+
+	const howTo = buildHowTo({
+		name: 'How lawyers use Komma',
+		pathname: '/use-cases/lawyers',
+		steps: [
+			{ name: 'Capture calls', text: 'Record locally.' },
+			{ name: 'Review notes', text: 'Check citations.' }
+		]
+	});
+	assert.equal(howTo['@type'], 'HowTo');
+	assert.equal(howTo['@id'], 'https://komma.so/use-cases/lawyers#howto');
+	assert.deepEqual(howTo.isPartOf, { '@id': 'https://komma.so/use-cases/lawyers#webpage' });
+	assert.deepEqual(howTo.tool, { '@id': SOFTWARE_ID });
+	assert.deepEqual(howTo.step, [
+		{ '@type': 'HowToStep', position: 1, name: 'Capture calls', text: 'Record locally.' },
+		{ '@type': 'HowToStep', position: 2, name: 'Review notes', text: 'Check citations.' }
+	]);
 });
 
-test('buildContactPage and buildSupportStructuredData include support@komma.so and optional FAQPage', () => {
+test('buildContactPage and buildSupportStructuredData reference #organization without re-declaring Organization and link BreadcrumbList and FAQPage', () => {
 	const contact = buildContactPage({
 		name: 'Support | Komma',
 		description: 'Support page',
-		pathname: '/support'
+		pathname: '/support',
+		breadcrumb: { '@id': 'https://komma.so/support#breadcrumb' }
 	});
 	assert.equal(contact['@type'], 'ContactPage');
 	assert.deepEqual(contact.isPartOf, { '@id': WEBSITE_ID });
-	assert.equal(contact.mainEntity['@id'], ORGANIZATION_ID);
-	assert.equal(contact.mainEntity.contactPoint.email, 'support@komma.so');
+	assert.deepEqual(contact.mainEntity, { '@id': ORGANIZATION_ID });
+	assert.deepEqual(contact.breadcrumb, { '@id': 'https://komma.so/support#breadcrumb' });
 
 	const withoutFaqs = JSON.parse(
 		buildSupportStructuredData({
@@ -271,6 +309,11 @@ test('buildContactPage and buildSupportStructuredData include support@komma.so a
 		withoutFaqs['@graph'].map((node: { '@type': string }) => node['@type']),
 		['ContactPage', 'BreadcrumbList']
 	);
+	assert.deepEqual(withoutFaqs['@graph'][0].mainEntity, { '@id': ORGANIZATION_ID });
+	assert.deepEqual(withoutFaqs['@graph'][0].breadcrumb, {
+		'@id': 'https://komma.so/support#breadcrumb'
+	});
+	assert.equal(withoutFaqs['@graph'][1]['@id'], 'https://komma.so/support#breadcrumb');
 
 	const withFaqs = JSON.parse(
 		buildSupportStructuredData({
@@ -285,8 +328,10 @@ test('buildContactPage and buildSupportStructuredData include support@komma.so a
 	);
 	assert.deepEqual(
 		withFaqs['@graph'][2],
-		buildFaqPage([{ question: 'Need help?', answer: 'Email support@komma.so.' }])
+		buildFaqPage([{ question: 'Need help?', answer: 'Email support@komma.so.' }], '/support')
 	);
+	assert.equal(withFaqs['@graph'][2]['@id'], 'https://komma.so/support#faq');
+	assert.deepEqual(withFaqs['@graph'][2].isPartOf, { '@id': 'https://komma.so/support#webpage' });
 });
 
 test('getHomeFaqStructuredDataEntries matches HOME_FAQ_ITEMS and appends plain-text privacy/security sentence for storage', () => {
@@ -340,7 +385,13 @@ test('buildPageStructuredData links WebPage and CollectionPage nodes to WEBSITE_
 	assert.equal(collectionGraph['@graph'][0]['@id'], 'https://komma.so/vs#webpage');
 	assert.deepEqual(collectionGraph['@graph'][0].isPartOf, { '@id': WEBSITE_ID });
 	assert.deepEqual(collectionGraph['@graph'][0].about, { '@id': SOFTWARE_ID });
+	assert.deepEqual(collectionGraph['@graph'][0].breadcrumb, {
+		'@id': 'https://komma.so/vs#breadcrumb'
+	});
 	assert.deepEqual(collectionGraph['@graph'][0].mainEntity, mainEntity);
+	assert.equal(collectionGraph['@graph'][1]['@id'], 'https://komma.so/vs#breadcrumb');
+	assert.equal(collectionGraph['@graph'][2]['@id'], 'https://komma.so/vs#faq');
+	assert.deepEqual(collectionGraph['@graph'][2].isPartOf, { '@id': 'https://komma.so/vs#webpage' });
 
 	const webPageGraph = JSON.parse(
 		buildPageStructuredData(
@@ -352,6 +403,12 @@ test('buildPageStructuredData links WebPage and CollectionPage nodes to WEBSITE_
 				pathname: '/vs/otter',
 				pageType: 'WebPage',
 				dateModified: '2026-12-30',
+				primaryImageOfPage: SITE_OG_IMAGE_URL,
+				mentions: [{ '@type': 'SoftwareApplication', name: 'Otter.ai' }],
+				howTo: {
+					name: 'Empty workflow',
+					steps: []
+				},
 				audience: {
 					'@type': 'Audience',
 					audienceType: 'Lawyers & Legal Teams'
@@ -366,6 +423,18 @@ test('buildPageStructuredData links WebPage and CollectionPage nodes to WEBSITE_
 	assert.equal(webPageGraph['@graph'][0]['@id'], 'https://komma.so/vs/otter#webpage');
 	assert.deepEqual(webPageGraph['@graph'][0].isPartOf, { '@id': WEBSITE_ID });
 	assert.deepEqual(webPageGraph['@graph'][0].about, { '@id': SOFTWARE_ID });
+	assert.deepEqual(webPageGraph['@graph'][0].breadcrumb, {
+		'@id': 'https://komma.so/vs/otter#breadcrumb'
+	});
+	assert.deepEqual(webPageGraph['@graph'][0].primaryImageOfPage, {
+		'@type': 'ImageObject',
+		url: SITE_OG_IMAGE_URL,
+		width: 1600,
+		height: 840
+	});
+	assert.deepEqual(webPageGraph['@graph'][0].mentions, [
+		{ '@type': 'SoftwareApplication', name: 'Otter.ai' }
+	]);
 	assert.equal(webPageGraph['@graph'][0].dateModified, '2026-12-30');
 	assert.deepEqual(webPageGraph['@graph'][0].audience, {
 		'@type': 'Audience',
@@ -373,7 +442,7 @@ test('buildPageStructuredData links WebPage and CollectionPage nodes to WEBSITE_
 	});
 });
 
-test('buildBlogPostStructuredData and buildBlogIndexStructuredData avoid #organization author collisions and emit BlogPosting metadata', () => {
+test('buildBlogPostStructuredData and buildBlogIndexStructuredData emit linked WebPage, enriched BlogPosting, and guard optional fields', () => {
 	const editorialPost: BlogPostSummary = {
 		slug: 'local-transcription-models',
 		title: 'Local Transcription Models',
@@ -393,6 +462,9 @@ test('buildBlogPostStructuredData and buildBlogIndexStructuredData avoid #organi
 		slug: 'komma-release-notes',
 		title: 'Komma Release Notes',
 		author: 'Komma',
+		tags: [],
+		ogImage: 'https://komma.so/og/blog/komma-release-notes.png',
+		readingTimeMinutes: 0,
 		wordCount: 0
 	};
 	const breadcrumbs = [
@@ -402,7 +474,23 @@ test('buildBlogPostStructuredData and buildBlogIndexStructuredData avoid #organi
 	];
 
 	const postGraph = JSON.parse(buildBlogPostStructuredData(editorialPost, breadcrumbs));
-	const blogPosting = postGraph['@graph'][0];
+	assert.deepEqual(
+		postGraph['@graph'].map((node: { '@type': string }) => node['@type']),
+		['WebPage', 'BlogPosting', 'BreadcrumbList']
+	);
+	const webPage = postGraph['@graph'][0];
+	assert.equal(webPage['@id'], `https://komma.so/blog/${editorialPost.slug}#webpage`);
+	assert.deepEqual(webPage.breadcrumb, {
+		'@id': `https://komma.so/blog/${editorialPost.slug}#breadcrumb`
+	});
+	assert.deepEqual(webPage.primaryImageOfPage, {
+		'@type': 'ImageObject',
+		url: SITE_OG_IMAGE_URL,
+		width: 1600,
+		height: 840
+	});
+
+	const blogPosting = postGraph['@graph'][1];
 	assert.equal(blogPosting['@type'], 'BlogPosting');
 	assert.deepEqual(blogPosting.author, {
 		'@type': 'Organization',
@@ -415,26 +503,51 @@ test('buildBlogPostStructuredData and buildBlogIndexStructuredData avoid #organi
 	assert.deepEqual(blogPosting.isPartOf, { '@id': WEBSITE_ID });
 	assert.deepEqual(blogPosting.about, { '@id': SOFTWARE_ID });
 	assert.deepEqual(blogPosting.mainEntityOfPage, {
-		'@type': 'WebPage',
 		'@id': `https://komma.so/blog/${editorialPost.slug}#webpage`
 	});
+	assert.deepEqual(blogPosting.image, {
+		'@type': 'ImageObject',
+		url: SITE_OG_IMAGE_URL,
+		width: 1600,
+		height: 840
+	});
+	assert.equal(blogPosting.inLanguage, 'en');
+	assert.equal(blogPosting.articleSection, 'local-ai');
+	assert.equal(blogPosting.timeRequired, 'PT5M');
 	assert.equal(blogPosting.wordCount, 1120);
+	assert.equal(
+		postGraph['@graph'][2]['@id'],
+		`https://komma.so/blog/${editorialPost.slug}#breadcrumb`
+	);
 
 	const kommaPostGraph = JSON.parse(buildBlogPostStructuredData(kommaAuthoredPost, breadcrumbs));
-	const kommaPosting = kommaPostGraph['@graph'][0];
+	const kommaPosting = kommaPostGraph['@graph'][1];
 	assert.deepEqual(kommaPosting.author, { '@id': ORGANIZATION_ID });
+	assert.deepEqual(kommaPosting.image, {
+		'@type': 'ImageObject',
+		url: 'https://komma.so/og/blog/komma-release-notes.png',
+		width: 1200,
+		height: 630
+	});
 	assert.equal('wordCount' in kommaPosting, false);
+	assert.equal('articleSection' in kommaPosting, false);
+	assert.equal('timeRequired' in kommaPosting, false);
+	assert.equal('keywords' in kommaPosting, false);
 
 	const indexGraph = JSON.parse(
 		buildBlogIndexStructuredData(breadcrumbs.slice(0, 2), [editorialPost, kommaAuthoredPost])
 	);
+	assert.deepEqual(indexGraph['@graph'][0].breadcrumb, {
+		'@id': 'https://komma.so/blog#breadcrumb'
+	});
+	assert.equal(indexGraph['@graph'][1]['@id'], 'https://komma.so/blog#breadcrumb');
 	const blogNode = indexGraph['@graph'][0].mainEntity;
 	assert.deepEqual(blogNode.publisher, { '@id': ORGANIZATION_ID });
 	assert.deepEqual(blogNode.blogPost[0].author, blogPosting.author);
 	assert.deepEqual(blogNode.blogPost[1].author, { '@id': ORGANIZATION_ID });
 });
 
-test('buildModelsStructuredData emits complete TechArticle Rich Results fields and static/og-banner.png exists', () => {
+test('buildModelsStructuredData emits linked WebPage, TechArticle with 6 model entities, and BreadcrumbList while static/og-banner.png exists', () => {
 	const staticOgBanner = new URL('../static/og-banner.png', import.meta.url);
 	assert.equal(existsSync(staticOgBanner), true);
 
@@ -442,24 +555,46 @@ test('buildModelsStructuredData emits complete TechArticle Rich Results fields a
 	assert.equal(graph['@context'], 'https://schema.org');
 	assert.deepEqual(
 		graph['@graph'].map((node: { '@type': string }) => node['@type']),
-		['TechArticle', 'BreadcrumbList']
+		['WebPage', 'TechArticle', 'BreadcrumbList']
 	);
 
-	const article = graph['@graph'][0];
+	const webPage = graph['@graph'][0];
+	assert.equal(webPage['@id'], 'https://komma.so/models#webpage');
+	assert.deepEqual(webPage.breadcrumb, { '@id': 'https://komma.so/models#breadcrumb' });
+	assert.deepEqual(webPage.primaryImageOfPage, {
+		'@type': 'ImageObject',
+		url: 'https://komma.so/og/pages/models.png',
+		width: 1200,
+		height: 630
+	});
+
+	const article = graph['@graph'][1];
 	assert.equal(article.headline, 'Komma Local AI Models');
 	assert.equal(article.url, 'https://komma.so/models');
-	assert.equal(article.image, SITE_OG_IMAGE_URL);
-	assert.equal(article.image, 'https://komma.so/og-banner.png');
+	assert.deepEqual(article.image, {
+		'@type': 'ImageObject',
+		url: 'https://komma.so/og/pages/models.png',
+		width: 1200,
+		height: 630
+	});
 	assert.deepEqual(article.author, { '@id': ORGANIZATION_ID });
 	assert.deepEqual(article.publisher, { '@id': ORGANIZATION_ID });
 	assert.deepEqual(article.isPartOf, { '@id': WEBSITE_ID });
 	assert.equal(article.datePublished, MODELS_ARTICLE_PUBLISHED_AT);
 	assert.equal(article.dateModified, MODELS_ARTICLE_MODIFIED_AT);
 	assert.deepEqual(article.mainEntityOfPage, {
-		'@type': 'WebPage',
 		'@id': 'https://komma.so/models#webpage'
 	});
 	assert.deepEqual(article.about, { '@id': SOFTWARE_ID });
+
+	const expectedModels = MODEL_GROUPS.flatMap((group) => group.models);
+	assert.equal(expectedModels.length, 6);
+	assert.equal(article.mentions.length, 6);
+	assert.deepEqual(
+		article.mentions.map((model: { identifier: string }) => model.identifier),
+		expectedModels.map((model) => model.id)
+	);
+	assert.equal(graph['@graph'][2]['@id'], 'https://komma.so/models#breadcrumb');
 });
 
 const FRONTMATTER_REGEX = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/;
@@ -509,6 +644,7 @@ function assertMergedGraphIntegrity(routeLabel: string, routeGraphNodes: Array<R
 	const referencedHashIds = new Set<string>();
 	const namesById = new Map<string, Set<string>>();
 	let softwareDefinitionCount = 0;
+	let organizationDefinitionCount = 0;
 
 	function walk(value: unknown) {
 		if (Array.isArray(value)) {
@@ -535,6 +671,9 @@ function assertMergedGraphIntegrity(routeLabel: string, routeGraphNodes: Array<R
 				definedIds.add(id);
 				if (id === SOFTWARE_ID && record['@type'] === 'SoftwareApplication') {
 					softwareDefinitionCount++;
+				}
+				if (id === ORGANIZATION_ID && record['@type'] === 'Organization') {
+					organizationDefinitionCount++;
 				}
 				if (typeof record.name === 'string') {
 					const seen = namesById.get(id) ?? new Set<string>();
@@ -572,6 +711,11 @@ function assertMergedGraphIntegrity(routeLabel: string, routeGraphNodes: Array<R
 		1,
 		`Route ${routeLabel} must define exactly one canonical ${SOFTWARE_ID} node, found ${softwareDefinitionCount}`
 	);
+	assert.equal(
+		organizationDefinitionCount,
+		1,
+		`Route ${routeLabel} must define exactly one canonical ${ORGANIZATION_ID} node, found ${organizationDefinitionCount}`
+	);
 }
 
 test('merged site + route JSON-LD graphs have zero unresolved # @id refs, zero name collisions, and complete metadata across all routes', () => {
@@ -605,10 +749,22 @@ test('merged site + route JSON-LD graphs have zero unresolved # @id refs, zero n
 		);
 	}
 
-	// Home route
+	// Home route: emits WebPage + linked FAQPage without a 1-item BreadcrumbList
+	const homeSource = readFileSync(new URL('../src/routes/+page.svelte', import.meta.url), 'utf8');
+	assert.equal(homeSource.includes('buildWebPage('), true);
+	assert.equal(homeSource.includes('buildBreadcrumbList'), false);
 	assertMergedGraphIntegrity('/', [
-		buildBreadcrumbList([{ name: 'Home', href: '/' }]) as unknown as Record<string, unknown>,
-		buildFaqPage(getHomeFaqStructuredDataEntries(HOME_FAQ_ITEMS)) as unknown as Record<string, unknown>
+		buildWebPage({
+			name: 'Komma | Offline Voice Typing & Local AI Meeting Notes',
+			description: 'Offline-first desktop app',
+			pathname: '/',
+			about: { '@id': SOFTWARE_ID },
+			primaryImageOfPage: buildOgImageObject(`${SITE_ORIGIN}/og/pages/home.png`)
+		}) as unknown as Record<string, unknown>,
+		buildFaqPage(getHomeFaqStructuredDataEntries(HOME_FAQ_ITEMS), '/') as unknown as Record<
+			string,
+			unknown
+		>
 	]);
 
 	// Pricing route
@@ -617,12 +773,21 @@ test('merged site + route JSON-LD graphs have zero unresolved # @id refs, zero n
 			name: 'Pricing | Komma',
 			description: 'Pricing overview',
 			pathname: '/pricing',
-			about: { '@id': SOFTWARE_ID }
+			about: { '@id': SOFTWARE_ID },
+			breadcrumb: { '@id': 'https://komma.so/pricing#breadcrumb' },
+			primaryImageOfPage: buildOgImageObject(`${SITE_ORIGIN}/og/pages/pricing.png`)
 		}) as unknown as Record<string, unknown>,
-		buildBreadcrumbList([
-			{ name: 'Home', href: '/' },
-			{ name: 'Pricing', href: '/pricing' }
-		]) as unknown as Record<string, unknown>
+		buildBreadcrumbList(
+			[
+				{ name: 'Home', href: '/' },
+				{ name: 'Pricing', href: '/pricing' }
+			],
+			'/pricing'
+		) as unknown as Record<string, unknown>,
+		buildFaqPage([{ question: 'Is Komma a subscription?', answer: 'No.' }], '/pricing') as unknown as Record<
+			string,
+			unknown
+		>
 	]);
 
 	// Download route
@@ -631,12 +796,17 @@ test('merged site + route JSON-LD graphs have zero unresolved # @id refs, zero n
 			name: 'Download | Komma',
 			description: 'Download Komma',
 			pathname: '/download',
-			about: { '@id': SOFTWARE_ID }
+			about: { '@id': SOFTWARE_ID },
+			breadcrumb: { '@id': 'https://komma.so/download#breadcrumb' },
+			primaryImageOfPage: buildOgImageObject(`${SITE_ORIGIN}/og/pages/download.png`)
 		}) as unknown as Record<string, unknown>,
-		buildBreadcrumbList([
-			{ name: 'Home', href: '/' },
-			{ name: 'Download', href: '/download' }
-		]) as unknown as Record<string, unknown>
+		buildBreadcrumbList(
+			[
+				{ name: 'Home', href: '/' },
+				{ name: 'Download', href: '/download' }
+			],
+			'/download'
+		) as unknown as Record<string, unknown>
 	]);
 
 	// Models route
@@ -690,18 +860,31 @@ test('merged site + route JSON-LD graphs have zero unresolved # @id refs, zero n
 					{ name: 'Comparisons', href: '/vs' },
 					{ name: item.headline, href: `/vs/${item.slug}` }
 				],
-				[],
+				item.faqs,
 				{
 					name: item.metaTitle,
 					description: item.metaDescription,
 					pathname: `/vs/${item.slug}`,
 					pageType: 'WebPage',
-					dateModified: item.verifiedAt
+					dateModified: item.verifiedAt,
+					primaryImageOfPage: item.ogImage ?? SITE_OG_IMAGE_URL,
+					mentions: [
+						{
+							'@type': 'SoftwareApplication',
+							name: item.competitorName,
+							applicationCategory: 'ProductivityApplication'
+						}
+					]
 				}
 			)
 		)['@graph'];
 		assertMergedGraphIntegrity(`/vs/${item.slug}`, detailGraph);
 		assert.equal(detailGraph[0].dateModified, item.verifiedAt);
+		assert.equal(detailGraph[0].mentions[0]['@type'], 'SoftwareApplication');
+		assert.equal(detailGraph[0].mentions[0].name, item.competitorName);
+		assert.equal(detailGraph[0].primaryImageOfPage.url, item.ogImage);
+		assert.equal(detailGraph[0].primaryImageOfPage.width, 1200);
+		assert.equal(detailGraph[0].primaryImageOfPage.height, 630);
 	}
 
 	// /use-cases hub and detail routes
@@ -739,13 +922,22 @@ test('merged site + route JSON-LD graphs have zero unresolved # @id refs, zero n
 					{ name: 'Use Cases', href: '/use-cases' },
 					{ name: item.role, href: `/use-cases/${item.slug}` }
 				],
-				[],
+				item.faqs,
 				{
 					name: item.metaTitle,
 					description: item.metaDescription,
 					pathname: `/use-cases/${item.slug}`,
 					pageType: 'WebPage',
 					dateModified: item.verifiedAt,
+					primaryImageOfPage: item.ogImage ?? SITE_OG_IMAGE_URL,
+					howTo: {
+						name: `How ${item.role.toLowerCase()} use Komma`,
+						description: item.subtitle,
+						steps: item.workflowSteps.map((step) => ({
+							name: step.title,
+							text: step.description
+						}))
+					},
 					audience: {
 						'@type': 'Audience',
 						audienceType: item.role
@@ -755,10 +947,19 @@ test('merged site + route JSON-LD graphs have zero unresolved # @id refs, zero n
 		)['@graph'];
 		assertMergedGraphIntegrity(`/use-cases/${item.slug}`, detailGraph);
 		assert.equal(detailGraph[0].dateModified, item.verifiedAt);
+		assert.equal(detailGraph[0].primaryImageOfPage.url, item.ogImage);
 		assert.deepEqual(detailGraph[0].audience, {
 			'@type': 'Audience',
 			audienceType: item.role
 		});
+		const howToNode = detailGraph.find((node: { '@type': string }) => node['@type'] === 'HowTo');
+		assert.ok(howToNode, `Expected HowTo node on /use-cases/${item.slug}`);
+		assert.equal(howToNode['@id'], `https://komma.so/use-cases/${item.slug}#howto`);
+		assert.deepEqual(howToNode.isPartOf, {
+			'@id': `https://komma.so/use-cases/${item.slug}#webpage`
+		});
+		assert.deepEqual(howToNode.tool, { '@id': SOFTWARE_ID });
+		assert.equal(howToNode.step.length, item.workflowSteps.length);
 	}
 
 	// /blog index route with all real published posts
@@ -784,9 +985,21 @@ test('merged site + route JSON-LD graphs have zero unresolved # @id refs, zero n
 		)['@graph'];
 		assertMergedGraphIntegrity(`/blog/${post.slug}`, postGraph);
 
-		const posting = postGraph[0];
+		const webPage = postGraph[0];
+		assert.equal(webPage['@type'], 'WebPage');
+		assert.equal(webPage['@id'], `https://komma.so/blog/${post.slug}#webpage`);
+		assert.deepEqual(webPage.breadcrumb, {
+			'@id': `https://komma.so/blog/${post.slug}#breadcrumb`
+		});
+
+		const posting = postGraph[1];
+		assert.equal(posting['@type'], 'BlogPosting');
 		assert.deepEqual(posting.isPartOf, { '@id': WEBSITE_ID });
 		assert.deepEqual(posting.about, { '@id': SOFTWARE_ID });
+		assert.equal(posting.inLanguage, 'en');
+		assert.equal(posting.articleSection, post.tags[0]);
+		assert.match(posting.timeRequired, /^PT\d+M$/);
+		assert.equal(posting.image['@type'], 'ImageObject');
 		assert.ok(
 			typeof posting.wordCount === 'number' && posting.wordCount > 0,
 			`Expected positive wordCount on /blog/${post.slug}`

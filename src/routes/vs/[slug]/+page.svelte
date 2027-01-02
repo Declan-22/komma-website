@@ -16,20 +16,30 @@
 		{ name: comparison.headline, href: `/vs/${comparison.slug}` }
 	]);
 
+	let ogImage = $derived(comparison.ogImage ?? 'https://komma.so/og-banner.png');
+	let isGeneratedOgCard = $derived(ogImage.includes('/og/'));
+	let ogImageWidth = $derived(isGeneratedOgCard ? '1200' : '1600');
+	let ogImageHeight = $derived(isGeneratedOgCard ? '630' : '840');
+
 	let jsonLd = $derived(
 		buildPageStructuredData(breadcrumbs, comparison.faqs, {
 			name: comparison.metaTitle,
 			description: comparison.metaDescription,
 			pathname: `/vs/${comparison.slug}`,
 			pageType: 'WebPage',
-			dateModified: comparison.verifiedAt
+			dateModified: comparison.verifiedAt,
+			primaryImageOfPage: ogImage,
+			mentions: comparison.competitorName
+				? [
+						{
+							'@type': 'SoftwareApplication',
+							name: comparison.competitorName,
+							applicationCategory: 'ProductivityApplication'
+						}
+					]
+				: undefined
 		})
 	);
-
-	let ogImage = $derived(comparison.ogImage ?? 'https://komma.so/og-banner.png');
-	let isGeneratedOgCard = $derived(ogImage.includes('/og/'));
-	let ogImageWidth = $derived(isGeneratedOgCard ? '1200' : '1600');
-	let ogImageHeight = $derived(isGeneratedOgCard ? '630' : '840');
 </script>
 
 <svelte:head>
