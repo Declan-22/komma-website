@@ -5,6 +5,9 @@ export default defineConfig({
 		name: 'komma-website',
 		compatibilityDate: '2026-12-17',
 		compatibilityFlags: ['nodejs_compat'],
+		assets: {
+			runWorkerFirst: ['/vs/*', '/use-cases/*', '/blog/*']
+		},
 		env: {
 			KOMMA_TRIALS: bindings.kv({ id: '06dd2ec56a4a4ef084f43ae9b69324fd' }),
 			TRIAL_RATE_LIMITER: bindings.rateLimit({

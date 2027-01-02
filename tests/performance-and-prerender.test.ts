@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
+import cloudflareConfig from '../cloudflare.config.ts';
 import { LLMS_DISCOVERY_LINK_HEADER } from '../src/lib/data/llmsTxt.ts';
+import { getPublishedPosts } from '../src/lib/server/blog.ts';
 import { COMPARISONS } from '../src/lib/server/comparisons.ts';
 import { USE_CASES } from '../src/lib/server/useCases.ts';
 
@@ -153,12 +155,41 @@ test('all 12 static routes and static endpoints export prerender = true while /s
 	}
 });
 
-test('_headers preserves Markdown Content-Type for prerendered llms endpoints and Link headers for static HTML routes', () => {
+test('cloudflare.config.ts configures worker.assets.runWorkerFirst only for negotiated detail routes', () => {
+	assert.deepEqual(cloudflareConfig.worker.assets?.runWorkerFirst, [
+		'/vs/*',
+		'/use-cases/*',
+		'/blog/*'
+	]);
+});
+
+test('_headers configures XML caching, Markdown Content-Type, static Link headers, and non-duplicating detail wildcards', () => {
 	const headers = readFileSync(new URL('../_headers', import.meta.url), 'utf8');
 
-	assert.equal(headers.includes('/llms.txt\n  Content-Type: text/markdown; charset=utf-8'), true);
 	assert.equal(
-		headers.includes('/llms-full.txt\n  Content-Type: text/markdown; charset=utf-8'),
+		headers.includes(
+			'/sitemap.xml\n  Content-Type: application/xml; charset=utf-8\n  Cache-Control: public, max-age=3600'
+		),
+		true,
+		'Expected /sitemap.xml Content-Type and Cache-Control in _headers'
+	);
+	assert.equal(
+		headers.includes(
+			'/rss.xml\n  Content-Type: application/rss+xml; charset=utf-8\n  Cache-Control: public, max-age=3600'
+		),
+		true,
+		'Expected /rss.xml Content-Type and Cache-Control in _headers'
+	);
+	assert.equal(
+		headers.includes(
+			'/llms.txt\n  Content-Type: text/markdown; charset=utf-8\n  Cache-Control: public, max-age=3600'
+		),
+		true
+	);
+	assert.equal(
+		headers.includes(
+			'/llms-full.txt\n  Content-Type: text/markdown; charset=utf-8\n  Cache-Control: public, max-age=3600'
+		),
 		true
 	);
 
@@ -172,16 +203,26 @@ test('_headers preserves Markdown Content-Type for prerendered llms endpoints an
 		'/support',
 		'/terms',
 		'/vs',
-		'/vs/*',
 		'/use-cases',
-		'/use-cases/*',
-		'/blog',
-		'/blog/*'
+		'/blog'
 	]) {
 		assert.equal(
 			headers.includes(`${route}\n  Link: ${LLMS_DISCOVERY_LINK_HEADER}`),
 			true,
 			`Expected Link discovery header in _headers for ${route}`
+		);
+	}
+
+	for (const wildcardRoute of ['/vs/*', '/use-cases/*', '/blog/*']) {
+		assert.equal(
+			headers.includes(`${wildcardRoute}\n  Vary: Accept`),
+			true,
+			`Expected Vary: Accept in _headers for ${wildcardRoute}`
+		);
+		assert.equal(
+			headers.includes(`${wildcardRoute}\n  Link:`),
+			false,
+			`Wildcard ${wildcardRoute} in _headers must not set generic Link header`
 		);
 	}
 });
@@ -209,7 +250,8 @@ test('prerendered build output (when present) emits all static routes and zero C
 		'llms.txt',
 		'llms-full.txt',
 		...COMPARISONS.map((c) => `vs/${c.slug}.html`),
-		...USE_CASES.map((u) => `use-cases/${u.slug}.html`)
+		...USE_CASES.map((u) => `use-cases/${u.slug}.html`),
+		...getPublishedPosts().map((p) => `blog/${p.slug}.html`)
 	];
 
 	for (const file of expectedFiles) {

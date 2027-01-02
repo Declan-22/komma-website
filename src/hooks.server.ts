@@ -6,7 +6,12 @@ import {
 	parseNegotiatedContentPath,
 	prefersMarkdownAcceptHeader
 } from '#lib/data/markdownDiscovery.ts';
-import { renderComparisonMarkdown, renderUseCaseMarkdown } from '#lib/data/markdownRenderers.ts';
+import {
+	renderBlogPostMarkdown,
+	renderComparisonMarkdown,
+	renderUseCaseMarkdown
+} from '#lib/data/markdownRenderers.ts';
+import { getPublishedPostBySlug } from '#lib/server/blog.ts';
 import { getComparisonBySlug } from '#lib/server/comparisons.ts';
 import { checkRateLimit, RATE_LIMIT_POLICIES, type RateLimitPolicy } from '#lib/server/rate-limit.ts';
 import { getUseCaseBySlug } from '#lib/server/useCases.ts';
@@ -43,19 +48,27 @@ function applyLlmsDiscoveryLinkHeader(
 	pathname: string,
 	routeId?: string | null
 ): Response {
+	const linkHeader = buildDiscoveryLinkHeader(pathname, routeId);
 	const existingLink = response.headers.get('link');
-	if (existingLink?.includes('https://komma.so/llms.txt')) {
+	if (existingLink === linkHeader) {
 		return response;
 	}
-
-	const linkHeader = buildDiscoveryLinkHeader(pathname, routeId);
+	const shouldReplaceGeneric = Boolean(existingLink?.includes('https://komma.so/llms.txt'));
 
 	try {
-		response.headers.append('Link', linkHeader);
+		if (shouldReplaceGeneric) {
+			response.headers.set('Link', linkHeader);
+		} else {
+			response.headers.append('Link', linkHeader);
+		}
 		return response;
 	} catch {
 		const headers = new Headers(response.headers);
-		headers.append('Link', linkHeader);
+		if (shouldReplaceGeneric) {
+			headers.set('Link', linkHeader);
+		} else {
+			headers.append('Link', linkHeader);
+		}
 		return new Response(response.body, {
 			status: response.status,
 			statusText: response.statusText,
@@ -101,6 +114,17 @@ function lookupNegotiatedContent(pathname: string): NegotiatedContent | null {
 	const match = parseNegotiatedContentPath(pathname);
 	if (!match) {
 		return null;
+	}
+
+	if (match.kind === 'blog') {
+		const post = getPublishedPostBySlug(match.slug);
+		if (!post) {
+			return null;
+		}
+		return {
+			canonicalPath: match.canonicalPath,
+			renderMarkdown: () => renderBlogPostMarkdown(post)
+		};
 	}
 
 	if (match.kind === 'vs') {
