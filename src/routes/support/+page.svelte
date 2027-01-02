@@ -11,20 +11,20 @@
 </script>
 
 <svelte:head>
-	<title>Support | Komma</title>
+	<title>Support, Troubleshooting &amp; Licensing | Komma</title>
 	<meta
 		name="description"
-		content="Help, troubleshooting, and licensing support for Komma on Windows, macOS, and Linux."
+		content="Get help, troubleshooting, and licensing support for Komma on Windows, macOS, and Linux. Email support@komma.so or join the Komma Discord community."
 	/>
-	<meta property="og:title" content="Support | Komma" />
+	<meta property="og:title" content="Support, Troubleshooting & Licensing | Komma" />
 	<meta
 		property="og:description"
-		content="Help, troubleshooting, and licensing support for Komma on Windows, macOS, and Linux."
+		content="Get help, troubleshooting, and licensing support for Komma on Windows, macOS, and Linux. Email support@komma.so or join the Komma Discord community."
 	/>
-	<meta name="twitter:title" content="Support | Komma" />
+	<meta name="twitter:title" content="Support, Troubleshooting & Licensing | Komma" />
 	<meta
 		name="twitter:description"
-		content="Help, troubleshooting, and licensing support for Komma on Windows, macOS, and Linux."
+		content="Get help, troubleshooting, and licensing support for Komma on Windows, macOS, and Linux. Email support@komma.so or join the Komma Discord community."
 	/>
 	<svelte:element this={'script'} type="application/ld+json">{jsonLd}</svelte:element>
 </svelte:head>

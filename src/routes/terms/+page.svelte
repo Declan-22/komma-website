@@ -5,6 +5,8 @@
 
 <LegalPage
 	title="Terms of Service"
+	metaTitle="Terms of Service & Software License | Komma"
+	metaDescription="Terms of Service for the Komma desktop app and website covering your software license, full ownership of local notes and recordings, and recording consent."
 	intro='Welcome to Komma! These Terms of Service govern your access to and use of the Komma desktop application and website (collectively, "Komma"). By downloading or using Komma, you agree to these terms.'
 >
 	<section>

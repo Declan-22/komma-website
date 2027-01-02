@@ -33,8 +33,8 @@ export const USE_CASES: UseCasePage[] = [
 		subtitle: `Protect attorney-client privilege with 0 KB cloud upload, bot-free call capture, verbatim transcript citations, and system-wide legal dictation on ${PLATFORM_MANIFEST.summary}.`,
 		cardSummary:
 			'Preserve client confidentiality across intake calls, negotiations, and briefs with 100% local transcription and zero meeting bots.',
-		metaTitle: 'Komma for Lawyers: Private Offline Legal Dictation & Meeting Notes',
-		metaDescription: `Offline-first dictation and bot-free meeting notes for attorneys. 0 KB cloud upload, verbatim transcript citations, local speaker diarization, $39 one-time for ${PLATFORM_MANIFEST.shortSummary}.`,
+		metaTitle: 'Komma for Lawyers: Offline Legal Dictation & Notes',
+		metaDescription: `Offline dictation and bot-free meeting notes for attorneys. 0 KB cloud upload, verbatim citations, local diarization, $39 one-time on ${PLATFORM_MANIFEST.shortSummary}.`,
 		ogDescription:
 			'Private, 100% local meeting notes and system-wide voice typing built for privileged legal conversations. $39 one-time.',
 		ogImage: 'https://komma.so/og/use-cases/lawyers.png',
@@ -130,8 +130,8 @@ export const USE_CASES: UseCasePage[] = [
 			'Dictate clinical documentation directly into desktop apps and summarize conversations locally with 0 KB cloud upload and zero third-party bots.',
 		cardSummary:
 			'Keep patient audio strictly on-device while speeding up charting with offline system-wide dictation and local structured notes.',
-		metaTitle: 'Komma for Doctors & Clinicians: Offline Medical Dictation & Notes',
-		metaDescription: `100% on-device voice typing and local meeting notes for healthcare practitioners. 0 KB cloud upload, works offline, ~30 MB idle RAM, $39 one-time for ${PLATFORM_MANIFEST.shortSummary}.`,
+		metaTitle: 'Komma for Doctors: Offline Medical Dictation & Notes',
+		metaDescription: `100% on-device voice typing and local notes for clinicians. 0 KB cloud upload, offline mode, ~30 MB idle RAM, $39 one-time on ${PLATFORM_MANIFEST.shortSummary}.`,
 		ogDescription: `Dictate notes directly into desktop apps and record conversations locally with 0 KB cloud upload. $39 one-time for ${PLATFORM_MANIFEST.shortSummary}.`,
 		ogImage: 'https://komma.so/og/use-cases/doctors.png',
 		verifiedAt: USE_CASE_VERIFIED_DATE,
@@ -225,9 +225,9 @@ export const USE_CASES: UseCasePage[] = [
 			'Voice-type PR descriptions, prompts, and Slack replies at ~30 MB idle RAM, and capture architecture reviews locally without Electron bloat or call bots.',
 		cardSummary:
 			'Native Rust + GPUI speed (~30 MB idle RAM), zero Electron overhead, offline voice typing into IDEs, and local technical meeting notes.',
-		metaTitle: 'Komma for Engineers: Native Rust Offline Dictation & Meeting Notes',
+		metaTitle: 'Komma for Engineers: Rust Offline Dictation & Notes',
 		metaDescription:
-			'Offline voice typing and local AI meeting notes built in Rust + GPUI (~30 MB idle RAM). Dictate into IDEs, terminals, and PRs, and record standups with zero bots. $39 one-time.',
+			'Offline voice typing and local AI notes built in Rust + GPUI (~30 MB idle RAM). Dictate into IDEs and terminals, record standups with zero bots. $39.',
 		ogDescription:
 			'Native Rust + GPUI (~30 MB idle RAM) offline voice typing and bot-free meeting notes for software engineers. $39 one-time.',
 		ogImage: 'https://komma.so/og/use-cases/engineers.png',
@@ -322,8 +322,8 @@ export const USE_CASES: UseCasePage[] = [
 			'Transcribe interviews offline, separate speakers locally, and verify every quote with verbatim transcript citations without uploading sensitive recordings to the cloud.',
 		cardSummary:
 			'Protect confidential sources with 0 KB cloud upload, offline multi-speaker transcription, and quote-linked notes.',
-		metaTitle: 'Komma for Journalists: Offline Interview Transcription & Notes',
-		metaDescription: `Protect sources with 100% offline interview transcription, live speaker diarization, verbatim quote citations, and 0 KB cloud upload. $39 one-time for ${PLATFORM_MANIFEST.shortSummary}.`,
+		metaTitle: 'Komma for Journalists: Offline Interview Transcription',
+		metaDescription: `Protect sources with 100% offline interview transcription, live diarization, verbatim citations, and 0 KB cloud upload. $39 on ${PLATFORM_MANIFEST.shortSummary}.`,
 		ogDescription:
 			'Air-gapped interview transcription, local speaker separation, and verbatim quote citations for journalists. $39 one-time.',
 		ogImage: 'https://komma.so/og/use-cases/journalists.png',
@@ -419,9 +419,9 @@ export const USE_CASES: UseCasePage[] = [
 			'Honor participant consent and IRB data-handling rules with 0 KB cloud upload, real-time speaker diarization, and verbatim citations for $39 one-time.',
 		cardSummary:
 			'Keep qualitative interviews and participant voiceprints strictly on-device with unlimited local transcription and cited synthesis.',
-		metaTitle: 'Komma for Researchers: Offline Qualitative Transcription & Notes',
+		metaTitle: 'Komma for Researchers: Offline Qualitative Notes',
 		metaDescription:
-			'Offline-first interview transcription and local AI notes for academic and UX researchers. 0 KB cloud upload, live speaker diarization, verbatim citations, $39 one-time.',
+			'Offline interview transcription and local AI notes for academic and UX researchers. 0 KB cloud upload, live diarization, verbatim citations, $39 one-time.',
 		ogDescription:
 			'Keep participant recordings strictly local with on-device transcription, speaker diarization, and verbatim citations. $39 one-time.',
 		ogImage: 'https://komma.so/og/use-cases/researchers.png',
@@ -517,8 +517,8 @@ export const USE_CASES: UseCasePage[] = [
 		subtitle: `Keep client sessions strictly on-device with 0 KB cloud upload, bot-free telehealth capture, and OS full-disk encryption on ${PLATFORM_MANIFEST.summary}.`,
 		cardSummary:
 			'Document therapy sessions and intake notes 100% locally with zero cloud upload, zero call bots, and offline voice typing.',
-		metaTitle: 'Komma for Therapists: Private Offline Session Notes & Dictation',
-		metaDescription: `100% local voice typing and bot-free session notes for therapists and counselors. 0 KB cloud upload, offline operation, FileVault/BitLocker/Linux LUKS storage, $39 one-time.`,
+		metaTitle: 'Komma for Therapists: Private Offline Session Notes',
+		metaDescription: `100% local voice typing and bot-free session notes for therapists. 0 KB cloud upload, offline mode, FileVault/BitLocker/LUKS storage, $39 one-time.`,
 		ogDescription:
 			'Private, 100% local session documentation and voice typing for therapists with 0 KB cloud upload and zero meeting bots.',
 		ogImage: 'https://komma.so/og/use-cases/therapists.png',
@@ -612,8 +612,8 @@ export const USE_CASES: UseCasePage[] = [
 		subtitle: `Capture investor updates, board calls, and hiring loops locally with zero bots, 0 KB cloud upload, and system-wide voice typing on ${PLATFORM_MANIFEST.summary}.`,
 		cardSummary:
 			'Keep board discussions, fundraising, and strategy calls off cloud servers with bot-free local notes and rapid offline dictation.',
-		metaTitle: 'Komma for Founders & Executives: Private Local Meeting Notes',
-		metaDescription: `Bot-free local AI meeting notes and offline voice typing for founders and executives. 0 KB cloud upload, verbatim citations, read-only .ics calendar sync, $39 one-time.`,
+		metaTitle: 'Komma for Founders & Executives: Local Meeting Notes',
+		metaDescription: `Bot-free local AI meeting notes and offline voice typing for founders and executives. 0 KB cloud upload, verbatim citations, .ics sync, $39 one-time.`,
 		ogDescription:
 			'Private, bot-free meeting notes and offline voice typing for investor calls, hiring, and strategy. $39 one-time.',
 		ogImage: 'https://komma.so/og/use-cases/founders.png',
@@ -705,8 +705,8 @@ export const USE_CASES: UseCasePage[] = [
 		subtitle: `Draft chapters, essays, and articles at speaking speed with 0 KB cloud upload, custom replacements, and distraction-free local models on ${PLATFORM_MANIFEST.summary}.`,
 		cardSummary:
 			'Dictate manuscripts and transcribe research interviews 100% offline into any editor with custom replacements and one-time pricing.',
-		metaTitle: 'Komma for Writers & Authors: Offline Dictation & Research Notes',
-		metaDescription: `Offline voice typing and local interview transcription for writers and authors. Dictate into Scrivener, Obsidian, Word, or Docs with 0 KB cloud upload for $39 one-time.`,
+		metaTitle: 'Komma for Writers & Authors: Offline Voice Dictation',
+		metaDescription: `Offline voice typing and local interview transcription for writers. Dictate into Scrivener, Obsidian, Word, or Docs with 0 KB cloud upload for $39.`,
 		ogDescription:
 			'Draft at speaking speed and transcribe interviews 100% offline with zero cloud uploads or monthly subscriptions.',
 		ogImage: 'https://komma.so/og/use-cases/writers.png',
@@ -801,8 +801,8 @@ export const USE_CASES: UseCasePage[] = [
 		subtitle: `Keep portfolio reviews, wealth planning calls, and diligence notes strictly on-device with 0 KB cloud upload, bot-free capture, and verbatim citations on ${PLATFORM_MANIFEST.summary}.`,
 		cardSummary:
 			'Capture client reviews and analyst calls locally without cloud bots, preserving verbatim quotes and OS-encrypted storage.',
-		metaTitle: 'Komma for Financial Advisors: Offline Meeting Notes & Dictation',
-		metaDescription: `Offline-first meeting notes and system-wide voice typing for financial advisors and analysts. 0 KB cloud upload, zero call bots, verbatim citations, $39 one-time.`,
+		metaTitle: 'Komma for Financial Advisors: Offline Meeting Notes',
+		metaDescription: `Offline meeting notes and system-wide voice typing for financial advisors and analysts. 0 KB cloud upload, zero call bots, verbatim citations, $39 one-time.`,
 		ogDescription:
 			'Private, 100% local meeting notes and dictation for wealth management and financial analysis. 0 KB cloud upload.',
 		ogImage: 'https://komma.so/og/use-cases/financial-advisors.png',
@@ -896,8 +896,8 @@ export const USE_CASES: UseCasePage[] = [
 		subtitle: `Reduce keyboard strain and write comfortably at speaking speed across ${PLATFORM_MANIFEST.summary} with 100% local dictation, 0 KB cloud upload, and zero monthly subscriptions.`,
 		cardSummary:
 			'Write emails, code, and documents without keyboard fatigue using fast local speech recognition, clipboard fallback, and custom text replacements.',
-		metaTitle: 'Komma for Accessibility & RSI: Offline Hands-Free Voice Typing',
-		metaDescription: `Offline-first voice typing for RSI relief and hands-free accessibility on ${PLATFORM_MANIFEST.shortSummary}. 0 KB cloud upload, custom replacements, ~30 MB idle RAM, $39 one-time.`,
+		metaTitle: 'Komma for Accessibility & RSI: Offline Voice Typing',
+		metaDescription: `Offline voice typing for RSI relief and hands-free accessibility on ${PLATFORM_MANIFEST.shortSummary}. 0 KB cloud upload, custom replacements, ~30 MB idle RAM, $39.`,
 		ogDescription:
 			'Fast, 100% offline system-wide dictation built to reduce hand and wrist strain across Windows, macOS, and Linux. $39 one-time.',
 		ogImage: 'https://komma.so/og/use-cases/accessibility-rsi.png',
@@ -992,8 +992,8 @@ export const USE_CASES: UseCasePage[] = [
 		subtitle: `Record seminars, study groups, and office hours without cloud bots or monthly fees, and dictate essays offline across ${PLATFORM_MANIFEST.summary}.`,
 		cardSummary:
 			'Capture lectures and study sessions locally on 4 GB RAM+ laptops, trace study notes to verbatim quotes, and pay $39 once instead of monthly student subscriptions.',
-		metaTitle: 'Komma for Students & Academics: Offline Lecture Notes & Dictation',
-		metaDescription: `Offline lecture transcription, cited study notes, and system-wide paper dictation for students and academics. Runs on 4 GB RAM+, 0 KB cloud upload, $39 one-time.`,
+		metaTitle: 'Komma for Students: Offline Lecture Notes & Dictation',
+		metaDescription: `Offline lecture transcription, cited study notes, and system-wide dictation for students and academics. Runs on 4 GB RAM+, 0 KB cloud upload, $39 one-time.`,
 		ogDescription:
 			'Private, offline lecture notes with verbatim citations and fast essay dictation for students. $39 one-time, no subscription.',
 		ogImage: 'https://komma.so/og/use-cases/students.png',
@@ -1089,7 +1089,7 @@ export const USE_CASES: UseCasePage[] = [
 		subtitle: `Protect client NDAs across every Zoom, Teams, Meet, and on-site workshop with 0 KB cloud upload, verbatim citations, and $39 one-time pricing on ${PLATFORM_MANIFEST.summary}.`,
 		cardSummary:
 			'Capture client interviews and steering committee calls without bots or cloud uploads, keeping NDA material strictly on-device.',
-		metaTitle: 'Komma for Consultants: NDA-Safe Bot-Free Meeting Notes & Dictation',
+		metaTitle: 'Komma for Consultants: NDA-Safe Bot-Free Notes',
 		metaDescription: `NDA-safe offline meeting notes and voice typing for management and independent consultants. 0 KB cloud upload, zero bots, verbatim citations, $39 one-time.`,
 		ogDescription:
 			'Keep client NDA conversations off third-party clouds with bot-free local meeting capture and cited deliverables. $39 one-time.',
@@ -1184,8 +1184,8 @@ export const USE_CASES: UseCasePage[] = [
 		subtitle: `Synthesize customer discovery calls, sprint reviews, and PRDs locally across ${PLATFORM_MANIFEST.summary} with zero bots, verbatim customer quotes, and $39 one-time pricing.`,
 		cardSummary:
 			'Turn customer interviews and cross-functional syncs into cited product insights while dictating PRDs and tickets offline.',
-		metaTitle: 'Komma for Product Managers: Bot-Free Discovery Notes & PRD Dictation',
-		metaDescription: `Bot-free local meeting notes, verbatim customer citations, and offline PRD dictation for product managers. 0 KB cloud upload, $39 one-time for ${PLATFORM_MANIFEST.shortSummary}.`,
+		metaTitle: 'Komma for Product Managers: Bot-Free Discovery Notes',
+		metaDescription: `Bot-free local meeting notes, verbatim customer citations, and offline PRD dictation for product managers. 0 KB cloud upload, $39 on ${PLATFORM_MANIFEST.shortSummary}.`,
 		ogDescription:
 			'Capture candid customer interviews without recording bots and dictate PRDs faster—100% locally for $39 one-time.',
 		ogImage: 'https://komma.so/og/use-cases/product-managers.png',
@@ -1280,8 +1280,8 @@ export const USE_CASES: UseCasePage[] = [
 		subtitle: `Run candid prospect calls without awkward recording bots, trace objections to verbatim quotes, and dictate CRM updates offline across ${PLATFORM_MANIFEST.summary}.`,
 		cardSummary:
 			'Keep prospect calls natural with zero bots, capture accurate multi-speaker transcripts locally, and dictate follow-ups faster for $39 one-time.',
-		metaTitle: 'Komma for Sales: Bot-Free Discovery Call Notes & CRM Dictation',
-		metaDescription: `Bot-free local meeting notes and offline voice typing for account executives and sales teams. 0 KB cloud upload, verbatim citations, $39 one-time for ${PLATFORM_MANIFEST.shortSummary}.`,
+		metaTitle: 'Komma for Sales: Bot-Free Call Notes & CRM Dictation',
+		metaDescription: `Bot-free local meeting notes and offline voice typing for sales teams. 0 KB cloud upload, verbatim citations, $39 one-time on ${PLATFORM_MANIFEST.shortSummary}.`,
 		ogDescription:
 			'Eliminate awkward recording bots on prospect calls and dictate CRM notes faster—100% locally for $39 one-time.',
 		ogImage: 'https://komma.so/og/use-cases/sales.png',
@@ -1375,7 +1375,7 @@ export const USE_CASES: UseCasePage[] = [
 		subtitle: `Switch effortlessly between languages with local Parakeet TDT 0.6B v3 (25 European languages) and Cohere Transcribe 2.0 Nano (14 global languages)—with 0 KB cloud upload on ${PLATFORM_MANIFEST.summary}.`,
 		cardSummary:
 			'Transcribe international calls and dictate across European, APAC, and MENA languages locally without cloud latency or per-minute fees.',
-		metaTitle: 'Komma for Multilingual Teams: Offline Multilingual ASR & Meeting Notes',
+		metaTitle: 'Komma for Multilingual Teams: Offline ASR & Notes',
 		metaDescription: `Offline multilingual voice typing and bot-free meeting notes powered by Parakeet TDT 0.6B v3 and Cohere Transcribe 2.0 Nano. 0 KB cloud upload, $39 one-time.`,
 		ogDescription:
 			'Run accurate local multilingual dictation and bot-free meeting notes with Parakeet TDT 0.6B v3 and Cohere Transcribe 2.0 Nano. $39 one-time.',

@@ -7,20 +7,20 @@
 </script>
 
 <svelte:head>
-	<title>Models | Komma</title>
+	<title>Local AI Models for Transcription &amp; Notes | Komma</title>
 	<meta
 		name="description"
-		content="Explore the local on-device models inside Komma: Parakeet TDT 0.6B v3, Cohere Transcribe 2.0 Nano, PyAnnote + WeSpeaker diarization, and fine-tuned Komma Brief and Jot note models."
+		content="Explore Komma's local on-device models: Parakeet TDT 0.6B v3, Cohere Transcribe 2.0 Nano, PyAnnote + WeSpeaker diarization, and Komma Brief and Jot."
 	/>
-	<meta property="og:title" content="Models | Komma" />
+	<meta property="og:title" content="Local AI Models for Transcription & Notes | Komma" />
 	<meta
 		property="og:description"
-		content="On-device transcription, speaker diarization, and fine-tuned meeting note models running locally via Vulkan and Metal."
+		content="On-device transcription, speaker diarization via ONNX Runtime, and fine-tuned note models running locally on Vulkan, Apple Metal, and Linux CPU inference."
 	/>
-	<meta name="twitter:title" content="Models | Komma" />
+	<meta name="twitter:title" content="Local AI Models for Transcription & Notes | Komma" />
 	<meta
 		name="twitter:description"
-		content="On-device transcription, speaker diarization, and fine-tuned meeting note models running locally via Vulkan and Metal."
+		content="On-device transcription, speaker diarization via ONNX Runtime, and fine-tuned note models running locally on Vulkan, Apple Metal, and Linux CPU inference."
 	/>
 	<svelte:element this={'script'} type="application/ld+json">{jsonLd}</svelte:element>
 </svelte:head>
@@ -38,7 +38,8 @@
 			/>
 		</h1>
 		<p class="models-subtitle">
-			Every model runs locally via Vulkan or Metal, verifies with SHA-256, and unloads when idle.
+			Every model runs locally via Vulkan, Apple Metal, Linux CPU inference, or ONNX Runtime,
+			verifies with SHA-256, and unloads when idle.
 		</p>
 	</header>
 

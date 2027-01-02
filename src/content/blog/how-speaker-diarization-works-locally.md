@@ -1,7 +1,7 @@
 ---
 title: "How Local Speaker Diarization Works"
 slug: "how-speaker-diarization-works-locally"
-description: "Turning raw meeting audio into speaker-labeled transcripts entirely on your device."
+description: "Learn how local speaker diarization turns raw meeting audio into speaker-labeled transcripts with PyAnnote and WeSpeaker entirely on your device."
 publishedAt: "2026-12-30"
 updatedAt: "2026-12-31"
 author: "Komma Systems Engineering"

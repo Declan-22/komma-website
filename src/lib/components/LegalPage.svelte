@@ -10,18 +10,23 @@
 	interface Props {
 		title: string;
 		intro: string;
+		metaTitle?: string;
+		metaDescription?: string;
 		children: Snippet;
 	}
 
-	let { title, intro, children }: Props = $props();
+	let { title, intro, metaTitle, metaDescription, children }: Props = $props();
+
+	let resolvedTitle = $derived(metaTitle ?? `${title} | Komma`);
+	let resolvedDescription = $derived(metaDescription ?? intro);
 
 	let jsonLd = $derived(
 		serializeJsonLd({
 			'@context': 'https://schema.org',
 			'@graph': [
 				buildWebPage({
-					name: `${title} | Komma`,
-					description: intro,
+					name: resolvedTitle,
+					description: resolvedDescription,
 					pathname: page.url.pathname
 				}),
 				buildBreadcrumbList([
@@ -34,12 +39,12 @@
 </script>
 
 <svelte:head>
-	<title>{title} | Komma</title>
-	<meta name="description" content={intro} />
-	<meta property="og:title" content="{title} | Komma" />
-	<meta property="og:description" content={intro} />
-	<meta name="twitter:title" content="{title} | Komma" />
-	<meta name="twitter:description" content={intro} />
+	<title>{resolvedTitle}</title>
+	<meta name="description" content={resolvedDescription} />
+	<meta property="og:title" content={resolvedTitle} />
+	<meta property="og:description" content={resolvedDescription} />
+	<meta name="twitter:title" content={resolvedTitle} />
+	<meta name="twitter:description" content={resolvedDescription} />
 	<svelte:element this={'script'} type="application/ld+json">{jsonLd}</svelte:element>
 </svelte:head>
 

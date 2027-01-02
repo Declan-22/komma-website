@@ -21,7 +21,7 @@
 </script>
 
 <svelte:head>
-	<title>{post.title} | Komma Blog</title>
+	<title>{post.metaTitle ?? post.title} | Komma</title>
 	<meta name="description" content={post.description} />
 	<meta property="og:type" content="article" />
 	<meta property="og:title" content={post.title} />

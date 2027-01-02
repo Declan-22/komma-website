@@ -1,5 +1,6 @@
 export interface BlogFrontmatter {
 	title: string;
+	metaTitle?: string;
 	slug: string;
 	description: string;
 	publishedAt: string;
@@ -18,6 +19,7 @@ export interface BlogTocItem {
 
 export interface BlogPostSummary {
 	title: string;
+	metaTitle?: string;
 	slug: string;
 	description: string;
 	publishedAt: string;

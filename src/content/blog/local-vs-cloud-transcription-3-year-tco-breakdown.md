@@ -1,5 +1,6 @@
 ---
 title: "Local vs. Cloud Transcription: 3-Year Total Cost of Ownership Breakdown"
+metaTitle: "Local vs. Cloud Transcription: 3-Year TCO Breakdown"
 slug: "local-vs-cloud-transcription-3-year-tco-breakdown"
 description: "A 3-year total cost of ownership (TCO) comparison of Komma's $39 one-time local license against monthly cloud dictation and AI meeting note subscriptions."
 publishedAt: "2027-01-01"

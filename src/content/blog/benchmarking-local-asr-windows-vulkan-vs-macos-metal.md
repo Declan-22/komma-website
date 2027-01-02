@@ -1,7 +1,8 @@
 ---
 title: "Benchmarking Local ASR on Windows Vulkan vs. macOS Metal"
+metaTitle: "Local ASR Benchmarks: Windows Vulkan vs. Metal"
 slug: "benchmarking-local-asr-windows-vulkan-vs-macos-metal"
-description: "A reproducible methodology for measuring WER, real-time factor, dictation latency, and peak RAM across Parakeet TDT 0.6B v3, Cohere Transcribe 2.0 Nano, and Whisper baselines."
+description: "A reproducible methodology for measuring WER, real-time factor, latency, and peak RAM across Parakeet TDT 0.6B v3, Cohere Transcribe 2.0 Nano, and Whisper."
 publishedAt: "2026-12-31"
 updatedAt: "2027-01-01"
 author: "Komma ML & Benchmarks Editorial"
