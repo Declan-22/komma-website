@@ -53,8 +53,8 @@ Native capture does not require broad, always-on surveillance:
 - **Strict recording scope:** Microphone and system audio permissions are used strictly while you actively hold your voice-typing shortcut or run a note transcription.
 - **Scoped input simulation:** Accessibility permissions are used solely to paste dictated text into your currently focused application when using system-wide voice typing.
 - **Read-only calendar sync:** Subscribe to `.ics` feeds from Google Calendar, Apple Calendar, or Outlook to keep meeting titles organized, and export `.ics` events directly from your notes.
-- **One-time ownership:** Komma is a **$39 USD one-time purchase** covering up to 2 personal computers across Windows, macOS, and Linux (including 1 year of updates, and you keep using your version forever), with no monthly subscription or per-minute cloud fees.
+- **One-time ownership:** Komma is a **[$39 USD one-time purchase](/pricing)** covering up to 2 personal computers across Windows, macOS, and Linux (including 1 year of updates, and you keep using your version forever), with no monthly subscription or per-minute cloud fees.
 
 ## Try bot-free local notes on your next call
 
-Inspect the on-device models powering Komma on the [Models](/models) page, see how [lawyers](/use-cases/lawyers) and [founders](/use-cases/founders) run bot-free local workflows, compare Komma against browser extensions like [Tactiq](/vs/tactiq) on [Comparisons](/vs), or [download Komma](/download) to start a 7-day free trial with no account and no credit card required.
+Inspect the on-device models powering Komma on the [Models](/models) page, see how [lawyers](/use-cases/lawyers) and [founders](/use-cases/founders) run bot-free local workflows, compare Komma against browser extensions like [Tactiq](/vs/tactiq) or cloud video recorders like [Loom](/vs/loom) on [Comparisons](/vs), review [Pricing](/pricing), or [download Komma](/download) to start a 7-day free trial with no account and no credit card required.

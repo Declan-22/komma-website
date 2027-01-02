@@ -176,7 +176,7 @@ test('getPageMarkdownAlternateUrl and buildDiscoveryLinkHeader emit per-page .md
 });
 
 test('/vs/[slug].md and /use-cases/[slug].md endpoints return 200 with canonical Link header for all slugs and 404 for unknown slugs', async () => {
-	assert.equal(COMPARISONS.length, 16);
+	assert.equal(COMPARISONS.length, 23);
 	let totalComparisonRows = 0;
 	let totalComparisonFaqs = 0;
 
@@ -217,15 +217,15 @@ test('/vs/[slug].md and /use-cases/[slug].md endpoints return 200 with canonical
 		}
 	}
 
-	assert.equal(totalComparisonRows, 124);
-	assert.equal(totalComparisonFaqs, 49);
+	assert.equal(totalComparisonRows, 180);
+	assert.equal(totalComparisonFaqs, 70);
 
 	const missingComparison = await getComparisonMarkdown({
 		params: { slug: 'non-existent-competitor' }
 	} as Parameters<typeof getComparisonMarkdown>[0]);
 	assert.equal(missingComparison.status, 404);
 
-	assert.equal(USE_CASES.length, 9);
+	assert.equal(USE_CASES.length, 15);
 	let totalUseCaseItems = 0;
 
 	for (const useCase of USE_CASES) {
@@ -267,7 +267,7 @@ test('/vs/[slug].md and /use-cases/[slug].md endpoints return 200 with canonical
 		}
 	}
 
-	assert.equal(totalUseCaseItems, 108);
+	assert.equal(totalUseCaseItems, 180);
 
 	const missingUseCase = await getUseCaseMarkdown({
 		params: { slug: 'non-existent-role' }
@@ -275,7 +275,7 @@ test('/vs/[slug].md and /use-cases/[slug].md endpoints return 200 with canonical
 	assert.equal(missingUseCase.status, 404);
 });
 
-test('/blog/[slug].md endpoint wires getPublishedPostBySlug (excluding drafts) and renderBlogPostMarkdown produces HTML-free Markdown for all 9 posts', () => {
+test('/blog/[slug].md endpoint wires getPublishedPostBySlug (excluding drafts) and renderBlogPostMarkdown produces HTML-free Markdown for all 12 posts', () => {
 	const blogMdEndpoint = readFileSync(
 		new URL('../src/routes/blog/[slug].md/+server.ts', import.meta.url),
 		'utf8'
@@ -286,7 +286,7 @@ test('/blog/[slug].md endpoint wires getPublishedPostBySlug (excluding drafts) a
 	assert.equal(blogMdEndpoint.includes('status: 404'), true);
 
 	const posts = loadPublishedBlogPostsFromDisk();
-	assert.equal(posts.length, 9);
+	assert.equal(posts.length, 12);
 
 	for (const post of posts) {
 		const rendered = renderBlogPostMarkdown(post);

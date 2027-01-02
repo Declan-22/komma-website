@@ -1692,6 +1692,750 @@ export const COMPARISONS: ComparisonPage[] = [
 		],
 		relatedComparisons: ['otter-ai', 'fireflies-ai', 'tactiq'],
 		relatedUseCases: ['founders', 'therapists', 'financial-advisors']
+	},
+	{
+		slug: 'aqua-voice',
+		competitorName: 'Aqua Voice',
+		category: 'dictation',
+		categoryLabel: 'Voice Typing',
+		verifiedAt: CATALOG_VERIFIED_DATE,
+		headline: 'Komma vs Aqua Voice',
+		subtitle: `Compare Komma’s 100% offline local speech models and $39 one-time license on ${PLATFORM_MANIFEST.summary} against Aqua Voice’s cloud dictation and meeting notes subscription.`,
+		cardSummary:
+			'0 KB cloud upload, Linux support, and $39 one-time ownership instead of recurring monthly dictation subscriptions.',
+		metaTitle: 'Komma vs Aqua Voice: Offline Local Dictation Alternative | Komma',
+		metaDescription: `Compare Komma vs Aqua Voice on pricing ($39 one-time vs $10–$24/mo plans), 0 KB cloud upload, offline mode, Linux support, and bot-free local meeting notes.`,
+		ogDescription:
+			'Want fast system-wide dictation and bot-free meeting notes without cloud audio uploads or monthly plans? Compare Komma vs Aqua Voice.',
+		ogImage: 'https://komma.so/og/vs/aqua-voice.png',
+		summaryPoints: [
+			{
+				title: '0 KB cloud upload and true offline execution',
+				description:
+					'Aqua Voice processes speech through cloud models (Avalon). Komma runs Parakeet TDT 0.6B v3, Cohere Transcribe 2.0 Nano, and local note enhancement entirely on your own hardware with zero internet required after setup.'
+			},
+			{
+				title: '$39 one-time instead of $120–$228/year plans',
+				description: `Aqua Voice caps free usage at 2,000 words and charges $10–$19/month billed annually ($12–$24 monthly) for unlimited dictation and meetings. Komma is a $39 one-time license for up to 2 computers with unlimited local usage.`
+			},
+			{
+				title: 'Native Windows, macOS, and Linux support',
+				description: `Built natively in Rust + GPUI (~30 MB idle RAM), Komma supports ${PLATFORM_MANIFEST.platforms} with Vulkan, Metal, and CPU fallback.`
+			}
+		],
+		whenCompetitorFits:
+			'Aqua Voice can fit users who want cloud-synced dictation across desktop and mobile (iPhone and Android) with cloud context features and do not mind a recurring subscription. Choose Komma if you want 100% offline local models, 0 KB cloud upload, Linux support, and $39 one-time pricing.',
+		rows: [
+			{
+				feature: 'Pricing & billing',
+				komma: KOMMA_SPECS.priceDetail,
+				competitor:
+					'Free tier (2,000 words, first 3 meetings); Pro $10/mo annual ($12 monthly); Max $19/mo annual ($24 monthly)',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Free trial',
+				komma: KOMMA_SPECS.trial,
+				competitor: 'Free tier with 2,000-word and 3-meeting cap; account required',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Cloud audio upload',
+				komma: KOMMA_SPECS.cloudUpload,
+				competitor: 'Cloud-processed speech recognition and meeting notes; zero data retention limited to Business tier',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Offline operation',
+				komma: KOMMA_SPECS.offline,
+				competitor: 'Requires internet connection for cloud dictation and meeting transcription',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Meeting notes & bots',
+				komma: `${KOMMA_SPECS.meetingBots}; local PyAnnote + WeSpeaker diarization & cited notes`,
+				competitor: 'Bot-free Notetaker included (3 meetings/mo on Pro, unlimited on Max) via cloud processing',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Platforms & devices',
+				komma: `${KOMMA_SPECS.platforms}; ${KOMMA_SPECS.devices}`,
+				competitor: 'macOS, Windows, iPhone, and Android (no Linux desktop client)',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'System-wide voice typing',
+				komma: KOMMA_SPECS.dictation,
+				competitor: 'System-wide dictation with custom instructions and personal dictionary',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Architecture & idle RAM',
+				komma: `${KOMMA_SPECS.idleRam}; ${KOMMA_SPECS.runtime}`,
+				competitor: 'Cloud-backed desktop & mobile clients',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			}
+		],
+		faqs: [
+			{
+				id: 'aqua-offline',
+				question: 'Does Komma require an internet connection like Aqua Voice?',
+				answer:
+					'No. After a one-time local model download and license activation, Komma runs speech recognition, speaker diarization, and meeting note enhancement 100% offline with 0 KB cloud upload.'
+			},
+			{
+				id: 'aqua-limits',
+				question: 'Does Komma limit monthly words or meetings?',
+				answer:
+					'No. Because inference runs locally on your own computer, Komma has no word quotas, no monthly meeting caps, and no tiered Pro vs. Max upgrade walls.'
+			},
+			{
+				id: 'aqua-linux',
+				question: 'Does Komma support Linux in addition to Windows and macOS?',
+				answer: `Yes. One $39 license covers up to 2 personal computers across ${PLATFORM_MANIFEST.platforms}.`
+			}
+		],
+		relatedComparisons: ['wispr-flow', 'willow-voice', 'spokenly'],
+		relatedUseCases: ['engineers', 'writers', 'accessibility-rsi']
+	},
+	{
+		slug: 'voiceink',
+		competitorName: 'VoiceInk',
+		category: 'dictation',
+		categoryLabel: 'Voice Typing',
+		verifiedAt: CATALOG_VERIFIED_DATE,
+		headline: 'Komma vs VoiceInk',
+		subtitle: `Both tools offer local, one-time-purchase dictation. Compare Komma’s cross-platform ${PLATFORM_MANIFEST.shortSummary} Rust app and bot-free meeting notes against macOS-only VoiceInk.`,
+		cardSummary:
+			'Cross-platform Windows, macOS & Linux support plus bot-free meeting notes and local speaker diarization for $39 one-time.',
+		metaTitle: 'Komma vs VoiceInk: Cross-Platform Local Dictation & Meeting Notes | Komma',
+		metaDescription: `Compare Komma vs VoiceInk: Windows, macOS & Linux vs macOS-only, integrated bot-free meeting notes + diarization, ~30 MB idle Rust app, and $39 one-time pricing for 2 devices.`,
+		ogDescription:
+			'Like VoiceInk’s local privacy and one-time pricing, but need Windows/Linux support and bot-free meeting notes? Compare Komma vs VoiceInk.',
+		ogImage: 'https://komma.so/og/vs/voiceink.png',
+		summaryPoints: [
+			{
+				title: 'Windows, macOS, and Linux on one license',
+				description: `VoiceInk is built for macOS (with a companion iOS app). Komma covers up to 2 personal computers across ${PLATFORM_MANIFEST.platforms} for the same $39 one-time price.`
+			},
+			{
+				title: 'Built-in bot-free meeting notes & speaker diarization',
+				description:
+					'Beyond hold-to-talk dictation, Komma captures system + mic audio natively, runs local PyAnnote + WeSpeaker speaker diarization (32 MB), and synthesizes rough notes with verbatim transcript citations.'
+			},
+			{
+				title: 'Native Rust + GPUI (~30 MB idle RAM)',
+				description:
+					'Komma unloads local models automatically after transcription or enhancement so background memory returns to ~30 MB on 4 GB RAM+ machines.'
+			}
+		],
+		whenCompetitorFits:
+			'VoiceInk is a strong choice if you are exclusively on macOS and iOS, want an open-source Swift dictation utility, and only need a single-Mac ($25) dictation license. Choose Komma if you work across Windows, macOS, or Linux, or want integrated bot-free meeting notes, local speaker diarization, and cited summaries alongside voice typing.',
+		rows: [
+			{
+				feature: 'Pricing & billing',
+				komma: KOMMA_SPECS.priceDetail,
+				competitor:
+					'One-time purchase: $25 Solo (1 Mac), $39 Personal (2 Macs), $49 Extended (3 Macs) with lifetime updates',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Free trial',
+				komma: KOMMA_SPECS.trial,
+				competitor: '7-day free trial and 14-day money-back guarantee',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Platforms & devices',
+				komma: `${KOMMA_SPECS.platforms}; ${KOMMA_SPECS.devices}`,
+				competitor: 'macOS desktop app and iOS companion (no Windows or Linux)',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Cloud audio upload',
+				komma: KOMMA_SPECS.cloudUpload,
+				competitor: 'Local on-device transcription on Mac (optional external AI cleanup providers)',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Bot-free meeting notes',
+				komma: `${KOMMA_SPECS.meetingBots}; local Komma Brief/Jot synthesis with verbatim citations`,
+				competitor: 'Focused on voice-to-text dictation rather than multi-speaker meeting note synthesis',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Local speaker diarization',
+				komma: 'Included: PyAnnote Segmentation 3.0 + WeSpeaker ResNet34-LM (32 MB, saved voiceprints)',
+				competitor: 'Not a dedicated real-time meeting diarization workspace',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Offline operation',
+				komma: KOMMA_SPECS.offline,
+				competitor: 'Works offline on macOS once local models are downloaded',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Architecture & idle RAM',
+				komma: `${KOMMA_SPECS.idleRam}; ${KOMMA_SPECS.runtime}`,
+				competitor: 'Native macOS Swift application (open-source)',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			}
+		],
+		faqs: [
+			{
+				id: 'voiceink-platforms',
+				question: 'Can I use one Komma license on both a MacBook and a Windows or Linux PC?',
+				answer: `Yes. Komma’s $39 one-time license covers up to 2 personal computers across ${PLATFORM_MANIFEST.summary}, whereas VoiceInk is macOS-only on desktop.`
+			},
+			{
+				id: 'voiceink-meetings',
+				question: 'Does Komma handle full meetings in addition to voice typing?',
+				answer:
+					'Yes. Komma captures both microphone and system audio locally without bots, separates speakers with PyAnnote + WeSpeaker (32 MB), and synthesizes rough notes with verbatim transcript citations.'
+			},
+			{
+				id: 'voiceink-privacy',
+				question: 'Does Komma keep all audio and transcripts offline like VoiceInk?',
+				answer:
+					'Yes. Komma uploads 0 KB of audio, transcripts, or speaker voiceprints to the cloud and runs completely offline after one-time model setup.'
+			}
+		],
+		relatedComparisons: ['superwhisper', 'macwhisper', 'spokenly'],
+		relatedUseCases: ['engineers', 'writers', 'students']
+	},
+	{
+		slug: 'willow-voice',
+		competitorName: 'Willow Voice',
+		category: 'dictation',
+		categoryLabel: 'Voice Typing',
+		verifiedAt: CATALOG_VERIFIED_DATE,
+		headline: 'Komma vs Willow Voice',
+		subtitle: `Compare Komma’s 100% offline local AI and $39 one-time license against Willow Voice’s cloud dictation and bot-free notetaker subscription.`,
+		cardSummary:
+			'Replace $12–$35/month cloud dictation subscriptions with 0 KB cloud upload, offline local models, and $39 one-time ownership.',
+		metaTitle: 'Komma vs Willow Voice: Offline Dictation & Meeting Notes | Komma',
+		metaDescription: `Compare Komma vs Willow Voice: $39 one-time vs $12–$35/mo plans, 0 KB cloud upload vs cloud speech models, offline operation, Linux support, and local diarization.`,
+		ogDescription:
+			'Compare Komma’s $39 one-time offline desktop app against Willow Voice’s cloud speech-to-text subscription.',
+		ogImage: 'https://komma.so/og/vs/willow-voice.png',
+		summaryPoints: [
+			{
+				title: 'Zero cloud audio streaming or paid privacy tiers',
+				description:
+					'Willow Voice reserves enforced zero-data-retention privacy mode for its Business plan ($28–$35/mo). Komma enforces 0 KB cloud upload by default on every $39 license because every model runs locally.'
+			},
+			{
+				title: 'One $39 payment vs. recurring monthly billing',
+				description:
+					'Willow Pro costs $12/month billed annually ($15 monthly) and Business costs $28/month billed annually ($35 monthly). Komma is $39 once for up to 2 computers with unlimited offline dictation and meeting notes.'
+			},
+			{
+				title: 'Works offline across Windows, macOS, and Linux',
+				description: `Komma runs locally with zero network dependency across ${PLATFORM_MANIFEST.platforms}, including Linux desktops.`
+			}
+		],
+		whenCompetitorFits:
+			'Willow Voice can fit users who want cloud-hosted AI rewriting (Willow Scribe) synced across Mac, Windows, iPhone, and Android and prefer a managed cloud subscription. Choose Komma if you want default 0 KB cloud upload, true offline execution, Linux support, and $39 one-time pricing.',
+		rows: [
+			{
+				feature: 'Pricing & billing',
+				komma: KOMMA_SPECS.priceDetail,
+				competitor:
+					'Basic Free (Frontier Mini, limited notes); Pro $12/mo annual ($15 monthly); Business $28/mo annual ($35 monthly)',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Free trial',
+				komma: KOMMA_SPECS.trial,
+				competitor: 'Free Basic tier (no credit card required); account required for paid tiers',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Cloud audio upload & privacy',
+				komma: KOMMA_SPECS.cloudUpload,
+				competitor:
+					'Cloud speech-to-text models (Frontier Mini / Pro); enforced zero data retention and HIPAA mode require Business plan',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Offline operation',
+				komma: KOMMA_SPECS.offline,
+				competitor: 'Requires internet connection for cloud speech models and AI Scribe',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Meeting notes & bots',
+				komma: `${KOMMA_SPECS.meetingBots}; local PyAnnote + WeSpeaker diarization & cited notes`,
+				competitor: 'Bot-free Willow Notetaker (limited on Basic, unlimited on Pro and above) via cloud processing',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Platforms & devices',
+				komma: `${KOMMA_SPECS.platforms}; ${KOMMA_SPECS.devices}`,
+				competitor: 'macOS, Windows, iPhone, and Android (no Linux desktop client)',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'System-wide voice typing',
+				komma: KOMMA_SPECS.dictation,
+				competitor: 'System-wide dictation with style memory and AI Scribe formatting',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Architecture & idle RAM',
+				komma: `${KOMMA_SPECS.idleRam}; ${KOMMA_SPECS.runtime}`,
+				competitor: 'Cloud-connected desktop & mobile apps',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			}
+		],
+		faqs: [
+			{
+				id: 'willow-privacy-tier',
+				question: 'Do I have to pay extra for zero data retention in Komma?',
+				answer:
+					'No. Every $39 Komma license processes audio, speaker voiceprints, and meeting notes 100% locally with 0 KB uploaded to the cloud—there is no separate Business tier required for privacy.'
+			},
+			{
+				id: 'willow-tco',
+				question: 'How does Komma’s 3-year cost compare to Willow Voice Pro?',
+				answer:
+					'Willow Pro billed annually ($12/mo) totals $432 over 3 years ($540 billed monthly). Komma is a $39 one-time purchase covering up to 2 personal computers, with perpetual use of your version.'
+			},
+			{
+				id: 'willow-offline',
+				question: 'Does Komma work on flights or restricted networks?',
+				answer:
+					'Yes. Once you download your chosen local models, Komma dictates and transcribes meetings completely offline.'
+			}
+		],
+		relatedComparisons: ['wispr-flow', 'aqua-voice', 'krisp'],
+		relatedUseCases: ['founders', 'sales', 'lawyers']
+	},
+	{
+		slug: 'talon-voice',
+		competitorName: 'Talon Voice',
+		category: 'dictation',
+		categoryLabel: 'Voice Typing',
+		verifiedAt: CATALOG_VERIFIED_DATE,
+		headline: 'Komma vs Talon Voice',
+		subtitle: `Compare Komma’s zero-config offline neural dictation and bot-free meeting notes against Talon Voice’s scriptable hands-free computer control system.`,
+		cardSummary:
+			'Ready-to-use local neural dictation and bot-free meeting notes in minutes without authoring Python or .talon command grammars.',
+		metaTitle: 'Komma vs Talon Voice: Fast Local Dictation vs Hands-Free Control | Komma',
+		metaDescription: `Compare Komma vs Talon Voice on setup speed, natural prose dictation, local meeting notes & diarization, eye-tracking/command scripting, and cross-platform ${PLATFORM_MANIFEST.shortSummary} support.`,
+		ogDescription:
+			'Comparing Komma and Talon Voice for RSI relief, hands-free writing, and local privacy on Windows, macOS, and Linux.',
+		ogImage: 'https://komma.so/og/vs/talon-voice.png',
+		summaryPoints: [
+			{
+				title: 'Zero scripting required for natural prose & notes',
+				description:
+					'Talon excels at programmable keyboard/mouse replacement via `.talon` files and Python scripts. Komma works out of the box for natural-speech dictation with modern neural ASR (Parakeet TDT 0.6B v3 & Cohere Transcribe 2.0 Nano).'
+			},
+			{
+				title: 'Combines dictation with bot-free meeting notes',
+				description: `Komma captures both mic and system audio natively (${PLATFORM_MANIFEST.audioBackends}), separates speakers locally, and synthesizes rough notes with verbatim citations—capabilities outside Talon’s command-control scope.`
+			},
+			{
+				title: 'Both respect local privacy across desktop OSes',
+				description: `Like Talon, Komma supports Windows, macOS, and Linux locally—adding Wayland/PipeWire audio compatibility and a ~30 MB idle Rust + GPUI interface for $39 one-time.`
+			}
+		],
+		whenCompetitorFits:
+			'Talon Voice is unmatched if you need full hands-free OS control—eye tracking, pop-to-click noises, phonetic alphabet coding, and custom Python/.talon command automation for severe RSI or motor accessibility. Choose Komma (or pair it alongside Talon) when you want fast, natural-language offline dictation and bot-free local meeting notes with zero configuration.',
+		rows: [
+			{
+				feature: 'Primary focus',
+				komma: 'Natural-language offline voice typing + bot-free local meeting notes & diarization',
+				competitor: 'Programmable hands-free computer control, voice coding, noise triggers, and eye tracking',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Pricing & billing',
+				komma: KOMMA_SPECS.priceDetail,
+				competitor: 'Free public build; optional Patreon subscription for beta releases and early features',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Setup & learning curve',
+				komma: 'Ready in minutes: download local model, set global shortcut, and speak naturally',
+				competitor: 'Requires installing community command sets (e.g. knausj_talon) and learning/customizing grammars',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Cloud audio upload',
+				komma: KOMMA_SPECS.cloudUpload,
+				competitor: 'Runs locally on-device with local speech engines (Conformer/Wav2Letter)',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Bot-free meeting notes & diarization',
+				komma: `${KOMMA_SPECS.meetingBots}; local PyAnnote + WeSpeaker diarization & cited note enhancement`,
+				competitor: 'Not designed for meeting recording, speaker diarization, or structured note synthesis',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Platforms & devices',
+				komma: `${KOMMA_SPECS.platforms}; ${KOMMA_SPECS.devices}`,
+				competitor: 'macOS, Windows, and Linux (X11)',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Full OS & mouse automation',
+				komma: 'Focused on text insertion, clipboard fallback, and custom text replacements',
+				competitor: 'Deep OS command automation, eye-tracker mouse control, and custom Python scripting',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Architecture & idle RAM',
+				komma: `${KOMMA_SPECS.idleRam}; ${KOMMA_SPECS.runtime}`,
+				competitor: 'Native desktop runtime + embedded Python scripting environment',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			}
+		],
+		faqs: [
+			{
+				id: 'talon-rsi',
+				question: 'Can Komma help with RSI and hand strain without learning Talon command syntax?',
+				answer:
+					'Yes. Komma lets you dictate emails, documents, messages, and notes naturally into any desktop app using a single hold-to-talk shortcut—with zero scripting or grammar memorization.'
+			},
+			{
+				id: 'talon-together',
+				question: 'Can I use Komma alongside Talon Voice?',
+				answer:
+					'Yes. Many accessibility-focused users rely on Talon for hands-free navigation and window commands while using Komma for high-accuracy natural prose dictation and bot-free local meeting notes.'
+			},
+			{
+				id: 'talon-linux',
+				question: 'How does Komma run on Linux compared to Talon?',
+				answer:
+					'Komma ships natively for Ubuntu 22.04+, Fedora, and Arch (x64 & ARM64) with ALSA / PipeWire audio capture, Vulkan UI rendering, and local CPU inference.'
+			}
+		],
+		relatedComparisons: ['dragon-naturallyspeaking', 'windows-voice-access', 'apple-dictation'],
+		relatedUseCases: ['accessibility-rsi', 'engineers', 'writers']
+	},
+	{
+		slug: 'spokenly',
+		competitorName: 'Spokenly',
+		category: 'dictation',
+		categoryLabel: 'Voice Typing',
+		verifiedAt: CATALOG_VERIFIED_DATE,
+		headline: 'Komma vs Spokenly',
+		subtitle: `Compare Komma’s unified offline voice typing and bot-free local meeting notes workspace against Spokenly’s dictation-focused desktop and mobile app.`,
+		cardSummary:
+			'Adds bot-free local meeting capture, real-time speaker diarization, and cited rough-note synthesis alongside offline voice typing for $39 one-time.',
+		metaTitle: 'Komma vs Spokenly: Local Dictation + Bot-Free Meeting Notes | Komma',
+		metaDescription: `Compare Komma vs Spokenly on local offline models, $39 one-time pricing vs $12/mo Pro cloud tier, bot-free meeting notes, local speaker diarization, and ${PLATFORM_MANIFEST.shortSummary} support.`,
+		ogDescription:
+			'Both support local offline models on Windows, macOS, and Linux. Compare Komma’s integrated bot-free meeting notes and diarization against Spokenly.',
+		ogImage: 'https://komma.so/og/vs/spokenly.png',
+		summaryPoints: [
+			{
+				title: 'Full bot-free meeting notes + speaker diarization built in',
+				description:
+					'Spokenly focuses on voice dictation and prompt typing. Komma combines system-wide offline dictation with native meeting capture, local PyAnnote + WeSpeaker diarization (32 MB), and cited note enhancement.'
+			},
+			{
+				title: 'All local AI models included for $39 one-time',
+				description:
+					'Spokenly’s Pro tier ($12/mo billed annually) relies on cloud models for AI cleanup and polish, while Local+ is $39 lifetime for dictation extras. Komma includes local transcription, diarization, and local LLM note synthesis (Komma Brief & Jot) in one $39 license.'
+			},
+			{
+				title: 'Lightweight Rust + GPUI (~30 MB idle RAM)',
+				description:
+					'Komma keeps active memory under 200 MB with GPU acceleration and unloads weights automatically when idle.'
+			}
+		],
+		whenCompetitorFits:
+			'Spokenly is a compelling option if you only need free local dictation (or bring-your-own API keys) plus phone-to-computer dictation sync across iOS and Android. Choose Komma if you want both offline system-wide voice typing and a complete bot-free local meeting notes workflow with speaker diarization and verbatim transcript citations.',
+		rows: [
+			{
+				feature: 'Pricing & billing',
+				komma: KOMMA_SPECS.priceDetail,
+				competitor:
+					'Free ($0 local Whisper/Parakeet or BYO API keys); Local+ $39 lifetime (UI & sync extras); Pro $12/mo billed yearly (cloud models & AI polish)',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Free trial',
+				komma: KOMMA_SPECS.trial,
+				competitor: 'Free forever local dictation tier (no account needed); 14-day refund on paid plans',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Cloud audio upload',
+				komma: KOMMA_SPECS.cloudUpload,
+				competitor: 'Local-only mode keeps audio on device; Pro cloud models and BYO cloud keys send audio to remote APIs',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Bot-free meeting notes',
+				komma: `${KOMMA_SPECS.meetingBots}; local Komma Brief 1.7B / Jot 0.6B synthesis with verbatim citations`,
+				competitor: 'Primarily a voice-typing and prompt-dictation app rather than a structured meeting notes workspace',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Local speaker diarization',
+				komma: 'Included: PyAnnote Segmentation 3.0 + WeSpeaker ResNet34-LM (32 MB, saved voiceprints)',
+				competitor: 'Not built for multi-speaker meeting diarization and persistent speaker voiceprints',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Offline operation',
+				komma: KOMMA_SPECS.offline,
+				competitor: 'Works offline with local Whisper/Parakeet models; Pro cloud polish requires internet',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Platforms & devices',
+				komma: `${KOMMA_SPECS.platforms}; ${KOMMA_SPECS.devices}`,
+				competitor: 'macOS, Windows, Linux, iOS, and Android',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Architecture & idle RAM',
+				komma: `${KOMMA_SPECS.idleRam}; ${KOMMA_SPECS.runtime}`,
+				competitor: 'Cross-platform desktop & mobile dictation clients',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			}
+		],
+		faqs: [
+			{
+				id: 'spokenly-meetings',
+				question: 'What does Komma include that Spokenly does not?',
+				answer:
+					'Alongside system-wide offline voice typing, Komma captures system + mic audio natively for meetings without bots, runs local PyAnnote + WeSpeaker speaker diarization, and synthesizes rough notes with verbatim transcript citations using local models.'
+			},
+			{
+				id: 'spokenly-cloud',
+				question: 'Does Komma need cloud API keys for note formatting or enhancement?',
+				answer:
+					'No. Komma ships fine-tuned local note enhancement models (Komma Brief 1.7B and Komma Jot 0.6B) so you never need to pay for cloud API keys or send transcripts to external LLMs.'
+			},
+			{
+				id: 'spokenly-devices',
+				question: 'How many computers does Komma’s $39 license cover?',
+				answer: `One $39 one-time license covers up to 2 personal computers across ${PLATFORM_MANIFEST.summary}.`
+			}
+		],
+		relatedComparisons: ['voiceink', 'aqua-voice', 'superwhisper'],
+		relatedUseCases: ['engineers', 'multilingual', 'students']
+	},
+	{
+		slug: 'jamie',
+		competitorName: 'Jamie',
+		category: 'meeting-notes',
+		categoryLabel: 'Meeting Notes',
+		verifiedAt: CATALOG_VERIFIED_DATE,
+		headline: 'Komma vs Jamie',
+		subtitle: `Both apps capture meetings without call bots. Compare Komma’s 100% offline on-device processing and $39 one-time license against Jamie’s EU-hosted cloud subscription.`,
+		cardSummary:
+			'True 0 KB cloud upload, offline operation, system-wide voice typing, and $39 one-time pricing instead of $24–$55/month subscriptions.',
+		metaTitle: 'Komma vs Jamie: Offline Local Bot-Free Meeting Notes | Komma',
+		metaDescription: `Compare Komma vs Jamie: 0 KB cloud upload vs EU cloud servers, $39 one-time vs $24–$55/mo plans, unlimited meeting duration, Linux support, and offline voice typing.`,
+		ogDescription:
+			'Want bot-free meeting notes that never upload audio to any cloud server and cost $39 once? Compare Komma vs Jamie.',
+		ogImage: 'https://komma.so/og/vs/jamie.png',
+		summaryPoints: [
+			{
+				title: 'On-device processing vs. cloud servers',
+				description:
+					'Jamie avoids meeting bots and hosts data in Europe, but still uploads audio and transcripts to cloud servers for AI processing. Komma uploads 0 KB to any server—everything runs locally on your machine.'
+			},
+			{
+				title: '$39 one-time vs. $24–$55/month subscriptions',
+				description:
+					'Jamie Plus starts at $24/month billed annually ($29 monthly) with a 20-meeting/month cap, and Pro is $46/month annual ($55 monthly). Komma is $39 once with unlimited local meetings and no duration caps.'
+			},
+			{
+				title: 'Includes offline system-wide voice typing',
+				description:
+					'Komma pairs bot-free meeting notes with hold-to-talk offline dictation into any desktop app across Windows, macOS, and Linux.'
+			}
+		],
+		whenCompetitorFits:
+			'Jamie is a strong choice for European teams that want a managed cloud workspace with shared team templates, Salesforce/HubSpot CRM sync, and ISO 27001 / SOC 2 cloud compliance. Choose Komma if you want 0 KB cloud upload, full offline operation, unlimited meeting length, system-wide voice typing, and $39 one-time ownership.',
+		rows: [
+			{
+				feature: 'Pricing & billing',
+				komma: KOMMA_SPECS.priceDetail,
+				competitor:
+					'Free (10 notes/mo, 30-min cap); Plus $24/mo annual ($29 monthly, 20 notes); Pro $46/mo annual ($55 monthly); Team $37/seat/mo annual',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Free trial',
+				komma: KOMMA_SPECS.trial,
+				competitor: 'Free tier with 10 AI notes/month and 30-minute meeting cap; account required',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Cloud audio & transcript upload',
+				komma: KOMMA_SPECS.cloudUpload,
+				competitor: 'Audio transcribed and summarized on EU-hosted cloud infrastructure',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Meeting bots',
+				komma: KOMMA_SPECS.meetingBots,
+				competitor: 'No meeting bots (captures desktop audio directly)',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Offline operation',
+				komma: KOMMA_SPECS.offline,
+				competitor: 'Requires internet connection for cloud transcription, summaries, and Ask Jamie chat',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Meeting limits & duration',
+				komma: 'Unlimited meetings and unlimited duration (bounded only by local disk space)',
+				competitor: '30-min cap on Free, 2h cap / 20 notes on Plus, 5h cap on Pro',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'System-wide voice typing',
+				komma: KOMMA_SPECS.dictation,
+				competitor: 'Focused on meeting notes rather than system-wide desktop dictation',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Platforms & idle RAM',
+				komma: `${KOMMA_SPECS.platforms}; ${KOMMA_SPECS.idleRam}`,
+				competitor: 'macOS, Windows, and iOS clients connected to cloud workspace (no Linux)',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			}
+		],
+		faqs: [
+			{
+				id: 'jamie-eu-cloud',
+				question: 'How does Komma’s privacy differ from Jamie’s EU-hosted cloud?',
+				answer:
+					'Jamie processes meetings on European cloud servers. Komma eliminates cloud transmission altogether—0 KB of audio, transcripts, or speaker voiceprints ever leave your computer.'
+			},
+			{
+				id: 'jamie-pricing',
+				question: 'How much can I save switching from Jamie to Komma?',
+				answer:
+					'Jamie Plus costs $288/year ($864 over 3 years) and Pro costs $552/year ($1,656 over 3 years) billed annually. Komma is a $39 one-time purchase covering up to 2 personal computers.'
+			},
+			{
+				id: 'jamie-bots',
+				question: 'Does Komma work across Zoom, Teams, Meet, and in-person meetings without bots?',
+				answer: `Yes. Komma captures audio natively via ${PLATFORM_MANIFEST.audioBackends} without joining calls as a bot, and works completely offline for in-person meetings too.`
+			}
+		],
+		relatedComparisons: ['granola', 'krisp', 'loom'],
+		relatedUseCases: ['consultants', 'lawyers', 'sales']
+	},
+	{
+		slug: 'zoom-ai-companion',
+		competitorName: 'Zoom AI Companion',
+		category: 'meeting-notes',
+		categoryLabel: 'Meeting Notes',
+		verifiedAt: CATALOG_VERIFIED_DATE,
+		headline: 'Komma vs Zoom AI Companion',
+		subtitle: `Compare Komma’s cross-platform, 100% local meeting notes and voice typing against Zoom AI Companion’s cloud-hosted, Zoom-centric assistant.`,
+		cardSummary:
+			'Works across Zoom, Meet, Teams, Discord, and in-person meetings with 0 KB cloud upload and zero host-permission roadblocks.',
+		metaTitle: 'Komma vs Zoom AI Companion: Offline Cross-Platform Alternative | Komma',
+		metaDescription: `Compare Komma vs Zoom AI Companion: 0 KB cloud upload vs Zoom cloud processing, works on Meet/Teams/Discord/in-person, offline mode, voice typing, and $39 one-time pricing.`,
+		ogDescription:
+			'Need private local meeting notes that work on Zoom, Google Meet, Microsoft Teams, Discord, and in-person calls? Compare Komma vs Zoom AI Companion.',
+		ogImage: 'https://komma.so/og/vs/zoom-ai-companion.png',
+		summaryPoints: [
+			{
+				title: 'Works on every call platform—not just Zoom',
+				description: `Zoom AI Companion is built around paid Zoom Workplace accounts and host controls. Komma captures audio natively via ${PLATFORM_MANIFEST.audioBackends} across Zoom, Google Meet, Microsoft Teams, Discord, lectures, and in-person sessions.`
+			},
+			{
+				title: '0 KB cloud upload and no host toggle required',
+				description:
+					'Zoom AI Companion processes summaries in Zoom’s cloud and requires the meeting host to enable it. Komma transcribes, diarizes, and summarizes locally on your own device with zero cloud upload.'
+			},
+			{
+				title: 'Adds offline system-wide voice typing',
+				description:
+					'Hold a global shortcut to dictate directly into email, Slack, docs, or code editors—completely offline—in the same $39 one-time native Rust app.'
+			}
+		],
+		whenCompetitorFits:
+			'Zoom AI Companion fits organizations already standardized on paid Zoom Workplace accounts where every meeting happens inside Zoom and cloud-generated recaps are approved by IT. Choose Komma if you meet across multiple platforms (Zoom, Meet, Teams, Discord, in-person), require 0 KB cloud upload, or also want offline system-wide voice typing.',
+		rows: [
+			{
+				feature: 'Pricing & billing',
+				komma: KOMMA_SPECS.priceDetail,
+				competitor:
+					'Included at no additional cost with eligible paid Zoom Workplace subscriptions (requires paid Zoom plan)',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Meeting platform coverage',
+				komma: 'Zoom, Google Meet, Microsoft Teams, Discord, Slack, lectures, and in-person conversations',
+				competitor: 'Centered on Zoom Workplace meetings and Zoom ecosystem products',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Cloud audio & transcript upload',
+				komma: KOMMA_SPECS.cloudUpload,
+				competitor: 'Cloud-processed within Zoom’s infrastructure and AI services',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Meeting bots & host controls',
+				komma: `${KOMMA_SPECS.meetingBots}; no third-party bot or Zoom host feature toggle needed`,
+				competitor: 'Native to Zoom (no third-party bot), but controlled by meeting host / account admin settings',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Offline & in-person support',
+				komma: KOMMA_SPECS.offline,
+				competitor: 'Requires internet connection and Zoom cloud services',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Verbatim transcript citations',
+				komma: 'Local Komma Brief/Jot notes linked directly to verbatim transcript citations on disk',
+				competitor: 'Cloud meeting summaries inside Zoom Workplace',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'System-wide voice typing',
+				komma: KOMMA_SPECS.dictation,
+				competitor: 'Not a system-wide desktop dictation tool',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			},
+			{
+				feature: 'Platforms & idle RAM',
+				komma: `${KOMMA_SPECS.platforms}; ${KOMMA_SPECS.idleRam}`,
+				competitor: 'Bundled inside Zoom Workplace desktop/web/mobile apps',
+				verifiedAt: CATALOG_VERIFIED_DATE
+			}
+		],
+		faqs: [
+			{
+				id: 'zoom-other-apps',
+				question: 'Does Komma work when clients invite me to Google Meet or Microsoft Teams?',
+				answer: `Yes. Because Komma captures audio at the OS level (${PLATFORM_MANIFEST.audioBackends}), it works identically on Zoom, Google Meet, Microsoft Teams, Discord, Slack huddles, and in-person conversations.`
+			},
+			{
+				id: 'zoom-privacy',
+				question: 'Does Komma send Zoom call audio to any cloud server?',
+				answer:
+					'No. Komma runs speech recognition, speaker diarization, and note enhancement 100% locally with 0 KB cloud upload, keeping every transcript under your OS full-disk encryption.'
+			},
+			{
+				id: 'zoom-free-account',
+				question: 'Do I need a paid Zoom plan to use Komma on Zoom calls?',
+				answer:
+					'No. Komma works independently of your Zoom subscription tier and costs $39 one-time for up to 2 personal computers.'
+			}
+		],
+		relatedComparisons: ['krisp', 'loom', 'jamie'],
+		relatedUseCases: ['product-managers', 'consultants', 'sales']
 	}
 ];
 
