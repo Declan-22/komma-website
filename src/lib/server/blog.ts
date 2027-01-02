@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { Marked, type Tokens } from 'marked';
 import { parse as parseYaml } from 'yaml';
+import { compileMarkdown } from './blogMarkdown.ts';
 import {
 	rankRelatedPosts,
 	type BlogFrontmatter,
@@ -148,31 +148,6 @@ function parseFrontmatter(rawContent: string, filePath: string): {
 	};
 }
 
-function stripHtmlTags(value: string): string {
-	return value
-		.replace(/<[^>]+>/g, '')
-		.replace(/&amp;/g, '&')
-		.replace(/&lt;/g, '<')
-		.replace(/&gt;/g, '>')
-		.replace(/&quot;/g, '"')
-		.replace(/&#39;/g, "'")
-		.trim();
-}
-
-function slugifyHeading(text: string, seen: Map<string, number>): string {
-	const base =
-		text
-			.toLowerCase()
-			.replace(/[^a-z0-9\s-]/g, '')
-			.trim()
-			.replace(/\s+/g, '-')
-			.replace(/-+/g, '-') || 'section';
-
-	const count = seen.get(base) ?? 0;
-	seen.set(base, count + 1);
-	return count === 0 ? base : `${base}-${count + 1}`;
-}
-
 function estimateReadingTime(markdownBody: string): {
 	minutes: number;
 	label: string;
@@ -192,54 +167,6 @@ function estimateReadingTime(markdownBody: string): {
 		label: `${minutes} min read`,
 		wordCount: words
 	};
-}
-
-function compileMarkdown(markdownBody: string): { html: string; toc: BlogTocItem[] } {
-	const toc: BlogTocItem[] = [];
-	const seenSlugs = new Map<string, number>();
-
-	const instance = new Marked({
-		gfm: true,
-		breaks: false
-	});
-
-	instance.use({
-		renderer: {
-			heading(this, { tokens, depth }: Tokens.Heading) {
-				const innerHtml = this.parser.parseInline(tokens);
-				const plainText = stripHtmlTags(innerHtml);
-				const id = slugifyHeading(plainText, seenSlugs);
-
-				if (depth === 2 || depth === 3) {
-					toc.push({ id, text: plainText, depth });
-				}
-
-				return `<h${depth} id="${id}">${innerHtml}</h${depth}>\n`;
-			},
-			table(this, token: Tokens.Table) {
-				let header = '';
-				for (const cell of token.header) {
-					const alignAttr = cell.align ? ` style="text-align:${cell.align}"` : '';
-					header += `<th scope="col"${alignAttr}>${this.parser.parseInline(cell.tokens)}</th>`;
-				}
-
-				let body = '';
-				for (const row of token.rows) {
-					let cells = '';
-					for (const cell of row) {
-						const alignAttr = cell.align ? ` style="text-align:${cell.align}"` : '';
-						cells += `<td${alignAttr}>${this.parser.parseInline(cell.tokens)}</td>`;
-					}
-					body += `<tr>${cells}</tr>`;
-				}
-
-				return `<div class="table-scroll"><table><thead><tr>${header}</tr></thead><tbody>${body}</tbody></table></div>\n`;
-			}
-		}
-	});
-
-	const html = instance.parse(markdownBody, { async: false });
-	return { html, toc };
 }
 
 function loadAllPosts(): BlogPost[] {

@@ -231,6 +231,11 @@
 		overflow-x: auto;
 	}
 
+	.prose :global(pre:focus-visible) {
+		outline: 2px solid var(--text-primary);
+		outline-offset: 2px;
+	}
+
 	.prose :global(pre code) {
 		padding: 0;
 		background: none;
