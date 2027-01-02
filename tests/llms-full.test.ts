@@ -104,9 +104,9 @@ test('static/llms.txt is removed and dynamic /llms.txt + /llms-full.txt routes s
 
 test('buildLlmsTxtMarkdown includes RELEASE_VERSION, all comparisons, use cases, and published blog posts with zero duplicates or HTML', () => {
 	const publishedPosts = loadPublishedBlogPostsFromDisk();
-	assert.equal(COMPARISONS.length, 16);
-	assert.equal(USE_CASES.length, 9);
-	assert.equal(publishedPosts.length, 9);
+	assert.equal(COMPARISONS.length, 23);
+	assert.equal(USE_CASES.length, 15);
+	assert.equal(publishedPosts.length, 12);
 
 	const draftPost: BlogPostSummary = {
 		title: 'Secret Unpublished Draft',

@@ -41,8 +41,8 @@ function loadMarkdownPosts() {
 	});
 }
 
-test('COMPARISONS expands to 16 verified competitor entries with valid cross-links and OG images', () => {
-	assert.equal(COMPARISONS.length, 16);
+test('COMPARISONS expands to 23 verified competitor entries with valid cross-links and OG images', () => {
+	assert.equal(COMPARISONS.length, 23);
 
 	const expectedSlugs = [
 		'otter-ai',
@@ -60,7 +60,14 @@ test('COMPARISONS expands to 16 verified competitor entries with valid cross-lin
 		'windows-voice-access',
 		'tactiq',
 		'tldv',
-		'read-ai'
+		'read-ai',
+		'aqua-voice',
+		'voiceink',
+		'willow-voice',
+		'talon-voice',
+		'spokenly',
+		'jamie',
+		'zoom-ai-companion'
 	];
 
 	const actualSlugs = COMPARISONS.map((c) => c.slug);
@@ -100,8 +107,8 @@ test('COMPARISONS expands to 16 verified competitor entries with valid cross-lin
 	assert.equal(seenOgImages.size, COMPARISONS.length);
 });
 
-test('every USE_CASES entry (9 roles) defines a unique route-specific ogImage with a valid generated PNG', () => {
-	assert.equal(USE_CASES.length, 9);
+test('every USE_CASES entry (15 roles) defines a unique route-specific ogImage with a valid generated PNG', () => {
+	assert.equal(USE_CASES.length, 15);
 	const expectedUseCaseSlugs = [
 		'lawyers',
 		'doctors',
@@ -111,7 +118,13 @@ test('every USE_CASES entry (9 roles) defines a unique route-specific ogImage wi
 		'therapists',
 		'founders',
 		'writers',
-		'financial-advisors'
+		'financial-advisors',
+		'accessibility-rsi',
+		'students',
+		'consultants',
+		'product-managers',
+		'sales',
+		'multilingual'
 	];
 	const actualSlugs = USE_CASES.map((u) => u.slug);
 	for (const slug of expectedUseCaseSlugs) {
@@ -145,7 +158,7 @@ test('every USE_CASES entry (9 roles) defines a unique route-specific ogImage wi
 
 test('blog posts use verified editorial authors, per-post OG PNGs, and include >= 2 benchmark deep-dives with GFM tables', () => {
 	const posts = loadMarkdownPosts().filter((p) => p.frontmatter.draft === false);
-	assert.equal(posts.length, 9);
+	assert.equal(posts.length, 12);
 
 	const instance = new Marked({ gfm: true, breaks: false });
 	instance.use({
@@ -323,9 +336,23 @@ test('+layout.svelte suppresses default og-banner.png on /blog/[slug], /vs/[slug
 	assert.equal(layout.includes('{#if !hasCustomOgImage}'), true);
 });
 
-test('all 9 published blog posts have zero pending hardware placeholder cells, align specs, and link inline to valid /vs/* and /use-cases/* slugs', () => {
+test('all 12 published blog posts have zero pending hardware placeholder cells, link to /download and /pricing, rebalance /vs/loom and /vs/krisp, and cite model-specific Cohere docs', () => {
 	const posts = loadMarkdownPosts().filter((p) => p.frontmatter.draft === false);
-	assert.equal(posts.length, 9);
+	assert.equal(posts.length, 12);
+
+	const expectedRoundupSlugs = [
+		'best-offline-dictation-apps-windows-mac-linux',
+		'best-bot-free-ai-meeting-note-apps-local-processing',
+		'local-vs-cloud-transcription-3-year-tco-breakdown'
+	];
+	for (const slug of expectedRoundupSlugs) {
+		assert.ok(
+			posts.some((p) => p.frontmatter.slug === slug),
+			`Missing category roundup blog post: ${slug}`
+		);
+	}
+
+	let loomInboundBlogPosts = 0;
 
 	for (const { file, body } of posts) {
 		assert.equal(
@@ -333,6 +360,24 @@ test('all 9 published blog posts have zero pending hardware placeholder cells, a
 			false,
 			`Blog post ${file} must not contain "Pending local hardware run" placeholder cells`
 		);
+
+		assert.equal(
+			body.includes('](/download)'),
+			true,
+			`Blog post ${file} must include an inline /download link`
+		);
+
+		if (body.includes('$39')) {
+			assert.equal(
+				body.includes('](/pricing)'),
+				true,
+				`Blog post ${file} mentions $39 and must link to /pricing`
+			);
+		}
+
+		if (body.includes('](/vs/loom)')) {
+			loomInboundBlogPosts++;
+		}
 
 		const vsLinks = [...body.matchAll(/\]\(\/vs\/([a-z0-9-]+)\)/g)].map((m) => m[1]);
 		const useCaseLinks = [...body.matchAll(/\]\(\/use-cases\/([a-z0-9-]+)\)/g)].map((m) => m[1]);
@@ -352,6 +397,37 @@ test('all 9 published blog posts have zero pending hardware placeholder cells, a
 		for (const slug of useCaseLinks) {
 			assert.ok(getUseCaseBySlug(slug), `Blog post ${file} links to unknown /use-cases/${slug}`);
 		}
+	}
+
+	assert.ok(
+		loomInboundBlogPosts >= 2,
+		`Expected /vs/loom to receive at least 2 inbound blog links, found ${loomInboundBlogPosts}`
+	);
+
+	const krispRelatedCount =
+		COMPARISONS.filter((c) => c.relatedComparisons.includes('krisp')).length +
+		USE_CASES.filter((u) => u.relatedComparisons.includes('krisp')).length;
+	assert.ok(
+		krispRelatedCount >= 4,
+		`Expected /vs/krisp in at least 4 relatedComparisons arrays, found ${krispRelatedCount}`
+	);
+
+	for (const benchmarkSlug of [
+		'benchmarking-local-asr-windows-vulkan-vs-macos-metal',
+		'local-transcription-models-parakeet-vs-cohere'
+	]) {
+		const post = posts.find((p) => p.frontmatter.slug === benchmarkSlug);
+		assert.ok(post, `Missing benchmark post: ${benchmarkSlug}`);
+		assert.equal(
+			post.body.includes('https://docs.cohere.com/docs/transcribe'),
+			true,
+			`Benchmark post ${benchmarkSlug} must cite model-specific Cohere Transcribe docs`
+		);
+		assert.equal(
+			post.body.includes('(https://docs.cohere.com/)'),
+			false,
+			`Benchmark post ${benchmarkSlug} must not use generic docs.cohere.com homepage link`
+		);
 	}
 
 	const dictationGuide = posts.find(

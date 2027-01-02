@@ -62,20 +62,20 @@ The table below compares Komma's three local transcription models against standa
 | Model | Architecture & Params | Languages | Verified Disk Size | External Model-Card Reference WER & Source |
 | :--- | :--- | :--- | :--- | :--- |
 | **Parakeet TDT 0.6B v3** | FastConformer-TDT (~600M) | 25 European languages | 710 MB (Komma) | 1.93% `LibriSpeech test-clean` / 3.59% `test-other` ([NVIDIA Model Card](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3)) |
-| **Cohere Transcribe 2.0 Nano** | Compact neural ASR (8-bit build) | 14 languages | 504 MB (Komma) | 14-language multilingual benchmarked model ([Cohere Docs](https://docs.cohere.com/)) |
-| **Cohere Transcribe 2.0 Nano Lite** | Compact neural ASR (4-bit build) | 14 languages | 367 MB (Komma) | Lower-RAM quantized Nano build ([Cohere Docs](https://docs.cohere.com/)) |
+| **Cohere Transcribe 2.0 Nano** | Compact neural ASR (450M Nano, 8-bit build) | 14 languages | 504 MB (Komma) | 14-language multilingual ASR ([Cohere Transcribe Docs](https://docs.cohere.com/docs/transcribe)) |
+| **Cohere Transcribe 2.0 Nano Lite** | Compact neural ASR (450M Nano, 4-bit build) | 14 languages | 367 MB (Komma) | Lower-RAM quantized Nano build ([Cohere Transcribe Docs](https://docs.cohere.com/docs/transcribe)) |
 | **Whisper `medium` (Q5_0 baseline)** | Transformer enc-dec (769M) | 99 languages | ~539 MB (GGUF ref) | ~2.9% `LibriSpeech test-clean` ([OpenAI Whisper Paper](https://arxiv.org/abs/2212.04356)) |
 | **Whisper `large-v3-turbo` (Q5_0 baseline)** | Pruned Transformer (809M) | 99 languages | ~574 MB (GGUF ref) | Near-`large-v3` accuracy, 4-layer decoder ([Hugging Face Model Card](https://huggingface.co/openai/whisper-large-v3-turbo)) |
 
-### Local hardware timing scope (Windows Vulkan vs. macOS Metal)
+### Local hardware timing status (Windows Vulkan vs. macOS Metal)
 
-Because end-to-end RTF, 10-second dictation latency, and peak active RSS vary across GPU drivers and memory bandwidth, Komma separates verified runtime guarantees from real-device timing measurements:
+Because end-to-end RTF, 10-second dictation latency, and peak active RSS vary across GPU drivers and memory bandwidth, Komma separates **verified runtime memory guarantees** from **real-device timing runs** (we publish timing numbers only after capturing them on physical target hardware):
 
-| Runtime Dimension | Komma Verified Guarantee | Local Device Timing Status |
+| Runtime Dimension | Komma Verified Guarantee | Real-Device Timing Status |
 | :--- | :--- | :--- |
-| **Windows 11 (Vulkan 1.2+)** | ~30 MB idle / <200 MB active RAM; auto-unload | Real-device RTF & 10s latency runs tracked on Windows Vulkan reference hardware |
-| **macOS 13+ (Apple Metal)** | ~30 MB idle / <200 MB active RAM; auto-unload | Real-device RTF & 10s latency runs tracked on Apple Silicon Metal reference hardware |
-| **Linux (Vulkan UI + CPU)** | ~30 MB idle / <200 MB active RAM; auto-unload | Real-device RTF & 10s latency runs tracked on Linux x64/ARM64 CPU profile |
+| **Windows 11 (Vulkan 1.2+)** | ~30 MB idle / <200 MB active RAM; auto-unload | Not yet published — real-device Windows Vulkan capture required |
+| **macOS 13+ (Apple Metal)** | ~30 MB idle / <200 MB active RAM; auto-unload | Not yet published — real-device Apple Silicon Metal capture required |
+| **Linux (Vulkan UI + CPU)** | ~30 MB idle / <200 MB active RAM; auto-unload | Not yet published — real-device Linux x64/ARM64 CPU capture required |
 
 ## Parakeet TDT 0.6B v3 vs. Cohere Transcribe 2.0 Nano
 

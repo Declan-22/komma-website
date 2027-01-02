@@ -875,6 +875,575 @@ export const USE_CASES: UseCasePage[] = [
 		],
 		relatedUseCases: ['lawyers', 'founders', 'therapists'],
 		relatedComparisons: ['tactiq', 'read-ai', 'fireflies-ai']
+	},
+	{
+		slug: 'accessibility-rsi',
+		role: 'Accessibility & RSI',
+		badge: 'Accessibility',
+		headline: 'Hands-free offline voice typing for RSI and accessibility',
+		subtitle: `Reduce keyboard strain and write comfortably at speaking speed across ${PLATFORM_MANIFEST.summary} with 100% local dictation, 0 KB cloud upload, and zero monthly subscriptions.`,
+		cardSummary:
+			'Write emails, code, and documents without keyboard fatigue using fast local speech recognition, clipboard fallback, and custom text replacements.',
+		metaTitle: 'Komma for Accessibility & RSI: Offline Hands-Free Voice Typing',
+		metaDescription: `Offline-first voice typing for RSI relief and hands-free accessibility on ${PLATFORM_MANIFEST.shortSummary}. 0 KB cloud upload, custom replacements, ~30 MB idle RAM, $39 one-time.`,
+		ogDescription:
+			'Fast, 100% offline system-wide dictation built to reduce hand and wrist strain across Windows, macOS, and Linux. $39 one-time.',
+		ogImage: 'https://komma.so/og/use-cases/accessibility-rsi.png',
+		privacyGuarantees: [
+			{
+				title: 'Private assistive dictation with 0 KB cloud upload',
+				detail:
+					'Every word you dictate—personal emails, medical messages, journals, or work documents—is transcribed locally on your own hardware without streaming audio to third-party servers.'
+			},
+			{
+				title: 'Reliable offline access without network stalls',
+				detail:
+					'Once local models are downloaded, assistive dictation works identically on flights, spotty Wi-Fi, or air-gapped workstations with zero cloud outages.'
+			},
+			{
+				title: 'One-time $39 license instead of an ongoing accessibility tax',
+				detail: `Pay $39 once for up to 2 personal computers across ${PLATFORM_MANIFEST.summary} with no monthly word limits or recurring subscription fees.`
+			}
+		],
+		workflowSteps: [
+			{
+				step: '01',
+				title: 'Dictate directly into any focused desktop app',
+				description:
+					'Use your global dictation shortcut to speak naturally into browsers, documents, email clients, chat apps, or terminals—with automatic clipboard fallback if no input field is focused.',
+				kommaFeature: 'System-wide offline voice typing + clipboard fallback'
+			},
+			{
+				step: '02',
+				title: 'Eliminate repetitive corrections with custom replacements',
+				description:
+					'Save names, technical terms, email addresses, and recurring phrases once so Komma expands and formats them automatically before pasting.',
+				kommaFeature: 'Local custom text replacements & searchable history'
+			},
+			{
+				step: '03',
+				title: 'Capture meetings without frantic note-taking',
+				description:
+					'Let Komma record and transcribe calls locally without bots so you can stay present instead of typing furiously through back-to-back sessions.',
+				kommaFeature: 'Bot-free native capture + local note enhancement'
+			}
+		],
+		localModelNotes: [
+			{
+				name: 'Parakeet TDT 0.6B v3',
+				role: 'Transcription',
+				size: '710 MB',
+				whyItFits: 'Responsive local speech recognition for all-day natural prose and technical dictation.'
+			},
+			{
+				name: 'Cohere Transcribe 2.0 Nano Lite',
+				role: 'Transcription',
+				size: '367 MB',
+				whyItFits: 'Compact 4-bit model that keeps memory usage light on 4–8 GB RAM laptops.'
+			},
+			{
+				name: 'Komma Jot 0.6B',
+				role: 'Note Enhancement',
+				size: '400 MB',
+				whyItFits: 'Quickly cleans up rough bullets and meeting notes locally without heavy keyboard editing.'
+			}
+		],
+		faqs: [
+			{
+				id: 'rsi-setup',
+				question: 'Do I need to train my voice or write command scripts like older dictation tools?',
+				answer:
+					'No. Komma uses modern neural speech recognition (Parakeet TDT 0.6B v3 and Cohere Transcribe 2.0 Nano) that works accurately out of the box with no voice training or scripting required.'
+			},
+			{
+				id: 'rsi-apps',
+				question: 'Which desktop applications can I dictate into?',
+				answer:
+					'Komma pastes directly into whichever desktop application currently has focus—browsers, Word, Obsidian, Slack, VS Code, email, or terminals—and copies to your clipboard if no text field is active.'
+			},
+			{
+				id: 'rsi-limits',
+				question: 'Are there daily or monthly word limits for all-day dictation?',
+				answer:
+					'No. Everything runs locally on your own hardware with unlimited dictation and zero recurring subscription charges.'
+			}
+		],
+		relatedUseCases: ['writers', 'engineers', 'students'],
+		relatedComparisons: ['talon-voice', 'dragon-naturallyspeaking', 'windows-voice-access']
+	},
+	{
+		slug: 'students',
+		role: 'Students & Academics',
+		badge: 'Education',
+		headline: 'Offline lecture transcription and paper dictation for students',
+		subtitle: `Record seminars, study groups, and office hours without cloud bots or monthly fees, and dictate essays offline across ${PLATFORM_MANIFEST.summary}.`,
+		cardSummary:
+			'Capture lectures and study sessions locally on 4 GB RAM+ laptops, trace study notes to verbatim quotes, and pay $39 once instead of monthly student subscriptions.',
+		metaTitle: 'Komma for Students & Academics: Offline Lecture Notes & Dictation',
+		metaDescription: `Offline lecture transcription, cited study notes, and system-wide paper dictation for students and academics. Runs on 4 GB RAM+, 0 KB cloud upload, $39 one-time.`,
+		ogDescription:
+			'Private, offline lecture notes with verbatim citations and fast essay dictation for students. $39 one-time, no subscription.',
+		ogImage: 'https://komma.so/og/use-cases/students.png',
+		privacyGuarantees: [
+			{
+				title: 'Works offline in lecture halls and libraries',
+				detail:
+					'Campus Wi-Fi dropouts never interrupt recordings or dictation. After one-time model setup, Komma transcribes lectures and drafts papers with zero internet connection.'
+			},
+			{
+				title: 'Respects classroom privacy with 0 KB cloud upload',
+				detail:
+					'Seminar discussions, professor office hours, and study group recordings stay strictly on your own laptop rather than being uploaded to third-party cloud platforms.'
+			},
+			{
+				title: 'Runs smoothly on everyday student laptops',
+				detail:
+					'Built in native Rust + GPUI (~30 MB idle RAM), Komma runs on laptops with as little as 4 GB RAM and 2 GB free disk space, unloading models automatically to protect battery life.'
+			}
+		],
+		workflowSteps: [
+			{
+				step: '01',
+				title: 'Capture lectures, seminars, and online classes locally',
+				description:
+					'Record in-person seminars via your microphone or remote Zoom/Teams lectures via native system audio capture without inviting a bot to class.',
+				kommaFeature: 'Bot-free native capture + PyAnnote/WeSpeaker diarization'
+			},
+			{
+				step: '02',
+				title: 'Turn rough class bullets into cited study guides',
+				description:
+					'Jot key formulas, reading references, and exam hints during class. Komma synthesizes your rough notes into structured outlines linked to verbatim transcript citations.',
+				kommaFeature: 'Local note enhancement with verbatim citations'
+			},
+			{
+				step: '03',
+				title: 'Draft essays and thesis sections by voice',
+				description:
+					'Hold your global shortcut to dictate outlines and first drafts directly into Google Docs, Word, Obsidian, or LaTeX editors with custom replacements for academic terminology.',
+				kommaFeature: 'System-wide offline voice typing + custom replacements'
+			}
+		],
+		localModelNotes: [
+			{
+				name: 'Cohere Transcribe 2.0 Nano Lite',
+				role: 'Transcription',
+				size: '367 MB',
+				whyItFits: 'Lightest transcription model for thin student laptops and long battery-powered lecture days.'
+			},
+			{
+				name: 'PyAnnote Segmentation 3.0 + WeSpeaker ResNet34-LM',
+				role: 'Speaker Diarization',
+				size: '32 MB',
+				whyItFits: 'Separates professor explanations from student Q&A and seminar discussions locally.'
+			},
+			{
+				name: 'Komma Jot 0.6B',
+				role: 'Note Enhancement',
+				size: '400 MB',
+				whyItFits: 'Fast local study-note synthesis that keeps total disk usage well under 2 GB.'
+			}
+		],
+		faqs: [
+			{
+				id: 'students-subscription',
+				question: 'Does Komma require a recurring monthly subscription during the semester?',
+				answer:
+					'No. Komma is a $39 one-time purchase covering up to 2 personal computers, with a 7-day free trial (no credit card required) so you can test it on your own lectures first.'
+			},
+			{
+				id: 'students-laptop',
+				question: 'Will Komma run on an older or 8 GB RAM student laptop?',
+				answer:
+					'Yes. Komma requires 4 GB RAM and 2 GB free disk space, idles around 30 MB of RAM, and supports CPU fallback alongside Vulkan (Windows) and Metal (macOS).'
+			},
+			{
+				id: 'students-offline',
+				question: 'Can I transcribe in-person lectures without Wi-Fi?',
+				answer:
+					'Yes. Once your local models are downloaded, Komma records, transcribes, diarizes, and enhances notes 100% offline.'
+			}
+		],
+		relatedUseCases: ['researchers', 'writers', 'accessibility-rsi'],
+		relatedComparisons: ['otter-ai', 'voiceink', 'spokenly']
+	},
+	{
+		slug: 'consultants',
+		role: 'Consultants',
+		badge: 'Consulting',
+		headline: 'Bot-free client discovery notes and local dictation for consultants',
+		subtitle: `Protect client NDAs across every Zoom, Teams, Meet, and on-site workshop with 0 KB cloud upload, verbatim citations, and $39 one-time pricing on ${PLATFORM_MANIFEST.summary}.`,
+		cardSummary:
+			'Capture client interviews and steering committee calls without bots or cloud uploads, keeping NDA material strictly on-device.',
+		metaTitle: 'Komma for Consultants: NDA-Safe Bot-Free Meeting Notes & Dictation',
+		metaDescription: `NDA-safe offline meeting notes and voice typing for management and independent consultants. 0 KB cloud upload, zero bots, verbatim citations, $39 one-time.`,
+		ogDescription:
+			'Keep client NDA conversations off third-party clouds with bot-free local meeting capture and cited deliverables. $39 one-time.',
+		ogImage: 'https://komma.so/og/use-cases/consultants.png',
+		privacyGuarantees: [
+			{
+				title: 'Zero third-party cloud exposure under strict client NDAs',
+				detail:
+					'Client strategy sessions, financial figures, and stakeholder interviews never touch external transcription APIs or third-party cloud buckets.'
+			},
+			{
+				title: 'No awkward call bots across client video platforms',
+				detail: `Whether a client uses Zoom, Microsoft Teams, Google Meet, or an in-person boardroom, Komma captures audio locally via ${PLATFORM_MANIFEST.audioBackends} with zero bot participants.`
+			},
+			{
+				title: 'Clean engagement offboarding on local encrypted disks',
+				detail:
+					'Every recording, transcript, and voiceprint sits inside your local user directory under FileVault, BitLocker, or Linux LUKS, so you can archive or delete client files cleanly when an engagement ends.'
+			}
+		],
+		workflowSteps: [
+			{
+				step: '01',
+				title: 'Record stakeholder interviews without triggering IT blocks',
+				description:
+					'Capture multi-speaker discovery calls natively without requesting third-party app approvals or calendar OAuth permissions from client IT teams.',
+				kommaFeature: 'Bot-free native capture + read-only .ics calendar sync'
+			},
+			{
+				step: '02',
+				title: 'Synthesize executive readouts with verbatim quotes',
+				description:
+					'Combine your live consulting notes with the local diarized transcript to produce structured findings backed by exact stakeholder citations.',
+				kommaFeature: 'Komma Brief 1.7B + verbatim transcript citations'
+			},
+			{
+				step: '03',
+				title: 'Dictate proposals, memos, and follow-up emails on the road',
+				description:
+					'Draft client deliverables offline on flights or between meetings using system-wide voice typing with custom replacements for client acronyms.',
+				kommaFeature: 'System-wide offline voice typing + custom replacements'
+			}
+		],
+		localModelNotes: [
+			{
+				name: 'Parakeet TDT 0.6B v3',
+				role: 'Transcription',
+				size: '710 MB',
+				whyItFits: 'Fast, accurate transcription for multi-hour stakeholder workshops and rapid email dictation.'
+			},
+			{
+				name: 'PyAnnote Segmentation 3.0 + WeSpeaker ResNet34-LM',
+				role: 'Speaker Diarization',
+				size: '32 MB',
+				whyItFits: 'Remembers recurring client executives and project leads locally across weekly steering calls.'
+			},
+			{
+				name: 'Komma Brief 1.7B',
+				role: 'Note Enhancement',
+				size: '1.85 GB',
+				whyItFits: 'Produces structured consulting summaries grounded in verbatim transcript quotes.'
+			}
+		],
+		faqs: [
+			{
+				id: 'consultants-platforms',
+				question: 'Does Komma work when different clients use Zoom, Teams, and Google Meet?',
+				answer: `Yes. Komma captures audio at the OS level (${PLATFORM_MANIFEST.audioBackends}), so it works uniformly across every video platform and in-person workshops without bots.`
+			},
+			{
+				id: 'consultants-nda',
+				question: 'Can I use Komma on confidential client engagements with strict NDA clauses?',
+				answer:
+					'Yes. Komma uploads 0 KB to the cloud, works completely offline after setup, and stores all files locally under OS full-disk encryption.'
+			},
+			{
+				id: 'consultants-invoice',
+				question: 'Can I expense Komma or get a business tax invoice?',
+				answer:
+					'Yes. Polar emails a full receipt and tax invoice immediately for your $39 one-time license covering up to 2 personal computers.'
+			}
+		],
+		relatedUseCases: ['founders', 'lawyers', 'product-managers'],
+		relatedComparisons: ['jamie', 'krisp', 'granola']
+	},
+	{
+		slug: 'product-managers',
+		role: 'Product Managers',
+		badge: 'Product',
+		headline: 'Local user-interview notes and fast spec dictation for product managers',
+		subtitle: `Synthesize customer discovery calls, sprint reviews, and PRDs locally across ${PLATFORM_MANIFEST.summary} with zero bots, verbatim customer quotes, and $39 one-time pricing.`,
+		cardSummary:
+			'Turn customer interviews and cross-functional syncs into cited product insights while dictating PRDs and tickets offline.',
+		metaTitle: 'Komma for Product Managers: Bot-Free Discovery Notes & PRD Dictation',
+		metaDescription: `Bot-free local meeting notes, verbatim customer citations, and offline PRD dictation for product managers. 0 KB cloud upload, $39 one-time for ${PLATFORM_MANIFEST.shortSummary}.`,
+		ogDescription:
+			'Capture candid customer interviews without recording bots and dictate PRDs faster—100% locally for $39 one-time.',
+		ogImage: 'https://komma.so/og/use-cases/product-managers.png',
+		privacyGuarantees: [
+			{
+				title: 'Candid user interviews without intrusive call bots',
+				detail: `Customers speak more openly when a recording bot is not sitting in the call. Komma captures audio natively via ${PLATFORM_MANIFEST.audioBackends} with zero bots.`
+			},
+			{
+				title: 'Keep unreleased roadmap discussions off third-party clouds',
+				detail:
+					'Pricing debates, unreleased product specs, and customer feedback stay strictly on your local machine with 0 KB cloud upload.'
+			},
+			{
+				title: 'Read-only calendar organization without workspace sprawl',
+				detail:
+					'Subscribe to read-only .ics feeds from Google Calendar, Apple Calendar, or Outlook to keep meeting notes organized without granting write OAuth tokens.'
+			}
+		],
+		workflowSteps: [
+			{
+				step: '01',
+				title: 'Capture customer interviews and sprint reviews locally',
+				description:
+					'Record Zoom, Meet, Teams, or Discord sessions silently while PyAnnote + WeSpeaker separates PM, engineer, and customer voices in real time.',
+				kommaFeature: 'Bot-free native capture + local speaker diarization'
+			},
+			{
+				step: '02',
+				title: 'Trace roadmap decisions to verbatim customer quotes',
+				description:
+					'Jot rough takeaways during the interview and let Komma Brief synthesize structured insights linked directly to exact customer wording.',
+				kommaFeature: 'Komma Brief 1.7B + verbatim transcript citations'
+			},
+			{
+				step: '03',
+				title: 'Dictate PRDs, Linear/Jira tickets, and Slack updates',
+				description:
+					'Hold your global shortcut to speak specs and release notes straight into Notion, Linear, Jira, or Slack with custom replacements for feature codenames.',
+				kommaFeature: 'System-wide offline voice typing + custom replacements'
+			}
+		],
+		localModelNotes: [
+			{
+				name: 'Parakeet TDT 0.6B v3',
+				role: 'Transcription',
+				size: '710 MB',
+				whyItFits: 'Fast local transcription for back-to-back customer calls and rapid spec dictation.'
+			},
+			{
+				name: 'PyAnnote Segmentation 3.0 + WeSpeaker ResNet34-LM',
+				role: 'Speaker Diarization',
+				size: '32 MB',
+				whyItFits: 'Separates multi-stakeholder engineering, design, and customer voices automatically.'
+			},
+			{
+				name: 'Komma Brief 1.7B',
+				role: 'Note Enhancement',
+				size: '1.85 GB',
+				whyItFits: 'Turns rough discovery bullets into structured product notes with verbatim quote links.'
+			}
+		],
+		faqs: [
+			{
+				id: 'pm-quotes',
+				question: 'Can I verify exact customer quotes before sharing them with engineering?',
+				answer:
+					'Yes. Every enhanced note links back to verbatim transcript citations so you can copy exact customer statements in seconds.'
+			},
+			{
+				id: 'pm-tools',
+				question: 'Does Komma work with Notion, Linear, Jira, and Slack?',
+				answer:
+					'Yes. Komma’s system-wide voice typing pastes directly into any focused desktop or browser app, and you can export clean Markdown notes anytime.'
+			},
+			{
+				id: 'pm-loom',
+				question: 'How does Komma differ from Loom or Granola for product teams?',
+				answer:
+					'Unlike cloud video links or cloud-summarized notetakers, Komma runs 100% locally with 0 KB cloud upload, includes system-wide offline dictation, and costs $39 one-time.'
+			}
+		],
+		relatedUseCases: ['founders', 'engineers', 'researchers'],
+		relatedComparisons: ['granola', 'loom', 'zoom-ai-companion']
+	},
+	{
+		slug: 'sales',
+		role: 'Sales',
+		badge: 'Sales',
+		headline: 'Bot-free discovery call notes and fast CRM dictation for sales',
+		subtitle: `Run candid prospect calls without awkward recording bots, trace objections to verbatim quotes, and dictate CRM updates offline across ${PLATFORM_MANIFEST.summary}.`,
+		cardSummary:
+			'Keep prospect calls natural with zero bots, capture accurate multi-speaker transcripts locally, and dictate follow-ups faster for $39 one-time.',
+		metaTitle: 'Komma for Sales: Bot-Free Discovery Call Notes & CRM Dictation',
+		metaDescription: `Bot-free local meeting notes and offline voice typing for account executives and sales teams. 0 KB cloud upload, verbatim citations, $39 one-time for ${PLATFORM_MANIFEST.shortSummary}.`,
+		ogDescription:
+			'Eliminate awkward recording bots on prospect calls and dictate CRM notes faster—100% locally for $39 one-time.',
+		ogImage: 'https://komma.so/og/use-cases/sales.png',
+		privacyGuarantees: [
+			{
+				title: 'Zero call bots stalling enterprise security reviews',
+				detail: `Prospects frequently block third-party bots from joining Zoom or Teams calls. Komma captures audio natively via ${PLATFORM_MANIFEST.audioBackends} with no bot participant.`
+			},
+			{
+				title: '0 KB cloud upload for confidential deal pricing and procurement',
+				detail:
+					'Negotiation details, pricing concessions, and buyer requirements stay strictly on your own device rather than sitting on third-party AI servers.'
+			},
+			{
+				title: 'Own your workflow for $39 one-time',
+				detail:
+					'Avoid expensive per-seat monthly revenue-intelligence subscriptions while covering up to 2 personal computers on Windows, macOS, or Linux.'
+			}
+		],
+		workflowSteps: [
+			{
+				step: '01',
+				title: 'Capture discovery and demo calls without breaking rapport',
+				description:
+					'Record Zoom, Google Meet, Microsoft Teams, or phone/in-person conversations locally while PyAnnote + WeSpeaker separates rep and buyer voices in real time.',
+				kommaFeature: 'Bot-free native capture + local speaker diarization'
+			},
+			{
+				step: '02',
+				title: 'Pull exact buyer pain points and next steps with citations',
+				description:
+					'Turn your rough MEDDIC/BANT bullets into structured call recaps anchored to verbatim prospect quotes for accurate follow-ups.',
+				kommaFeature: 'Komma Brief 1.7B + verbatim transcript citations'
+			},
+			{
+				step: '03',
+				title: 'Dictate CRM logs and follow-up emails right after hanging up',
+				description:
+					'Hold your global shortcut to dictate directly into Salesforce, HubSpot, Gmail, or Outlook—using custom replacements for product SKUs and prospect names.',
+				kommaFeature: 'System-wide offline voice typing + custom replacements'
+			}
+		],
+		localModelNotes: [
+			{
+				name: 'Parakeet TDT 0.6B v3',
+				role: 'Transcription',
+				size: '710 MB',
+				whyItFits: 'Fast local transcription for back-to-back prospect calls and quick post-call email dictation.'
+			},
+			{
+				name: 'PyAnnote Segmentation 3.0 + WeSpeaker ResNet34-LM',
+				role: 'Speaker Diarization',
+				size: '32 MB',
+				whyItFits: 'Distinguishes account executives, solutions engineers, and buying-committee stakeholders locally.'
+			},
+			{
+				name: 'Komma Brief 1.7B',
+				role: 'Note Enhancement',
+				size: '1.85 GB',
+				whyItFits: 'Synthesizes discovery notes, objections, and action items with verbatim buyer citations.'
+			}
+		],
+		faqs: [
+			{
+				id: 'sales-bots',
+				question: 'Will prospects see a Komma bot in the Zoom or Teams participant list?',
+				answer: `Never. Komma captures audio locally via ${PLATFORM_MANIFEST.audioBackends} without joining calls as a bot.`
+			},
+			{
+				id: 'sales-crm',
+				question: 'Can I dictate directly into Salesforce, HubSpot, or email?',
+				answer:
+					'Yes. Hold your global shortcut to dictate straight into any focused browser field or desktop app, completely offline.'
+			},
+			{
+				id: 'sales-compliance',
+				question: 'How does Komma handle recording consent and privacy?',
+				answer:
+					'You remain responsible for following local recording consent laws and informing participants when appropriate; technically, Komma guarantees 0 KB of audio or transcript data is uploaded to any cloud server.'
+			}
+		],
+		relatedUseCases: ['founders', 'consultants', 'product-managers'],
+		relatedComparisons: ['krisp', 'fathom', 'jamie']
+	},
+	{
+		slug: 'multilingual',
+		role: 'Multilingual Teams',
+		badge: 'Multilingual',
+		headline: 'Offline multilingual transcription and voice typing across 25+ languages',
+		subtitle: `Switch effortlessly between languages with local Parakeet TDT 0.6B v3 (25 European languages) and Cohere Transcribe 2.0 Nano (14 global languages)—with 0 KB cloud upload on ${PLATFORM_MANIFEST.summary}.`,
+		cardSummary:
+			'Transcribe international calls and dictate across European, APAC, and MENA languages locally without cloud latency or per-minute fees.',
+		metaTitle: 'Komma for Multilingual Teams: Offline Multilingual ASR & Meeting Notes',
+		metaDescription: `Offline multilingual voice typing and bot-free meeting notes powered by Parakeet TDT 0.6B v3 and Cohere Transcribe 2.0 Nano. 0 KB cloud upload, $39 one-time.`,
+		ogDescription:
+			'Run accurate local multilingual dictation and bot-free meeting notes with Parakeet TDT 0.6B v3 and Cohere Transcribe 2.0 Nano. $39 one-time.',
+		ogImage: 'https://komma.so/og/use-cases/multilingual.png',
+		privacyGuarantees: [
+			{
+				title: 'Cross-border data stays strictly on your own device',
+				detail:
+					'International teams face strict data-residency rules (GDPR and regional privacy laws). With 0 KB cloud upload, audio never crosses borders to third-party transcription servers.'
+			},
+			{
+				title: 'Choose the best local multilingual model for your languages',
+				detail:
+					'Pick Parakeet TDT 0.6B v3 (710 MB, 25 European languages) or Cohere Transcribe 2.0 Nano (504 MB) / Nano Lite (367 MB, 14 languages including Mandarin, Japanese, Korean, Vietnamese, and Arabic)—all SHA-256 verified.'
+			},
+			{
+				title: 'Zero bots in international client or partner calls',
+				detail: `Captures Zoom, Teams, Meet, Discord, and in-person meetings natively via ${PLATFORM_MANIFEST.audioBackends} with full offline capability.`
+			}
+		],
+		workflowSteps: [
+			{
+				step: '01',
+				title: 'Pick your local multilingual ASR model once',
+				description:
+					'Download Parakeet TDT 0.6B v3 for 25 European languages or Cohere Transcribe 2.0 Nano / Nano Lite for 14 global languages—verified locally with SHA-256.',
+				kommaFeature: 'Parakeet TDT 0.6B v3 & Cohere Transcribe 2.0 Nano'
+			},
+			{
+				step: '02',
+				title: 'Capture cross-border meetings with local speaker labels',
+				description:
+					'Record remote calls without bots while PyAnnote + WeSpeaker separates regional teammates and saves named voiceprints strictly on disk.',
+				kommaFeature: 'Bot-free native capture + local diarization'
+			},
+			{
+				step: '03',
+				title: 'Dictate messages and notes in your working language',
+				description:
+					'Use system-wide offline voice typing into Slack, email, docs, and editors, with custom text replacements for bilingual acronyms and proper nouns.',
+				kommaFeature: 'System-wide offline voice typing + custom replacements'
+			}
+		],
+		localModelNotes: [
+			{
+				name: 'Cohere Transcribe 2.0 Nano',
+				role: 'Transcription',
+				size: '504 MB',
+				whyItFits: 'High-accuracy 14-language local ASR covering major European, APAC, and Arabic languages.'
+			},
+			{
+				name: 'Parakeet TDT 0.6B v3',
+				role: 'Transcription',
+				size: '710 MB',
+				whyItFits: 'Fast local speech recognition across 25 European languages for dictation and long calls.'
+			},
+			{
+				name: 'PyAnnote Segmentation 3.0 + WeSpeaker ResNet34-LM',
+				role: 'Speaker Diarization',
+				size: '32 MB',
+				whyItFits: 'Language-agnostic local speaker embedding and separation via ONNX Runtime.'
+			}
+		],
+		faqs: [
+			{
+				id: 'multilingual-models',
+				question: 'Which local multilingual models does Komma include?',
+				answer:
+					'Komma ships Parakeet TDT 0.6B v3 (710 MB, 25 European languages), Cohere Transcribe 2.0 Nano (504 MB, 14 languages), and Cohere Transcribe 2.0 Nano Lite (367 MB, 14 languages)—all running 100% locally.'
+			},
+			{
+				id: 'multilingual-gdpr',
+				question: 'Does Komma simplify GDPR and data-residency compliance for international teams?',
+				answer:
+					'Yes. Because 0 KB of audio, transcripts, or speaker voiceprints are uploaded to external servers, there are no cross-border cloud audio transfers to manage.'
+			},
+			{
+				id: 'multilingual-switch',
+				question: 'Can I switch between Parakeet and Cohere Transcribe inside Komma?',
+				answer:
+					'Yes. You can download both models once inside Komma and switch between them locally whenever your workflow or language needs change.'
+			}
+		],
+		relatedUseCases: ['consultants', 'researchers', 'engineers'],
+		relatedComparisons: ['spokenly', 'jamie', 'krisp']
 	}
 ];
 

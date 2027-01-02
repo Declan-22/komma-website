@@ -61,20 +61,20 @@ Before measuring real-device latency and throughput on a specific laptop, here a
 | Model | Architecture | Parameter Count | Supported Languages | Verified Disk Size | External Reference WER (Primary Source) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Parakeet TDT 0.6B v3** | FastConformer-TDT | ~600M (0.6B) | 25 European languages | 710 MB (Komma) | 1.93% `test-clean` / 3.59% `test-other` ([NVIDIA Model Card](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3)) |
-| **Cohere Transcribe 2.0 Nano** | Compact neural ASR (8-bit local build) | Nano-class on-device | 14 languages | 504 MB (Komma) | Multilingual 14-language evaluation ([Cohere Docs](https://docs.cohere.com/)) |
-| **Cohere Transcribe 2.0 Nano Lite** | Compact neural ASR (4-bit local build) | Nano-class on-device | 14 languages | 367 MB (Komma) | Lower-RAM quantized Nano build ([Cohere Docs](https://docs.cohere.com/)) |
+| **Cohere Transcribe 2.0 Nano** | Compact neural ASR (8-bit local build) | 450M Nano-class | 14 languages | 504 MB (Komma) | Multilingual 14-language ASR ([Cohere Transcribe Docs](https://docs.cohere.com/docs/transcribe)) |
+| **Cohere Transcribe 2.0 Nano Lite** | Compact neural ASR (4-bit local build) | 450M Nano-class (4-bit) | 14 languages | 367 MB (Komma) | Lower-RAM quantized Nano build ([Cohere Transcribe Docs](https://docs.cohere.com/docs/transcribe)) |
 | **Whisper `medium` (Q5_0 baseline)** | Transformer encoder-decoder | 769M | 99 languages | ~539 MB (GGUF ref) | ~2.9% `LibriSpeech test-clean` ([OpenAI Whisper Paper](https://arxiv.org/abs/2212.04356)) |
 | **Whisper `large-v3-turbo` (Q5_0 baseline)** | Pruned Transformer (32 enc / 4 dec) | 809M | 99 languages | ~574 MB (GGUF ref) | Near-`large-v3` accuracy with 4-layer decoder ([Hugging Face Model Card](https://huggingface.co/openai/whisper-large-v3-turbo)) |
 
-## Local hardware timing scope: Windows Vulkan vs. macOS Metal
+## Local hardware timing status: Windows Vulkan vs. macOS Metal
 
-Real-device short-form latency (5s / 15s utterances) and 30-minute meeting throughput (RTF, AMI WER, and peak active RSS) depend heavily on GPU driver versions, memory bandwidth, and thermal state. Rather than publishing synthetic or interpolated timing estimates, local hardware timing runs are tracked separately by target backend below:
+Real-device short-form latency (5s / 15s utterances) and 30-minute meeting throughput (RTF, AMI WER, and peak active RSS) depend heavily on GPU driver versions, memory bandwidth, and thermal state. Rather than publishing synthetic or interpolated timing estimates, we keep **verified Komma runtime memory guarantees** clearly separated from **unmeasured local hardware timing runs** until real reference-rig captures are published:
 
-| Hardware Target | Capture & Compute Backend | Verified Komma Memory Profile | Local Device Timing Status (5s/15s Latency & 30-Min RTF) |
+| Hardware Target | Capture & Compute Backend | Verified Komma Memory Profile | Real-Device Timing Status (5s/15s Latency & 30-Min RTF) |
 | :--- | :--- | :--- | :--- |
-| **Windows 10/11 (x64 & ARM64)** | WASAPI + Vulkan 1.2+ (CPU fallback) | ~30 MB idle / <200 MB active; auto-unload | Scoped for real-device capture on Windows Vulkan reference rig |
-| **macOS 13+ (Apple Silicon)** | Core Audio + Apple Metal (CPU fallback) | ~30 MB idle / <200 MB active; auto-unload | Scoped for real-device capture on M-series Metal reference rig |
-| **Linux (Ubuntu 22.04+, Fedora, Arch)** | ALSA / PipeWire + Vulkan (UI) & CPU inference | ~30 MB idle / <200 MB active; auto-unload | Scoped for real-device capture on Linux x64/ARM64 CPU profile |
+| **Windows 10/11 (x64 & ARM64)** | WASAPI + Vulkan 1.2+ (CPU fallback) | ~30 MB idle / <200 MB active; auto-unload | Not yet published — real-device Windows Vulkan rig capture required |
+| **macOS 13+ (Apple Silicon)** | Core Audio + Apple Metal (CPU fallback) | ~30 MB idle / <200 MB active; auto-unload | Not yet published — real-device Apple Silicon Metal rig capture required |
+| **Linux (Ubuntu 22.04+, Fedora, Arch)** | ALSA / PipeWire + Vulkan (UI) & CPU inference | ~30 MB idle / <200 MB active; auto-unload | Not yet published — real-device Linux x64/ARM64 CPU capture required |
 
 ## End-to-end local stack footprint (transcription + diarization + enhancement)
 

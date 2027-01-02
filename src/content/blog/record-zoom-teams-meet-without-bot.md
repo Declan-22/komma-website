@@ -59,4 +59,4 @@ When capture, transcription, speaker diarization, and note enhancement all run o
 - Your notes work on flights, in secure offices, or in person with zero internet connection.
 - You still stay fully respectful of recording laws and participant consent, while guaranteeing that the audio never leaves your own computer.
 
-To see how Komma implements native WASAPI, Core Audio, and ALSA / PipeWire capture alongside local diarization and rough-note synthesis, read our [architecture deep dive](/blog/bot-free-meeting-capture-wasapi-core-audio) or compare bot-free local notes against cloud tools in our [comparisons](/vs).
+To see how Komma implements native WASAPI, Core Audio, and ALSA / PipeWire capture alongside local diarization and rough-note synthesis, read our [architecture deep dive](/blog/bot-free-meeting-capture-wasapi-core-audio), compare bot-free local notes against cloud tools like [Loom](/vs/loom) in our [comparisons](/vs), review our [$39 one-time pricing](/pricing), or [download Komma](/download) to start a 7-day free trial with no account and no credit card required.
