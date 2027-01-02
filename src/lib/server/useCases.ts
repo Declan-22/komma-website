@@ -2,6 +2,9 @@ import { KOMMA_SPECS, PLATFORM_MANIFEST } from '../data/kommaSpecs.ts';
 import type { FaqItem } from '../data/seo.ts';
 import type { UseCaseCard, UseCaseLink, UseCasePage } from '../data/useCases.ts';
 
+const USE_CASE_VERIFIED_DATE = '2026-12-31';
+const CATALOG_USE_CASE_VERIFIED_DATE = '2027-01-01';
+
 export const USE_CASES_HUB_FAQS: FaqItem[] = [
 	{
 		id: 'uc-offline',
@@ -35,6 +38,7 @@ export const USE_CASES: UseCasePage[] = [
 		ogDescription:
 			'Private, 100% local meeting notes and system-wide voice typing built for privileged legal conversations. $39 one-time.',
 		ogImage: 'https://komma.so/og/use-cases/lawyers.png',
+		verifiedAt: USE_CASE_VERIFIED_DATE,
 		privacyGuarantees: [
 			{
 				title: '0 KB cloud upload for privileged conversations',
@@ -130,6 +134,7 @@ export const USE_CASES: UseCasePage[] = [
 		metaDescription: `100% on-device voice typing and local meeting notes for healthcare practitioners. 0 KB cloud upload, works offline, ~30 MB idle RAM, $39 one-time for ${PLATFORM_MANIFEST.shortSummary}.`,
 		ogDescription: `Dictate notes directly into desktop apps and record conversations locally with 0 KB cloud upload. $39 one-time for ${PLATFORM_MANIFEST.shortSummary}.`,
 		ogImage: 'https://komma.so/og/use-cases/doctors.png',
+		verifiedAt: USE_CASE_VERIFIED_DATE,
 		privacyGuarantees: [
 			{
 				title: 'Patient audio never leaves the workstation',
@@ -226,6 +231,7 @@ export const USE_CASES: UseCasePage[] = [
 		ogDescription:
 			'Native Rust + GPUI (~30 MB idle RAM) offline voice typing and bot-free meeting notes for software engineers. $39 one-time.',
 		ogImage: 'https://komma.so/og/use-cases/engineers.png',
+		verifiedAt: USE_CASE_VERIFIED_DATE,
 		privacyGuarantees: [
 			{
 				title: 'Source code discussions stay off third-party clouds',
@@ -321,6 +327,7 @@ export const USE_CASES: UseCasePage[] = [
 		ogDescription:
 			'Air-gapped interview transcription, local speaker separation, and verbatim quote citations for journalists. $39 one-time.',
 		ogImage: 'https://komma.so/og/use-cases/journalists.png',
+		verifiedAt: USE_CASE_VERIFIED_DATE,
 		privacyGuarantees: [
 			{
 				title: 'Source protection with 0 KB cloud upload',
@@ -418,6 +425,7 @@ export const USE_CASES: UseCasePage[] = [
 		ogDescription:
 			'Keep participant recordings strictly local with on-device transcription, speaker diarization, and verbatim citations. $39 one-time.',
 		ogImage: 'https://komma.so/og/use-cases/researchers.png',
+		verifiedAt: USE_CASE_VERIFIED_DATE,
 		privacyGuarantees: [
 			{
 				title: 'Aligned with strict participant data handling',
@@ -514,6 +522,7 @@ export const USE_CASES: UseCasePage[] = [
 		ogDescription:
 			'Private, 100% local session documentation and voice typing for therapists with 0 KB cloud upload and zero meeting bots.',
 		ogImage: 'https://komma.so/og/use-cases/therapists.png',
+		verifiedAt: USE_CASE_VERIFIED_DATE,
 		privacyGuarantees: [
 			{
 				title: '0 KB cloud upload for sensitive sessions',
@@ -608,6 +617,7 @@ export const USE_CASES: UseCasePage[] = [
 		ogDescription:
 			'Private, bot-free meeting notes and offline voice typing for investor calls, hiring, and strategy. $39 one-time.',
 		ogImage: 'https://komma.so/og/use-cases/founders.png',
+		verifiedAt: USE_CASE_VERIFIED_DATE,
 		privacyGuarantees: [
 			{
 				title: 'Confidential strategy and board calls stay local',
@@ -700,6 +710,7 @@ export const USE_CASES: UseCasePage[] = [
 		ogDescription:
 			'Draft at speaking speed and transcribe interviews 100% offline with zero cloud uploads or monthly subscriptions.',
 		ogImage: 'https://komma.so/og/use-cases/writers.png',
+		verifiedAt: USE_CASE_VERIFIED_DATE,
 		privacyGuarantees: [
 			{
 				title: 'Unpublished manuscripts never touch cloud servers',
@@ -795,6 +806,7 @@ export const USE_CASES: UseCasePage[] = [
 		ogDescription:
 			'Private, 100% local meeting notes and dictation for wealth management and financial analysis. 0 KB cloud upload.',
 		ogImage: 'https://komma.so/og/use-cases/financial-advisors.png',
+		verifiedAt: USE_CASE_VERIFIED_DATE,
 		privacyGuarantees: [
 			{
 				title: '0 KB cloud upload for confidential client discussions',
@@ -889,6 +901,7 @@ export const USE_CASES: UseCasePage[] = [
 		ogDescription:
 			'Fast, 100% offline system-wide dictation built to reduce hand and wrist strain across Windows, macOS, and Linux. $39 one-time.',
 		ogImage: 'https://komma.so/og/use-cases/accessibility-rsi.png',
+		verifiedAt: CATALOG_USE_CASE_VERIFIED_DATE,
 		privacyGuarantees: [
 			{
 				title: 'Private assistive dictation with 0 KB cloud upload',
@@ -984,6 +997,7 @@ export const USE_CASES: UseCasePage[] = [
 		ogDescription:
 			'Private, offline lecture notes with verbatim citations and fast essay dictation for students. $39 one-time, no subscription.',
 		ogImage: 'https://komma.so/og/use-cases/students.png',
+		verifiedAt: CATALOG_USE_CASE_VERIFIED_DATE,
 		privacyGuarantees: [
 			{
 				title: 'Works offline in lecture halls and libraries',
@@ -1080,6 +1094,7 @@ export const USE_CASES: UseCasePage[] = [
 		ogDescription:
 			'Keep client NDA conversations off third-party clouds with bot-free local meeting capture and cited deliverables. $39 one-time.',
 		ogImage: 'https://komma.so/og/use-cases/consultants.png',
+		verifiedAt: CATALOG_USE_CASE_VERIFIED_DATE,
 		privacyGuarantees: [
 			{
 				title: 'Zero third-party cloud exposure under strict client NDAs',
@@ -1174,6 +1189,7 @@ export const USE_CASES: UseCasePage[] = [
 		ogDescription:
 			'Capture candid customer interviews without recording bots and dictate PRDs faster—100% locally for $39 one-time.',
 		ogImage: 'https://komma.so/og/use-cases/product-managers.png',
+		verifiedAt: CATALOG_USE_CASE_VERIFIED_DATE,
 		privacyGuarantees: [
 			{
 				title: 'Candid user interviews without intrusive call bots',
@@ -1269,6 +1285,7 @@ export const USE_CASES: UseCasePage[] = [
 		ogDescription:
 			'Eliminate awkward recording bots on prospect calls and dictate CRM notes faster—100% locally for $39 one-time.',
 		ogImage: 'https://komma.so/og/use-cases/sales.png',
+		verifiedAt: CATALOG_USE_CASE_VERIFIED_DATE,
 		privacyGuarantees: [
 			{
 				title: 'Zero call bots stalling enterprise security reviews',
@@ -1363,6 +1380,7 @@ export const USE_CASES: UseCasePage[] = [
 		ogDescription:
 			'Run accurate local multilingual dictation and bot-free meeting notes with Parakeet TDT 0.6B v3 and Cohere Transcribe 2.0 Nano. $39 one-time.',
 		ogImage: 'https://komma.so/og/use-cases/multilingual.png',
+		verifiedAt: CATALOG_USE_CASE_VERIFIED_DATE,
 		privacyGuarantees: [
 			{
 				title: 'Cross-border data stays strictly on your own device',

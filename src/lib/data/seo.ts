@@ -11,6 +11,7 @@ import {
 	buildFaqPage,
 	buildWebPage,
 	serializeJsonLd,
+	type AudienceSchema,
 	type BreadcrumbItem,
 	type ItemListSchema
 } from '../seo/structuredData.ts';
@@ -29,6 +30,8 @@ export interface PageStructuredDataOptions {
 	pathname: string;
 	pageType?: 'WebPage' | 'CollectionPage';
 	mainEntity?: ItemListSchema | Record<string, unknown>;
+	dateModified?: string;
+	audience?: AudienceSchema;
 }
 
 function buildBlogAuthor(authorName: string) {
@@ -74,7 +77,11 @@ export function buildPageStructuredData(
 						...pageOptions,
 						...(page.mainEntity ? { mainEntity: page.mainEntity } : {})
 					})
-				: buildWebPage(pageOptions);
+				: buildWebPage({
+						...pageOptions,
+						...(page.dateModified ? { dateModified: page.dateModified } : {}),
+						...(page.audience ? { audience: page.audience } : {})
+					});
 		graph.push(pageNode as unknown as Record<string, unknown>);
 	}
 
@@ -106,7 +113,7 @@ export function buildModelsStructuredData() {
 				url: canonicalUrl,
 				mainEntityOfPage: {
 					'@type': 'WebPage',
-					'@id': canonicalUrl
+					'@id': `${canonicalUrl}#webpage`
 				},
 				image: SITE_OG_IMAGE_URL,
 				datePublished: MODELS_ARTICLE_PUBLISHED_AT,
@@ -174,7 +181,7 @@ export function buildBlogPostStructuredData(
 				url: canonicalUrl,
 				mainEntityOfPage: {
 					'@type': 'WebPage',
-					'@id': canonicalUrl
+					'@id': `${canonicalUrl}#webpage`
 				},
 				image: [post.ogImage],
 				datePublished: post.publishedAt,

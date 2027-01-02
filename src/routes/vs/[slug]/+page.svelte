@@ -21,7 +21,8 @@
 			name: comparison.metaTitle,
 			description: comparison.metaDescription,
 			pathname: `/vs/${comparison.slug}`,
-			pageType: 'WebPage'
+			pageType: 'WebPage',
+			dateModified: comparison.verifiedAt
 		})
 	);
 

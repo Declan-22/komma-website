@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import {
+	buildIndexNowPayload,
+	collectSitemapUrls,
+	findStaticIndexNowKeyFiles,
+	validateIndexNowKey
+} from '../scripts/submit-indexnow.mjs';
 import { MODELS_ARTICLE_MODIFIED_AT } from '../src/lib/data/seo.ts';
 import { shouldEmitIndexableHeadMetadata } from '../src/lib/seo/structuredData.ts';
 import { COMPARISONS } from '../src/lib/server/comparisons.ts';
@@ -254,7 +262,7 @@ test('+layout.svelte uses normalizeSiteUrl for canonicalUrl and gates OG/Twitter
 	assert.equal(combinedGated.includes('{#if !hasCustomOgImage}'), true);
 });
 
-test('buildSitemapXml emits lastmod for /models, /vs, and all /vs/[slug] entries', () => {
+test('buildSitemapXml emits lastmod for /models, /vs, /use-cases, and all detail entries', () => {
 	const xml = buildSitemapXml({
 		posts: [
 			{ slug: 'sample-post', updatedAt: '2026-12-30' }
@@ -284,4 +292,51 @@ test('buildSitemapXml emits lastmod for /models, /vs, and all /vs/[slug] entries
 			`Expected lastmod for /vs/${comparison.slug}`
 		);
 	}
+
+	const expectedMaxUseCaseDate = USE_CASES.map((u) => u.verifiedAt).sort().at(-1);
+	assert.ok(expectedMaxUseCaseDate, 'Expected verifiedAt dates on USE_CASES');
+	assert.equal(getLastmodForLoc('https://komma.so/use-cases'), expectedMaxUseCaseDate);
+
+	for (const useCase of USE_CASES) {
+		assert.equal(
+			getLastmodForLoc(`https://komma.so/use-cases/${useCase.slug}`),
+			useCase.verifiedAt,
+			`Expected lastmod for /use-cases/${useCase.slug}`
+		);
+	}
+});
+
+test('IndexNow static verification key file, payload builder, and submit-indexnow.mjs dry-run/validation work cleanly', () => {
+	const keyFiles = findStaticIndexNowKeyFiles();
+	assert.equal(keyFiles.length, 1, 'Expected exactly one static IndexNow key file under static/');
+
+	const key = keyFiles[0].slice(0, -4);
+	assert.equal(validateIndexNowKey(key), key);
+
+	const envExample = readFileSync(new URL('../.env.example', import.meta.url), 'utf8');
+	assert.equal(envExample.includes(`INDEXNOW_KEY=${key}`), true);
+
+	const sitemapUrls = collectSitemapUrls();
+	assert.ok(sitemapUrls.includes('https://komma.so/'));
+	assert.ok(sitemapUrls.includes('https://komma.so/use-cases'));
+	for (const useCase of USE_CASES) {
+		assert.ok(sitemapUrls.includes(`https://komma.so/use-cases/${useCase.slug}`));
+	}
+
+	const payload = buildIndexNowPayload({ key, urlList: sitemapUrls });
+	assert.equal(payload.host, 'komma.so');
+	assert.equal(payload.key, key);
+	assert.equal(payload.keyLocation, `https://komma.so/${key}.txt`);
+	assert.deepEqual(payload.urlList, sitemapUrls);
+
+	assert.throws(() => validateIndexNowKey(''), /INDEXNOW_KEY environment variable is required/);
+	assert.throws(() => validateIndexNowKey('deadbeef12345678'), /Static IndexNow key file not found/);
+
+	const scriptPath = fileURLToPath(new URL('../scripts/submit-indexnow.mjs', import.meta.url));
+	const dryRunOutput = execFileSync(process.execPath, [scriptPath, '--dry-run'], {
+		env: { ...process.env, INDEXNOW_KEY: key },
+		encoding: 'utf8'
+	});
+	assert.equal(dryRunOutput.includes('[indexnow:dry-run]'), true);
+	assert.equal(dryRunOutput.includes(`https://komma.so/${key}.txt`), true);
 });

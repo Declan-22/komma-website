@@ -1,5 +1,5 @@
 import { isSuccessRoutePath } from '#lib/analytics/gtm.ts';
-import { PLATFORM_MANIFEST, RELEASE_VERSION } from '#lib/data/kommaSpecs.ts';
+import { KOMMA_SPECS, PLATFORM_MANIFEST, RELEASE_VERSION } from '#lib/data/kommaSpecs.ts';
 
 export const SITE_ORIGIN = 'https://komma.so';
 export const ORGANIZATION_ID = `${SITE_ORIGIN}/#organization`;
@@ -7,15 +7,20 @@ export const WEBSITE_ID = `${SITE_ORIGIN}/#website`;
 export const SOFTWARE_ID = `${SITE_ORIGIN}/#software`;
 export const ORGANIZATION_LOGO_URL = `${SITE_ORIGIN}/komma-logo.png`;
 export const SITE_OG_IMAGE_URL = `${SITE_ORIGIN}/og-banner.png`;
+export const SUPPORT_EMAIL = 'support@komma.so';
 
 export interface ImageObjectSchema {
 	'@type': 'ImageObject';
 	url: string;
+	width: number;
+	height: number;
 }
 
 export const ORGANIZATION_LOGO: ImageObjectSchema = {
 	'@type': 'ImageObject',
-	url: ORGANIZATION_LOGO_URL
+	url: ORGANIZATION_LOGO_URL,
+	width: 1015,
+	height: 1015
 };
 
 export const SOFTWARE_OPERATING_SYSTEM = PLATFORM_MANIFEST.operatingSystemSchema;
@@ -43,12 +48,22 @@ export interface SchemaIdRef {
 	'@id': string;
 }
 
+export interface ContactPointSchema {
+	'@type': 'ContactPoint';
+	contactType: string;
+	email: string;
+	url: string;
+	availableLanguage: string;
+}
+
 export interface OrganizationSchema {
 	'@type': 'Organization';
 	'@id': string;
 	name: string;
 	url: string;
+	email: string;
 	logo: ImageObjectSchema;
+	contactPoint: ContactPointSchema;
 	sameAs: string[];
 }
 
@@ -63,6 +78,7 @@ export interface WebSiteSchema {
 
 export interface OfferSchema {
 	'@type': 'Offer';
+	name?: string;
 	price: string;
 	priceCurrency: string;
 	availability: string;
@@ -78,10 +94,15 @@ export interface SoftwareApplicationSchema {
 	operatingSystem: string;
 	url: string;
 	downloadUrl: string;
+	image: string;
+	screenshot: string;
 	description: string;
 	publisher: SchemaIdRef;
+	softwareRequirements: string;
+	memoryRequirements: string;
+	storageRequirements: string;
 	featureList: string[];
-	offers: OfferSchema;
+	offers: OfferSchema[];
 	softwareVersion: string;
 }
 
@@ -130,11 +151,18 @@ export interface FaqPageSchema {
 	}>;
 }
 
+export interface AudienceSchema {
+	'@type': 'Audience';
+	audienceType: string;
+}
+
 export interface WebPageOptions {
 	name: string;
 	description: string;
 	pathname: string;
 	about?: SchemaIdRef | Record<string, unknown>;
+	dateModified?: string;
+	audience?: AudienceSchema;
 }
 
 export interface WebPageSchema {
@@ -145,6 +173,8 @@ export interface WebPageSchema {
 	description: string;
 	isPartOf: SchemaIdRef;
 	about?: SchemaIdRef | Record<string, unknown>;
+	dateModified?: string;
+	audience?: AudienceSchema;
 }
 
 export interface CollectionPageOptions {
@@ -186,13 +216,7 @@ export interface ContactPageSchema {
 		'@id': string;
 		name: string;
 		url: string;
-		contactPoint: {
-			'@type': 'ContactPoint';
-			contactType: string;
-			email: string;
-			url: string;
-			availableLanguage: string;
-		};
+		contactPoint: ContactPointSchema;
 	};
 }
 
@@ -241,7 +265,15 @@ export function buildOrganization(): OrganizationSchema {
 		'@id': ORGANIZATION_ID,
 		name: 'Komma',
 		url: SITE_ORIGIN,
+		email: SUPPORT_EMAIL,
 		logo: { ...ORGANIZATION_LOGO },
+		contactPoint: {
+			'@type': 'ContactPoint',
+			contactType: 'customer support',
+			email: SUPPORT_EMAIL,
+			url: `${SITE_ORIGIN}/support`,
+			availableLanguage: 'English'
+		},
 		sameAs: ['https://x.com/komma_so', 'https://discord.gg/4KpVJ7TFXc']
 	};
 }
@@ -272,13 +304,25 @@ export function buildSiteGraph(): JsonLdGraph {
 export function buildSoftwareApplication(
 	options: SoftwareApplicationOptions = {}
 ): SoftwareApplicationSchema {
-	const offer: OfferSchema = {
+	const paidOffer: OfferSchema = {
 		'@type': 'Offer',
+		name: 'Komma One-Time License',
 		price: '39',
 		priceCurrency: 'USD',
 		availability: 'https://schema.org/InStock',
 		url: `${SITE_ORIGIN}/pricing`,
+		description: KOMMA_SPECS.priceDetail,
 		...options.offers
+	};
+
+	const freeTrialOffer: OfferSchema = {
+		'@type': 'Offer',
+		name: 'Komma 7-Day Free Trial',
+		price: '0',
+		priceCurrency: 'USD',
+		availability: 'https://schema.org/InStock',
+		url: `${SITE_ORIGIN}/download`,
+		description: KOMMA_SPECS.trial
 	};
 
 	return {
@@ -289,12 +333,17 @@ export function buildSoftwareApplication(
 		operatingSystem: options.operatingSystem ?? SOFTWARE_OPERATING_SYSTEM,
 		url: SITE_ORIGIN,
 		downloadUrl: `${SITE_ORIGIN}/download`,
+		image: SITE_OG_IMAGE_URL,
+		screenshot: SITE_OG_IMAGE_URL,
 		description:
 			options.description ??
 			`Offline dictation and local AI meeting notes for ${PLATFORM_MANIFEST.summary}. Dictate into any app, separate speakers locally, and synthesize rough notes with verbatim citations with 0 KB uploaded to the cloud.`,
 		publisher: { '@id': ORGANIZATION_ID },
+		softwareRequirements: PLATFORM_MANIFEST.platforms,
+		memoryRequirements: PLATFORM_MANIFEST.windows.memory,
+		storageRequirements: `${PLATFORM_MANIFEST.windows.storage} disk space`,
 		featureList: [...SOFTWARE_FEATURE_LIST],
-		offers: offer,
+		offers: [paidOffer, freeTrialOffer],
 		softwareVersion: options.softwareVersion ?? RELEASE_VERSION
 	};
 }
@@ -353,6 +402,14 @@ export function buildWebPage(options: WebPageOptions): WebPageSchema {
 		schema.about = options.about;
 	}
 
+	if (options.dateModified) {
+		schema.dateModified = options.dateModified;
+	}
+
+	if (options.audience) {
+		schema.audience = options.audience;
+	}
+
 	return schema;
 }
 
@@ -395,7 +452,7 @@ export function buildContactPage(options: ContactPageOptions): ContactPageSchema
 			contactPoint: {
 				'@type': 'ContactPoint',
 				contactType: options.contactType ?? 'customer support',
-				email: options.email ?? 'support@komma.so',
+				email: options.email ?? SUPPORT_EMAIL,
 				url,
 				availableLanguage: 'English'
 			}

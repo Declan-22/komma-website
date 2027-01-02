@@ -40,7 +40,7 @@ function getLatestIsoDate(values: string[]): string | undefined {
 export interface BuildSitemapXmlInput {
 	posts: Pick<BlogPostSummary, 'slug' | 'updatedAt'>[];
 	comparisons: Pick<ComparisonPage, 'slug' | 'verifiedAt'>[];
-	useCases: Pick<UseCasePage, 'slug'>[];
+	useCases: Pick<UseCasePage, 'slug' | 'verifiedAt'>[];
 	modelsModifiedAt?: string;
 }
 
@@ -52,6 +52,7 @@ export function buildSitemapXml({
 }: BuildSitemapXmlInput): string {
 	const latestBlogDate = getLatestIsoDate(posts.map((post) => post.updatedAt));
 	const latestComparisonDate = getLatestIsoDate(comparisons.map((comparison) => comparison.verifiedAt));
+	const latestUseCaseDate = getLatestIsoDate(useCases.map((useCase) => useCase.verifiedAt));
 
 	const entries: SitemapEntry[] = [
 		{ path: '/', changefreq: 'weekly', priority: '1.0' },
@@ -91,11 +92,17 @@ export function buildSitemapXml({
 			priority: '0.8',
 			lastmod: toIsoDate(comparison.verifiedAt)
 		})),
-		{ path: '/use-cases', changefreq: 'monthly', priority: '0.8' },
+		{
+			path: '/use-cases',
+			changefreq: 'monthly',
+			priority: '0.8',
+			lastmod: latestUseCaseDate
+		},
 		...useCases.map<SitemapEntry>((useCase) => ({
 			path: `/use-cases/${useCase.slug}`,
 			changefreq: 'monthly',
-			priority: '0.8'
+			priority: '0.8',
+			lastmod: toIsoDate(useCase.verifiedAt)
 		}))
 	];
 

@@ -10,6 +10,7 @@
 	"scripts": {
 		"dev": "vite dev",
 		"og:generate": "node scripts/generate-og-images.mjs",
+		"indexnow:submit": "node scripts/submit-indexnow.mjs",
 		"build": "vite build",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",
