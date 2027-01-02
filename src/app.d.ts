@@ -53,6 +53,7 @@ declare global {
 				DOWNLOAD_RATE_LIMITER?: CloudflareRateLimiter;
 				CHECKOUT_RATE_LIMITER?: CloudflareRateLimiter;
 				SUCCESS_RATE_LIMITER?: CloudflareRateLimiter;
+				STATS_RATE_LIMITER?: CloudflareRateLimiter;
 				DOWNLOAD_ANALYTICS?: CloudflareAnalyticsEngineDataset;
 				STATS_SECRET?: string;
 				CF_ACCOUNT_ID?: string;

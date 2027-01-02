@@ -5,7 +5,8 @@ export interface RateLimitPolicy {
 		| 'TRIAL_RATE_LIMITER'
 		| 'DOWNLOAD_RATE_LIMITER'
 		| 'CHECKOUT_RATE_LIMITER'
-		| 'SUCCESS_RATE_LIMITER';
+		| 'SUCCESS_RATE_LIMITER'
+		| 'STATS_RATE_LIMITER';
 	bucket: string;
 	limit: number;
 	periodSecs: number;
@@ -34,6 +35,12 @@ export const RATE_LIMIT_POLICIES = {
 		binding: 'SUCCESS_RATE_LIMITER',
 		bucket: 'success',
 		limit: 20,
+		periodSecs: 60
+	},
+	stats: {
+		binding: 'STATS_RATE_LIMITER',
+		bucket: 'stats',
+		limit: 10,
 		periodSecs: 60
 	}
 } as const satisfies Record<string, RateLimitPolicy>;

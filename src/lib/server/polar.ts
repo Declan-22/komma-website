@@ -160,6 +160,7 @@ export async function getRateLimiter(
 		| 'DOWNLOAD_RATE_LIMITER'
 		| 'CHECKOUT_RATE_LIMITER'
 		| 'SUCCESS_RATE_LIMITER'
+		| 'STATS_RATE_LIMITER'
 ): Promise<RateLimiterLike | undefined> {
 	if (platform?.env?.[key]) {
 		return platform.env[key];
