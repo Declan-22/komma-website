@@ -21,7 +21,12 @@
 			name: useCase.metaTitle,
 			description: useCase.metaDescription,
 			pathname: `/use-cases/${useCase.slug}`,
-			pageType: 'WebPage'
+			pageType: 'WebPage',
+			dateModified: useCase.verifiedAt,
+			audience: {
+				'@type': 'Audience',
+				audienceType: useCase.role
+			}
 		})
 	);
 

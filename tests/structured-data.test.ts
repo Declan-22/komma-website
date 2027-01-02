@@ -8,7 +8,7 @@ import {
 	HOME_FAQ_PRIVACY_SECURITY_SUFFIX,
 	getHomeFaqStructuredDataEntries
 } from '../src/lib/data/faq.ts';
-import { PLATFORM_MANIFEST, RELEASE_VERSION } from '../src/lib/data/kommaSpecs.ts';
+import { KOMMA_SPECS, PLATFORM_MANIFEST, RELEASE_VERSION } from '../src/lib/data/kommaSpecs.ts';
 import {
 	MODELS_ARTICLE_MODIFIED_AT,
 	MODELS_ARTICLE_PUBLISHED_AT,
@@ -26,6 +26,7 @@ import {
 	SOFTWARE_FEATURE_LIST,
 	SOFTWARE_ID,
 	SOFTWARE_OPERATING_SYSTEM,
+	SUPPORT_EMAIL,
 	WEBSITE_ID,
 	buildBreadcrumbList,
 	buildCollectionPage,
@@ -49,6 +50,17 @@ test('static/komma-logo.png exists and matches src/lib/assets/komma-logo.png', (
 	const assetLogo = new URL('../src/lib/assets/komma-logo.png', import.meta.url);
 	assert.equal(existsSync(staticLogo), true);
 	assert.deepEqual(readFileSync(staticLogo), readFileSync(assetLogo));
+});
+
+test('static/favicon.ico exists with valid multi-size ICO header', () => {
+	const faviconPath = new URL('../static/favicon.ico', import.meta.url);
+	assert.equal(existsSync(faviconPath), true, 'Expected static/favicon.ico to exist');
+	const bytes = readFileSync(faviconPath);
+	assert.ok(bytes.length > 100, 'Expected non-empty favicon.ico');
+	// ICO header: 00 00 (reserved), 01 00 (ICO type), count >= 2
+	assert.equal(bytes.readUInt16LE(0), 0);
+	assert.equal(bytes.readUInt16LE(2), 1);
+	assert.ok(bytes.readUInt16LE(4) >= 2, 'Expected multi-size ICO with at least 2 images');
 });
 
 test('serializeJsonLd escapes < characters as \\u003c to prevent script tag breakout', () => {
@@ -82,12 +94,22 @@ test('buildSiteGraph links Organization, WebSite, and SoftwareApplication with @
 	const org = buildOrganization();
 	assert.equal(org['@type'], 'Organization');
 	assert.equal(org['@id'], ORGANIZATION_ID);
+	assert.equal(org.email, SUPPORT_EMAIL);
 	assert.deepEqual(org.logo, ORGANIZATION_LOGO);
 	assert.deepEqual(org.logo, {
 		'@type': 'ImageObject',
-		url: ORGANIZATION_LOGO_URL
+		url: ORGANIZATION_LOGO_URL,
+		width: 1015,
+		height: 1015
 	});
 	assert.equal(org.logo.url, 'https://komma.so/komma-logo.png');
+	assert.deepEqual(org.contactPoint, {
+		'@type': 'ContactPoint',
+		contactType: 'customer support',
+		email: SUPPORT_EMAIL,
+		url: `${SITE_ORIGIN}/support`,
+		availableLanguage: 'English'
+	});
 	assert.deepEqual(org.sameAs, ['https://x.com/komma_so', 'https://discord.gg/4KpVJ7TFXc']);
 
 	const website = buildWebSite();
@@ -107,19 +129,47 @@ test('buildSoftwareApplication uses consistent @id, operatingSystem, publisher, 
 	assert.equal(base.operatingSystem, SOFTWARE_OPERATING_SYSTEM);
 	assert.equal(base.operatingSystem, PLATFORM_MANIFEST.operatingSystemSchema);
 	assert.equal(base.operatingSystem, 'Windows 10, Windows 11, macOS 13+ (Apple Silicon), Linux');
+	assert.equal(base.image, SITE_OG_IMAGE_URL);
+	assert.equal(base.screenshot, SITE_OG_IMAGE_URL);
+	assert.equal(base.softwareRequirements, PLATFORM_MANIFEST.platforms);
+	assert.equal(base.memoryRequirements, PLATFORM_MANIFEST.windows.memory);
+	assert.equal(base.storageRequirements, `${PLATFORM_MANIFEST.windows.storage} disk space`);
 	assert.equal(base.description.includes('Linux'), true);
 	assert.deepEqual(base.publisher, { '@id': ORGANIZATION_ID });
 	assert.deepEqual(base.featureList, [...SOFTWARE_FEATURE_LIST]);
 	assert.ok(base.featureList.length > 0);
 	assert.equal(base.softwareVersion, RELEASE_VERSION);
+	assert.equal(Array.isArray(base.offers), true);
+	assert.equal(base.offers.length, 2);
+	assert.deepEqual(base.offers[0], {
+		'@type': 'Offer',
+		name: 'Komma One-Time License',
+		price: '39',
+		priceCurrency: 'USD',
+		availability: 'https://schema.org/InStock',
+		url: `${SITE_ORIGIN}/pricing`,
+		description: KOMMA_SPECS.priceDetail
+	});
+	assert.deepEqual(base.offers[1], {
+		'@type': 'Offer',
+		name: 'Komma 7-Day Free Trial',
+		price: '0',
+		priceCurrency: 'USD',
+		availability: 'https://schema.org/InStock',
+		url: `${SITE_ORIGIN}/download`,
+		description: KOMMA_SPECS.trial
+	});
 
 	const custom = buildSoftwareApplication({
 		softwareVersion: '0.2.0',
 		offers: { description: 'Custom offer description' }
 	});
 	assert.equal(custom.softwareVersion, '0.2.0');
-	assert.equal(custom.offers.price, '39');
-	assert.equal(custom.offers.description, 'Custom offer description');
+	assert.equal(custom.offers.length, 2);
+	assert.equal(custom.offers[0].price, '39');
+	assert.equal(custom.offers[0].description, 'Custom offer description');
+	assert.equal(custom.offers[1].price, '0');
+	assert.equal(custom.offers[1].url, `${SITE_ORIGIN}/download`);
 });
 
 test('buildItemList produces Schema.org ItemList with numberOfItems and normalized 1-based ListItem URLs', () => {
@@ -171,12 +221,22 @@ test('buildWebPage and buildCollectionPage link to #website with normalized URLs
 	const webPage = buildWebPage({
 		name: 'Privacy Policy | Komma',
 		description: 'Privacy overview',
-		pathname: '/privacy/'
+		pathname: '/privacy/',
+		dateModified: '2026-12-31',
+		audience: {
+			'@type': 'Audience',
+			audienceType: 'Lawyers & Legal Teams'
+		}
 	});
 	assert.equal(webPage['@type'], 'WebPage');
 	assert.equal(webPage['@id'], 'https://komma.so/privacy#webpage');
 	assert.equal(webPage.url, 'https://komma.so/privacy');
 	assert.deepEqual(webPage.isPartOf, { '@id': WEBSITE_ID });
+	assert.equal(webPage.dateModified, '2026-12-31');
+	assert.deepEqual(webPage.audience, {
+		'@type': 'Audience',
+		audienceType: 'Lawyers & Legal Teams'
+	});
 
 	const collectionPage = buildCollectionPage({
 		name: 'Blog | Komma',
@@ -290,7 +350,12 @@ test('buildPageStructuredData links WebPage and CollectionPage nodes to WEBSITE_
 				name: 'Komma vs Otter.ai',
 				description: 'Local alternative to Otter.ai.',
 				pathname: '/vs/otter',
-				pageType: 'WebPage'
+				pageType: 'WebPage',
+				dateModified: '2026-12-30',
+				audience: {
+					'@type': 'Audience',
+					audienceType: 'Lawyers & Legal Teams'
+				}
 			}
 		)
 	);
@@ -301,6 +366,11 @@ test('buildPageStructuredData links WebPage and CollectionPage nodes to WEBSITE_
 	assert.equal(webPageGraph['@graph'][0]['@id'], 'https://komma.so/vs/otter#webpage');
 	assert.deepEqual(webPageGraph['@graph'][0].isPartOf, { '@id': WEBSITE_ID });
 	assert.deepEqual(webPageGraph['@graph'][0].about, { '@id': SOFTWARE_ID });
+	assert.equal(webPageGraph['@graph'][0].dateModified, '2026-12-30');
+	assert.deepEqual(webPageGraph['@graph'][0].audience, {
+		'@type': 'Audience',
+		audienceType: 'Lawyers & Legal Teams'
+	});
 });
 
 test('buildBlogPostStructuredData and buildBlogIndexStructuredData avoid #organization author collisions and emit BlogPosting metadata', () => {
@@ -344,6 +414,10 @@ test('buildBlogPostStructuredData and buildBlogIndexStructuredData avoid #organi
 	assert.deepEqual(blogPosting.publisher, { '@id': ORGANIZATION_ID });
 	assert.deepEqual(blogPosting.isPartOf, { '@id': WEBSITE_ID });
 	assert.deepEqual(blogPosting.about, { '@id': SOFTWARE_ID });
+	assert.deepEqual(blogPosting.mainEntityOfPage, {
+		'@type': 'WebPage',
+		'@id': `https://komma.so/blog/${editorialPost.slug}#webpage`
+	});
 	assert.equal(blogPosting.wordCount, 1120);
 
 	const kommaPostGraph = JSON.parse(buildBlogPostStructuredData(kommaAuthoredPost, breadcrumbs));
@@ -383,7 +457,7 @@ test('buildModelsStructuredData emits complete TechArticle Rich Results fields a
 	assert.equal(article.dateModified, MODELS_ARTICLE_MODIFIED_AT);
 	assert.deepEqual(article.mainEntityOfPage, {
 		'@type': 'WebPage',
-		'@id': 'https://komma.so/models'
+		'@id': 'https://komma.so/models#webpage'
 	});
 	assert.deepEqual(article.about, { '@id': SOFTWARE_ID });
 });
@@ -621,11 +695,13 @@ test('merged site + route JSON-LD graphs have zero unresolved # @id refs, zero n
 					name: item.metaTitle,
 					description: item.metaDescription,
 					pathname: `/vs/${item.slug}`,
-					pageType: 'WebPage'
+					pageType: 'WebPage',
+					dateModified: item.verifiedAt
 				}
 			)
 		)['@graph'];
 		assertMergedGraphIntegrity(`/vs/${item.slug}`, detailGraph);
+		assert.equal(detailGraph[0].dateModified, item.verifiedAt);
 	}
 
 	// /use-cases hub and detail routes
@@ -668,11 +744,21 @@ test('merged site + route JSON-LD graphs have zero unresolved # @id refs, zero n
 					name: item.metaTitle,
 					description: item.metaDescription,
 					pathname: `/use-cases/${item.slug}`,
-					pageType: 'WebPage'
+					pageType: 'WebPage',
+					dateModified: item.verifiedAt,
+					audience: {
+						'@type': 'Audience',
+						audienceType: item.role
+					}
 				}
 			)
 		)['@graph'];
 		assertMergedGraphIntegrity(`/use-cases/${item.slug}`, detailGraph);
+		assert.equal(detailGraph[0].dateModified, item.verifiedAt);
+		assert.deepEqual(detailGraph[0].audience, {
+			'@type': 'Audience',
+			audienceType: item.role
+		});
 	}
 
 	// /blog index route with all real published posts
