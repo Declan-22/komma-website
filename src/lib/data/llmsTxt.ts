@@ -105,6 +105,8 @@ export function buildLlmsTxtMarkdown(inputs: LlmsContentInputs = {}): string {
 		'',
 		'## Comparisons',
 		'',
+		`Per-page Markdown alternate: append \`.md\` to any comparison URL (e.g. \`${SITE_ORIGIN}/vs/{slug}.md\`) or send \`Accept: text/markdown\`.`,
+		'',
 		`- [All Comparisons](${SITE_ORIGIN}/vs): Side-by-side comparisons against cloud dictation tools and bot-based meeting recorders.`
 	];
 
@@ -119,6 +121,8 @@ export function buildLlmsTxtMarkdown(inputs: LlmsContentInputs = {}): string {
 		'',
 		'## Use Cases',
 		'',
+		`Per-page Markdown alternate: append \`.md\` to any use-case URL (e.g. \`${SITE_ORIGIN}/use-cases/{slug}.md\`) or send \`Accept: text/markdown\`.`,
+		'',
 		`- [All Use Cases](${SITE_ORIGIN}/use-cases): Role-based workflows for private offline voice typing and bot-free local AI meeting notes.`
 	);
 
@@ -132,6 +136,8 @@ export function buildLlmsTxtMarkdown(inputs: LlmsContentInputs = {}): string {
 	lines.push(
 		'',
 		'## Blog',
+		'',
+		`Per-page Markdown alternate: append \`.md\` to any blog post URL (e.g. \`${SITE_ORIGIN}/blog/{slug}.md\`) or send \`Accept: text/markdown\`.`,
 		'',
 		`- [Komma Blog](${SITE_ORIGIN}/blog): Engineering essays, local model evaluations, and architecture notes from the Komma team ([RSS Feed](${SITE_ORIGIN}/rss.xml)).`
 	);

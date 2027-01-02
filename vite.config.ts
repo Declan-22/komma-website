@@ -1,6 +1,7 @@
 import { enhancedImages } from '@sveltejs/enhanced-img';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig, loadEnv } from 'vite';
+import { wrapCloudflareAdapter } from './src/lib/server/cloudflareWorkerPatch.ts';
 
 export default defineConfig(async ({ mode }) => {
 	const env = loadEnv(mode, process.cwd(), '');
@@ -11,9 +12,9 @@ export default defineConfig(async ({ mode }) => {
 	}
 
 	const useCloudflare = Boolean(process.env.WORKERS_CI || process.env.CF_PAGES || process.env.CI);
-	const { default: adapter } = useCloudflare
-		? await import('@sveltejs/adapter-cloudflare')
-		: await import('@sveltejs/adapter-auto');
+	const resolvedAdapter = useCloudflare
+		? wrapCloudflareAdapter((await import('@sveltejs/adapter-cloudflare')).default())
+		: (await import('@sveltejs/adapter-auto')).default();
 
 	return {
 		plugins: [
@@ -24,7 +25,7 @@ export default defineConfig(async ({ mode }) => {
 					runes: ({ filename }) =>
 						filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 				},
-				adapter: adapter()
+				adapter: resolvedAdapter
 			})
 		]
 	};

@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import { Marked, type Tokens } from 'marked';
 import { parse as parseYaml } from 'yaml';
 import {
@@ -6,7 +7,7 @@ import {
 	type BlogPost,
 	type BlogPostSummary,
 	type BlogTocItem
-} from '../data/blogFormat.js';
+} from '../data/blogFormat.ts';
 
 export type { BlogFrontmatter, BlogPost, BlogPostSummary, BlogTocItem };
 
@@ -15,11 +16,29 @@ const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/og-banner.png`;
 const WORDS_PER_MINUTE = 220;
 const FRONTMATTER_REGEX = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/;
 
-const rawMarkdownFiles = import.meta.glob<string>('../../content/blog/*.md', {
-	query: '?raw',
-	import: 'default',
-	eager: true
-});
+function loadRawMarkdownFiles(): Record<string, string> {
+	try {
+		return import.meta.glob<string>('../../content/blog/*.md', {
+			query: '?raw',
+			import: 'default',
+			eager: true
+		});
+	} catch {
+		// Fallback for Node test runner where Vite's import.meta.glob transform does not run.
+		const blogDir = new URL('../../content/blog/', import.meta.url);
+		return Object.fromEntries(
+			readdirSync(blogDir)
+				.filter((file) => file.endsWith('.md'))
+				.sort()
+				.map((file) => [
+					`../../content/blog/${file}`,
+					readFileSync(new URL(file, blogDir), 'utf8')
+				])
+		);
+	}
+}
+
+const rawMarkdownFiles = loadRawMarkdownFiles();
 
 function normalizeDateString(value: unknown, fieldName: string, filePath: string): string {
 	let raw: string;

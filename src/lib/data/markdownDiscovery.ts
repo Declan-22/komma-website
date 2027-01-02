@@ -8,7 +8,7 @@ export const CONTENT_MARKDOWN_ROUTE_IDS = new Set([
 ]);
 
 export interface NegotiatedContentMatch {
-	kind: 'vs' | 'use-cases';
+	kind: 'blog' | 'vs' | 'use-cases';
 	slug: string;
 	canonicalPath: string;
 }
@@ -69,7 +69,7 @@ export function buildPageMarkdownHeaders(
 
 export function parseNegotiatedContentPath(pathname: string): NegotiatedContentMatch | null {
 	const normalized = normalizePathname(pathname);
-	const match = normalized.match(/^\/(vs|use-cases)\/([^/]+)$/);
+	const match = normalized.match(/^\/(blog|vs|use-cases)\/([^/]+)$/);
 	if (!match) {
 		return null;
 	}
@@ -80,7 +80,7 @@ export function parseNegotiatedContentPath(pathname: string): NegotiatedContentM
 	}
 
 	return {
-		kind: kind as 'vs' | 'use-cases',
+		kind: kind as 'blog' | 'vs' | 'use-cases',
 		slug,
 		canonicalPath: `/${kind}/${slug}`
 	};
