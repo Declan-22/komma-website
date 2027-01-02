@@ -221,11 +221,29 @@ test('all published /blog/[slug] posts satisfy SERP title and description bounds
 	const posts = loadBlogFrontmatters().filter((post) => !post.draft);
 	assert.ok(posts.length >= 9, `Expected at least 9 published blog posts, got ${posts.length}`);
 
+	const flagshipSlugs = [
+		'bot-free-meeting-capture-wasapi-core-audio',
+		'rust-gpui-30mb-idle-memory-architecture',
+		'record-zoom-teams-meet-without-bot',
+		'how-speaker-diarization-works-locally'
+	];
+
 	for (const post of posts) {
 		const route = `/blog/${post.slug}`;
 		const renderedTitle = `${post.metaTitle ?? post.title} | Komma`;
 		assertTitleBounds(route, renderedTitle);
 		assertDescriptionBounds(route, post.description);
+
+		if (flagshipSlugs.includes(post.slug)) {
+			assert.ok(
+				post.metaTitle && post.metaTitle.trim().length > 0,
+				`Flagship post ${route} must define custom metaTitle frontmatter`
+			);
+			assert.ok(
+				renderedTitle.length >= 45 && renderedTitle.length <= 60,
+				`Flagship post ${route} rendered title (${renderedTitle.length} chars) must be 45-60 chars: ${JSON.stringify(renderedTitle)}`
+			);
+		}
 	}
 });
 

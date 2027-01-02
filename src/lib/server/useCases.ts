@@ -506,7 +506,7 @@ export const USE_CASES: UseCasePage[] = [
 					'Yes. Polar automatically emails a full tax invoice and receipt immediately after purchasing the $39 one-time license.'
 			}
 		],
-		relatedUseCases: ['journalists', 'therapists', 'writers'],
+		relatedUseCases: ['journalists', 'therapists', 'writers', 'multilingual'],
 		relatedComparisons: ['otter-ai', 'tactiq', 'granola']
 	},
 	{
@@ -694,7 +694,7 @@ export const USE_CASES: UseCasePage[] = [
 				answer: `No. Komma is a $39 one-time purchase covering up to 2 personal computers across ${PLATFORM_MANIFEST.summary}, with a 7-day free trial.`
 			}
 		],
-		relatedUseCases: ['engineers', 'financial-advisors', 'lawyers'],
+		relatedUseCases: ['engineers', 'financial-advisors', 'lawyers', 'sales'],
 		relatedComparisons: ['granola', 'read-ai', 'tldv']
 	},
 	{
@@ -1078,7 +1078,7 @@ export const USE_CASES: UseCasePage[] = [
 					'Yes. Once your local models are downloaded, Komma records, transcribes, diarizes, and enhances notes 100% offline.'
 			}
 		],
-		relatedUseCases: ['researchers', 'writers', 'accessibility-rsi'],
+		relatedUseCases: ['researchers', 'writers', 'accessibility-rsi', 'multilingual'],
 		relatedComparisons: ['otter-ai', 'voiceink', 'spokenly']
 	},
 	{
@@ -1173,7 +1173,7 @@ export const USE_CASES: UseCasePage[] = [
 					'Yes. Polar emails a full receipt and tax invoice immediately for your $39 one-time license covering up to 2 personal computers.'
 			}
 		],
-		relatedUseCases: ['founders', 'lawyers', 'product-managers'],
+		relatedUseCases: ['founders', 'lawyers', 'product-managers', 'sales'],
 		relatedComparisons: ['jamie', 'krisp', 'granola']
 	},
 	{

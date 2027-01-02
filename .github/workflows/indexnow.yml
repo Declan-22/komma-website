@@ -1,0 +1,87 @@
+name: IndexNow Sitemap Submission
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/content/blog/**'
+      - 'src/lib/server/comparisons.ts'
+      - 'src/lib/server/useCases.ts'
+      - 'src/lib/server/sitemap.ts'
+      - 'src/lib/data/seo.ts'
+      - 'src/lib/data/kommaSpecs.ts'
+      - 'static/*.txt'
+      - 'scripts/submit-indexnow.mjs'
+      - '.github/workflows/indexnow.yml'
+  pull_request:
+    paths:
+      - 'src/content/blog/**'
+      - 'src/lib/server/comparisons.ts'
+      - 'src/lib/server/useCases.ts'
+      - 'src/lib/server/sitemap.ts'
+      - 'src/lib/data/seo.ts'
+      - 'src/lib/data/kommaSpecs.ts'
+      - 'static/*.txt'
+      - 'scripts/submit-indexnow.mjs'
+      - '.github/workflows/indexnow.yml'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Validate IndexNow payload without submitting to api.indexnow.org'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Resolve IndexNow verification key
+        id: indexnow_key
+        env:
+          SECRET_INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+        run: |
+          KEY="${SECRET_INDEXNOW_KEY}"
+          if [ -z "${KEY}" ]; then
+            KEY_FILE="$(find static -maxdepth 1 -type f -name '*.txt' ! -name 'robots.txt' | head -n 1)"
+            if [ -n "${KEY_FILE}" ]; then
+              KEY="$(basename "${KEY_FILE}" .txt)"
+            fi
+          fi
+          if [ -z "${KEY}" ]; then
+            echo "Could not resolve INDEXNOW_KEY from secrets or static/*.txt" >&2
+            exit 1
+          fi
+          echo "INDEXNOW_KEY=${KEY}" >> "$GITHUB_ENV"
+
+      - name: Dry-run IndexNow payload verification (PR / manual dry-run)
+        if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.dry_run)
+        env:
+          SITE_ORIGIN: https://komma.so
+        run: node scripts/submit-indexnow.mjs --dry-run
+
+      - name: Submit sitemap URLs to IndexNow (main deploy / manual dispatch)
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)
+        env:
+          SITE_ORIGIN: https://komma.so
+        run: npm run indexnow:submit

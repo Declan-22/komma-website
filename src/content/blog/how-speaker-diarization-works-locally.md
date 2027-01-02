@@ -1,5 +1,6 @@
 ---
 title: "How Local Speaker Diarization Works"
+metaTitle: "Local Speaker Diarization: PyAnnote & WeSpeaker"
 slug: "how-speaker-diarization-works-locally"
 description: "Learn how local speaker diarization turns raw meeting audio into speaker-labeled transcripts with PyAnnote and WeSpeaker entirely on your device."
 publishedAt: "2026-12-30"
@@ -59,4 +60,4 @@ Even with strong neural embeddings, audio quality shapes diarization accuracy:
 
 Voice embeddings are biometric data. When diarization runs in the cloud—as in tools compared in [Komma vs Otter.ai](/vs/otter-ai) or [Komma vs Fathom](/vs/fathom)—your team's and clients' voice signatures live on someone else's servers. Running PyAnnote + WeSpeaker locally ensures every voiceprint stays on your own computer, where [academic & UX researchers](/use-cases/researchers), [journalists](/use-cases/journalists), and [therapists](/use-cases/therapists) can rename or delete it at any time.
 
-You can see the exact diarization and transcription models Komma ships on our [Models page](/models), read how Komma keeps its entire native runtime near 30 MB at idle in [Built in Rust and GPUI](/blog/rust-gpui-30mb-idle-memory-architecture), or [download Komma](/download) to try local speaker diarization on your own meetings with a 7-day free trial.
+You can see the exact diarization and transcription models Komma ships on our [Models page](/models), read how Komma keeps its entire native runtime near 30 MB at idle in [Built in Rust and GPUI](/blog/rust-gpui-30mb-idle-memory-architecture), review our [$39 one-time pricing](/pricing), or [download Komma](/download) to try local speaker diarization on your own meetings with a 7-day free trial.

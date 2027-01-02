@@ -59,4 +59,4 @@ Dedicated dictation utilities like [Spokenly](/vs/spokenly), [VoiceInk](/vs/voic
 
 ## Try offline voice typing on your own hardware
 
-Every laptop's microphone, GPU, and workflow is different. You can inspect our verified model sizes on [Models](/models), review the full license details on [Pricing](/pricing), explore [multilingual](/use-cases/multilingual) and [accessibility](/use-cases/accessibility-rsi) setups, or [download Komma](/download) for Windows, macOS, and Linux with a 7-day free trial—no account and no credit card required.
+Every laptop's microphone, GPU, and workflow is different. Read our [offline speech-to-text guide for Windows, macOS, and Linux](/blog/offline-speech-to-text-windows-mac-guide) or our [Linux PipeWire and ALSA offline dictation guide](/blog/linux-pipewire-offline-dictation-guide), inspect our verified model sizes on [Models](/models), review the full license details on [Pricing](/pricing), explore [multilingual](/use-cases/multilingual) and [accessibility](/use-cases/accessibility-rsi) setups, or [download Komma](/download) for Windows, macOS, and Linux with a 7-day free trial—no account and no credit card required.
