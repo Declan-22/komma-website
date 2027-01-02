@@ -221,13 +221,25 @@
 							class="btn-label-stack"
 							style={labelWidth !== null ? `width: ${labelWidth}px;` : undefined}
 						>
-							<span bind:this={macLabelEl} class={['btn-label-layer', { visible: activeOs === 'macos' }]}>
+							<span
+								bind:this={macLabelEl}
+								class={['btn-label-layer', { visible: activeOs === 'macos' }]}
+								aria-hidden={activeOs !== 'macos'}
+							>
 								Download for Apple Silicon
 							</span>
-							<span bind:this={winLabelEl} class={['btn-label-layer', { visible: activeOs === 'windows' }]}>
+							<span
+								bind:this={winLabelEl}
+								class={['btn-label-layer', { visible: activeOs === 'windows' }]}
+								aria-hidden={activeOs !== 'windows'}
+							>
 								Download for x64
 							</span>
-							<span bind:this={linuxLabelEl} class={['btn-label-layer', { visible: activeOs === 'linux' }]}>
+							<span
+								bind:this={linuxLabelEl}
+								class={['btn-label-layer', { visible: activeOs === 'linux' }]}
+								aria-hidden={activeOs !== 'linux'}
+							>
 								Download for Linux (x64)
 							</span>
 						</span>
