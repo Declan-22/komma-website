@@ -19,6 +19,7 @@
 	import Topbar from '#lib/components/Topbar.svelte';
 	import Footer from '#lib/components/Footer.svelte';
 	import { getPageMarkdownAlternateUrl } from '#lib/data/markdownDiscovery.ts';
+	import { getCorePageOgCard } from '#lib/data/ogPages.js';
 	import {
 		buildSiteGraph,
 		normalizeSiteUrl,
@@ -131,6 +132,13 @@
 	let hasCustomOgImage = $derived(
 		Boolean(page.route.id && ROUTES_WITH_CUSTOM_OG_IMAGE.has(page.route.id)) && !page.error
 	);
+	let corePageOgCard = $derived(getCorePageOgCard(page.url.pathname));
+	let defaultOgImage = $derived(corePageOgCard?.imageUrl ?? 'https://komma.so/og-banner.png');
+	let defaultOgImageWidth = $derived(corePageOgCard ? '1200' : '1600');
+	let defaultOgImageHeight = $derived(corePageOgCard ? '630' : '840');
+	let defaultOgImageAlt = $derived(
+		corePageOgCard?.alt ?? 'Komma: Offline voice typing and local AI meeting notes'
+	);
 	let pageMarkdownUrl = $derived(
 		emitIndexableHeadMetadata
 			? getPageMarkdownAlternateUrl(page.url.pathname, page.route.id)
@@ -181,14 +189,14 @@
 			<meta property="og:type" content="website" />
 		{/if}
 		{#if !hasCustomOgImage}
-			<meta property="og:image" content="https://komma.so/og-banner.png" />
-			<meta property="og:image:secure_url" content="https://komma.so/og-banner.png" />
+			<meta property="og:image" content={defaultOgImage} />
+			<meta property="og:image:secure_url" content={defaultOgImage} />
 			<meta property="og:image:type" content="image/png" />
-			<meta property="og:image:width" content="1600" />
-			<meta property="og:image:height" content="840" />
-			<meta property="og:image:alt" content="Komma: Offline voice typing and local AI meeting notes" />
-			<meta name="twitter:image" content="https://komma.so/og-banner.png" />
-			<meta name="twitter:image:alt" content="Komma: Offline voice typing and local AI meeting notes" />
+			<meta property="og:image:width" content={defaultOgImageWidth} />
+			<meta property="og:image:height" content={defaultOgImageHeight} />
+			<meta property="og:image:alt" content={defaultOgImageAlt} />
+			<meta name="twitter:image" content={defaultOgImage} />
+			<meta name="twitter:image:alt" content={defaultOgImageAlt} />
 		{/if}
 		<svelte:element this={'script'} type="application/ld+json">{siteStructuredData}</svelte:element>
 	{/if}

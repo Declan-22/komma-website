@@ -34,7 +34,7 @@
 	<meta property="og:image:alt" content={post.title} />
 	<meta property="article:published_time" content={post.publishedAt} />
 	<meta property="article:modified_time" content={post.updatedAt} />
-	<meta property="article:author" content={post.author} />
+	<meta property="article:author" content="https://komma.so/blog" />
 	{#each post.tags as tag (tag)}
 		<meta property="article:tag" content={tag} />
 	{/each}

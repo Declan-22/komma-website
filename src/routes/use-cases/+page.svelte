@@ -22,6 +22,7 @@
 			description: hubDescription,
 			pathname: '/use-cases',
 			pageType: 'CollectionPage',
+			primaryImageOfPage: 'https://komma.so/og/pages/use-cases.png',
 			mainEntity: buildItemList(
 				data.useCases.map((item) => ({
 					name: item.role,

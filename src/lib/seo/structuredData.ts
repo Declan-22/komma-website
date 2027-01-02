@@ -115,6 +115,7 @@ export interface SoftwareApplicationOptions {
 
 export interface BreadcrumbListSchema {
 	'@type': 'BreadcrumbList';
+	'@id'?: string;
 	itemListElement: Array<{
 		'@type': 'ListItem';
 		position: number;
@@ -141,6 +142,8 @@ export interface ItemListSchema {
 
 export interface FaqPageSchema {
 	'@type': 'FAQPage';
+	'@id'?: string;
+	isPartOf?: SchemaIdRef;
 	mainEntity: Array<{
 		'@type': 'Question';
 		name: string;
@@ -149,6 +152,35 @@ export interface FaqPageSchema {
 			text: string;
 		};
 	}>;
+}
+
+export interface HowToStepInput {
+	name: string;
+	text: string;
+}
+
+export interface HowToOptions {
+	name: string;
+	description?: string;
+	pathname: string;
+	steps: readonly HowToStepInput[];
+}
+
+export interface HowToStepSchema {
+	'@type': 'HowToStep';
+	position: number;
+	name: string;
+	text: string;
+}
+
+export interface HowToSchema {
+	'@type': 'HowTo';
+	'@id': string;
+	name: string;
+	description?: string;
+	isPartOf: SchemaIdRef;
+	tool: SchemaIdRef;
+	step: HowToStepSchema[];
 }
 
 export interface AudienceSchema {
@@ -163,6 +195,9 @@ export interface WebPageOptions {
 	about?: SchemaIdRef | Record<string, unknown>;
 	dateModified?: string;
 	audience?: AudienceSchema;
+	breadcrumb?: SchemaIdRef;
+	mentions?: Array<Record<string, unknown>>;
+	primaryImageOfPage?: ImageObjectSchema;
 }
 
 export interface WebPageSchema {
@@ -175,6 +210,9 @@ export interface WebPageSchema {
 	about?: SchemaIdRef | Record<string, unknown>;
 	dateModified?: string;
 	audience?: AudienceSchema;
+	breadcrumb?: SchemaIdRef;
+	mentions?: Array<Record<string, unknown>>;
+	primaryImageOfPage?: ImageObjectSchema;
 }
 
 export interface CollectionPageOptions {
@@ -183,6 +221,9 @@ export interface CollectionPageOptions {
 	pathname: string;
 	about?: SchemaIdRef | Record<string, unknown>;
 	mainEntity?: ItemListSchema | Record<string, unknown>;
+	breadcrumb?: SchemaIdRef;
+	mentions?: Array<Record<string, unknown>>;
+	primaryImageOfPage?: ImageObjectSchema;
 }
 
 export interface CollectionPageSchema {
@@ -194,6 +235,9 @@ export interface CollectionPageSchema {
 	isPartOf: SchemaIdRef;
 	about?: SchemaIdRef | Record<string, unknown>;
 	mainEntity?: ItemListSchema | Record<string, unknown>;
+	breadcrumb?: SchemaIdRef;
+	mentions?: Array<Record<string, unknown>>;
+	primaryImageOfPage?: ImageObjectSchema;
 }
 
 export interface ContactPageOptions {
@@ -202,6 +246,9 @@ export interface ContactPageOptions {
 	pathname: string;
 	email?: string;
 	contactType?: string;
+	breadcrumb?: SchemaIdRef;
+	mentions?: Array<Record<string, unknown>>;
+	primaryImageOfPage?: ImageObjectSchema;
 }
 
 export interface ContactPageSchema {
@@ -211,13 +258,10 @@ export interface ContactPageSchema {
 	name: string;
 	description: string;
 	isPartOf: SchemaIdRef;
-	mainEntity: {
-		'@type': 'Organization';
-		'@id': string;
-		name: string;
-		url: string;
-		contactPoint: ContactPointSchema;
-	};
+	mainEntity: SchemaIdRef;
+	breadcrumb?: SchemaIdRef;
+	mentions?: Array<Record<string, unknown>>;
+	primaryImageOfPage?: ImageObjectSchema;
 }
 
 export interface JsonLdGraph {
@@ -361,9 +405,23 @@ export function buildItemList(items: readonly ItemListEntry[]): ItemListSchema {
 	};
 }
 
-export function buildBreadcrumbList(items: BreadcrumbItem[]): BreadcrumbListSchema {
+export function buildOgImageObject(url: string): ImageObjectSchema {
+	const isGeneratedOgCard = url.includes('/og/');
 	return {
+		'@type': 'ImageObject',
+		url,
+		width: isGeneratedOgCard ? 1200 : 1600,
+		height: isGeneratedOgCard ? 630 : 840
+	};
+}
+
+export function buildBreadcrumbList(
+	items: BreadcrumbItem[],
+	pathname?: string
+): BreadcrumbListSchema {
+	const schema: BreadcrumbListSchema = {
 		'@type': 'BreadcrumbList',
+		...(pathname ? { '@id': `${normalizeSiteUrl(pathname)}#breadcrumb` } : {}),
 		itemListElement: items.map((item, index) => ({
 			'@type': 'ListItem',
 			position: index + 1,
@@ -371,11 +429,14 @@ export function buildBreadcrumbList(items: BreadcrumbItem[]): BreadcrumbListSche
 			item: normalizeSiteUrl(item.href)
 		}))
 	};
+	return schema;
 }
 
-export function buildFaqPage(items: readonly FaqEntry[]): FaqPageSchema {
+export function buildFaqPage(items: readonly FaqEntry[], pathname?: string): FaqPageSchema {
+	const url = pathname ? normalizeSiteUrl(pathname) : undefined;
 	return {
 		'@type': 'FAQPage',
+		...(url ? { '@id': `${url}#faq`, isPartOf: { '@id': `${url}#webpage` } } : {}),
 		mainEntity: items.map((item) => ({
 			'@type': 'Question',
 			name: item.question,
@@ -385,6 +446,29 @@ export function buildFaqPage(items: readonly FaqEntry[]): FaqPageSchema {
 			}
 		}))
 	};
+}
+
+export function buildHowTo(options: HowToOptions): HowToSchema {
+	const url = normalizeSiteUrl(options.pathname);
+	const schema: HowToSchema = {
+		'@type': 'HowTo',
+		'@id': `${url}#howto`,
+		name: options.name,
+		isPartOf: { '@id': `${url}#webpage` },
+		tool: { '@id': SOFTWARE_ID },
+		step: options.steps.map((item, index) => ({
+			'@type': 'HowToStep',
+			position: index + 1,
+			name: item.name,
+			text: item.text
+		}))
+	};
+
+	if (options.description) {
+		schema.description = options.description;
+	}
+
+	return schema;
 }
 
 export function buildWebPage(options: WebPageOptions): WebPageSchema {
@@ -410,6 +494,18 @@ export function buildWebPage(options: WebPageOptions): WebPageSchema {
 		schema.audience = options.audience;
 	}
 
+	if (options.breadcrumb) {
+		schema.breadcrumb = options.breadcrumb;
+	}
+
+	if (options.mentions && options.mentions.length > 0) {
+		schema.mentions = options.mentions;
+	}
+
+	if (options.primaryImageOfPage) {
+		schema.primaryImageOfPage = options.primaryImageOfPage;
+	}
+
 	return schema;
 }
 
@@ -432,32 +528,46 @@ export function buildCollectionPage(options: CollectionPageOptions): CollectionP
 		schema.mainEntity = options.mainEntity;
 	}
 
+	if (options.breadcrumb) {
+		schema.breadcrumb = options.breadcrumb;
+	}
+
+	if (options.mentions && options.mentions.length > 0) {
+		schema.mentions = options.mentions;
+	}
+
+	if (options.primaryImageOfPage) {
+		schema.primaryImageOfPage = options.primaryImageOfPage;
+	}
+
 	return schema;
 }
 
 export function buildContactPage(options: ContactPageOptions): ContactPageSchema {
 	const url = normalizeSiteUrl(options.pathname);
-	return {
+	const schema: ContactPageSchema = {
 		'@type': 'ContactPage',
 		'@id': `${url}#webpage`,
 		url,
 		name: options.name,
 		description: options.description,
 		isPartOf: { '@id': WEBSITE_ID },
-		mainEntity: {
-			'@type': 'Organization',
-			'@id': ORGANIZATION_ID,
-			name: 'Komma',
-			url: SITE_ORIGIN,
-			contactPoint: {
-				'@type': 'ContactPoint',
-				contactType: options.contactType ?? 'customer support',
-				email: options.email ?? SUPPORT_EMAIL,
-				url,
-				availableLanguage: 'English'
-			}
-		}
+		mainEntity: { '@id': ORGANIZATION_ID }
 	};
+
+	if (options.breadcrumb) {
+		schema.breadcrumb = options.breadcrumb;
+	}
+
+	if (options.mentions && options.mentions.length > 0) {
+		schema.mentions = options.mentions;
+	}
+
+	if (options.primaryImageOfPage) {
+		schema.primaryImageOfPage = options.primaryImageOfPage;
+	}
+
+	return schema;
 }
 
 export function buildSupportStructuredData(options: {
@@ -468,21 +578,27 @@ export function buildSupportStructuredData(options: {
 	faqs?: FaqEntry[];
 }): string {
 	const pathname = options.pathname ?? '/support';
+	const url = normalizeSiteUrl(pathname);
 	const graph: Array<Record<string, unknown>> = [
 		buildContactPage({
 			name: options.name,
 			description: options.description,
 			pathname,
-			email: options.email
+			email: options.email,
+			breadcrumb: { '@id': `${url}#breadcrumb` },
+			primaryImageOfPage: buildOgImageObject(`${SITE_ORIGIN}/og/pages/support.png`)
 		}) as unknown as Record<string, unknown>,
-		buildBreadcrumbList([
-			{ name: 'Home', href: '/' },
-			{ name: 'Support', href: pathname }
-		]) as unknown as Record<string, unknown>
+		buildBreadcrumbList(
+			[
+				{ name: 'Home', href: '/' },
+				{ name: 'Support', href: pathname }
+			],
+			pathname
+		) as unknown as Record<string, unknown>
 	];
 
 	if (options.faqs && options.faqs.length > 0) {
-		graph.push(buildFaqPage(options.faqs) as unknown as Record<string, unknown>);
+		graph.push(buildFaqPage(options.faqs, pathname) as unknown as Record<string, unknown>);
 	}
 
 	return serializeJsonLd({

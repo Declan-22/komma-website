@@ -10,9 +10,12 @@
 	} from '#lib/data/downloads.ts';
 	import { SYSTEM_REQUIREMENTS } from '#lib/data/kommaSpecs.ts';
 	import {
+		SITE_ORIGIN,
 		SOFTWARE_ID,
 		buildBreadcrumbList,
+		buildOgImageObject,
 		buildWebPage,
+		normalizeSiteUrl,
 		serializeJsonLd
 	} from '#lib/seo/structuredData.js';
 
@@ -67,6 +70,7 @@
 		return () => window.removeEventListener('resize', onResize);
 	});
 
+	const downloadUrl = normalizeSiteUrl('/download');
 	const jsonLd = serializeJsonLd({
 		'@context': 'https://schema.org',
 		'@graph': [
@@ -75,12 +79,17 @@
 				description:
 					'Download Komma for Windows, macOS, and Linux. Offline voice typing, local meeting notes, live speaker diarization, and calendar sync with a 7-day free trial.',
 				pathname: '/download',
-				about: { '@id': SOFTWARE_ID }
+				about: { '@id': SOFTWARE_ID },
+				breadcrumb: { '@id': `${downloadUrl}#breadcrumb` },
+				primaryImageOfPage: buildOgImageObject(`${SITE_ORIGIN}/og/pages/download.png`)
 			}),
-			buildBreadcrumbList([
-				{ name: 'Home', href: '/' },
-				{ name: 'Download', href: '/download' }
-			])
+			buildBreadcrumbList(
+				[
+					{ name: 'Home', href: '/' },
+					{ name: 'Download', href: '/download' }
+				],
+				'/download'
+			)
 		]
 	});
 </script>

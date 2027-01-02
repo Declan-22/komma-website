@@ -40,6 +40,7 @@ function loadTsModule(filePath) {
 
 const { COMPARISONS } = loadTsModule(join(ROOT_DIR, 'src/lib/server/comparisons.ts'));
 const { USE_CASES } = loadTsModule(join(ROOT_DIR, 'src/lib/server/useCases.ts'));
+const { CORE_PAGE_OG_CARDS } = loadTsModule(join(ROOT_DIR, 'src/lib/data/ogPages.ts'));
 
 const WIDTH = 1200;
 const HEIGHT = 630;
@@ -257,6 +258,20 @@ function main() {
 		const outPath = join(OUTPUT_DIR, 'use-cases', `${useCase.slug}.png`);
 		const bytes = writePngFromSvg(svg, outPath);
 		generated.push({ route: `/use-cases/${useCase.slug}`, outPath, bytes });
+	}
+
+	// 4. Core & hub pages
+	for (const pageCard of CORE_PAGE_OG_CARDS) {
+		const svg = renderCardSvg({
+			badge: pageCard.badge,
+			title: pageCard.title,
+			subtitle: pageCard.subtitle,
+			routePath: pageCard.pathname === '/' ? '' : pageCard.pathname,
+			accentColor: '#9fd2ed'
+		});
+		const outPath = join(OUTPUT_DIR, 'pages', `${pageCard.slug}.png`);
+		const bytes = writePngFromSvg(svg, outPath);
+		generated.push({ route: pageCard.pathname, outPath, bytes });
 	}
 
 	const totalKb = (generated.reduce((sum, item) => sum + item.bytes, 0) / 1024).toFixed(1);
