@@ -83,17 +83,17 @@
 </script>
 
 <svelte:head>
-	<title>Pricing | Komma</title>
+	<title>Pricing: $39 One-Time Offline License | Komma</title>
 	<meta
 		name="description"
-		content="Komma is a $39 one-time purchase for Windows, macOS, and Linux. Includes offline voice typing, unlimited local meeting notes, live speaker diarization, calendar sync, 2 personal computers, and a 7-day free trial."
+		content="Komma is a $39 one-time purchase for Windows, macOS, and Linux with offline voice typing, bot-free local meeting notes, 2 devices, and a 7-day free trial."
 	/>
-	<meta property="og:title" content="Pricing | Komma" />
+	<meta property="og:title" content="Pricing: $39 One-Time Offline License | Komma" />
 	<meta
 		property="og:description"
 		content="$39 one-time purchase for Windows, macOS, and Linux. Up to 2 personal computers, 1 year of updates, and a 7-day free trial."
 	/>
-	<meta name="twitter:title" content="Pricing | Komma" />
+	<meta name="twitter:title" content="Pricing: $39 One-Time Offline License | Komma" />
 	<meta
 		name="twitter:description"
 		content="$39 one-time purchase for Windows, macOS, and Linux. Up to 2 personal computers, 1 year of updates, and a 7-day free trial."

@@ -1,7 +1,7 @@
 ---
 title: "Built in Rust and GPUI"
 slug: "rust-gpui-30mb-idle-memory-architecture"
-description: "How Komma stays around 30 MB at idle and runs 100% locally."
+description: "How Komma uses native Rust and GPUI instead of Electron to stay around 30 MB RAM at idle while running offline dictation and meeting notes locally."
 publishedAt: "2026-12-18"
 updatedAt: "2026-12-31"
 author: "Komma Systems Engineering"

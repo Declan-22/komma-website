@@ -1,5 +1,6 @@
 ---
 title: "Best Offline Dictation Apps for Windows, macOS, and Linux (2027)"
+metaTitle: "Best Offline Dictation Apps (Windows, macOS, Linux)"
 slug: "best-offline-dictation-apps-windows-mac-linux"
 description: "Compare the top offline and cloud voice-typing apps across Windows, macOS, and Linux on local privacy, pricing, hardware footprint, and built-in meeting notes."
 publishedAt: "2027-01-01"

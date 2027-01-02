@@ -82,6 +82,10 @@ function parseFrontmatter(rawContent: string, filePath: string): {
 
 	const data = parsed as Record<string, unknown>;
 	const title = assertNonEmptyString(data.title, 'title', filePath);
+	const metaTitle =
+		data.metaTitle === undefined || data.metaTitle === null || data.metaTitle === ''
+			? undefined
+			: assertNonEmptyString(data.metaTitle, 'metaTitle', filePath);
 	const slug = assertNonEmptyString(data.slug, 'slug', filePath);
 	const description = assertNonEmptyString(data.description, 'description', filePath);
 	const publishedAt = normalizeDateString(data.publishedAt, 'publishedAt', filePath);
@@ -111,6 +115,7 @@ function parseFrontmatter(rawContent: string, filePath: string): {
 	return {
 		frontmatter: {
 			title,
+			...(metaTitle ? { metaTitle } : {}),
 			slug,
 			description,
 			publishedAt,
@@ -235,6 +240,7 @@ function loadAllPosts(): BlogPost[] {
 
 		posts.push({
 			title: frontmatter.title,
+			...(frontmatter.metaTitle ? { metaTitle: frontmatter.metaTitle } : {}),
 			slug: frontmatter.slug,
 			description: frontmatter.description,
 			publishedAt: frontmatter.publishedAt,
@@ -262,6 +268,7 @@ const ALL_POSTS: BlogPost[] = loadAllPosts();
 export function toPostSummary(post: BlogPost): BlogPostSummary {
 	return {
 		title: post.title,
+		...(post.metaTitle ? { metaTitle: post.metaTitle } : {}),
 		slug: post.slug,
 		description: post.description,
 		publishedAt: post.publishedAt,

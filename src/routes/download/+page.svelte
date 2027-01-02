@@ -86,17 +86,17 @@
 </script>
 
 <svelte:head>
-	<title>Download | Komma</title>
+	<title>Download Komma for Windows, macOS &amp; Linux</title>
 	<meta
 		name="description"
 		content="Download Komma for Windows, macOS, and Linux. Start your 7-day free trial with offline voice typing, local meeting notes, and live speaker diarization."
 	/>
-	<meta property="og:title" content="Download Komma" />
+	<meta property="og:title" content="Download Komma for Windows, macOS & Linux" />
 	<meta
 		property="og:description"
 		content="Download Komma for Windows, macOS, and Linux. Start your 7-day free trial with offline voice typing, local meeting notes, and live speaker diarization."
 	/>
-	<meta name="twitter:title" content="Download Komma" />
+	<meta name="twitter:title" content="Download Komma for Windows, macOS & Linux" />
 	<meta
 		name="twitter:description"
 		content="Download Komma for Windows, macOS, and Linux. Start your 7-day free trial with offline voice typing, local meeting notes, and live speaker diarization."

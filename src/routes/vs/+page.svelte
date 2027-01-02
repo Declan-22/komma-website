@@ -17,18 +17,8 @@
 	);
 	let dictationComparisons = $derived(data.comparisons.filter((c) => c.category === 'dictation'));
 
-	function formatList(items: string[]): string {
-		if (items.length <= 1) return items[0] ?? '';
-		if (items.length === 2) return `${items[0]} and ${items[1]}`;
-		return `${items.slice(0, -1).join(', ')}, and ${items[items.length - 1]}`;
-	}
-
-	let competitorNames = $derived(
-		data.comparisons.map((c) => c.headline.replace(/^Komma vs\s+/i, '').trim())
-	);
-
 	let hubDescription = $derived(
-		`Compare Komma's $39 one-time offline desktop app for Windows, macOS, and Linux against ${formatList(competitorNames)}. 0 KB cloud upload and zero meeting bots.`
+		`Compare Komma's $39 one-time offline desktop app against ${data.comparisons.length} cloud dictation and meeting note tools. 0 KB cloud upload and zero bots.`
 	);
 
 	let jsonLd = $derived(

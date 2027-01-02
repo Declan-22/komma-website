@@ -1,7 +1,8 @@
 ---
 title: "Best Bot-Free AI Meeting Note Apps with Local Processing (2027)"
+metaTitle: "Best Bot-Free AI Meeting Note Apps (2027)"
 slug: "best-bot-free-ai-meeting-note-apps-local-processing"
-description: "Compare bot-free AI meeting notetakers—including Komma, Granola, Krisp, Jamie, and Zoom AI Companion—on local processing, cloud upload, diarization, and pricing."
+description: "Compare bot-free AI meeting notetakers—Komma, Granola, Krisp, Jamie, and Zoom AI Companion—on local processing, cloud upload, diarization, and pricing."
 publishedAt: "2027-01-01"
 updatedAt: "2027-01-01"
 author: "Komma Product Editorial"

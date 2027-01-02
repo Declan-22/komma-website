@@ -4,6 +4,8 @@
 
 <LegalPage
 	title="Privacy Policy"
+	metaTitle="Privacy Policy: 0 KB Cloud Audio Upload | Komma"
+	metaDescription="How Komma handles data across its offline-first desktop app and website: 0 KB cloud audio upload, local notes and voiceprints, and minimal web metadata."
 	intro='Welcome to Komma! This Privacy Policy explains how Komma ("we", "us", or "our") handles information when you download or use our desktop application and website (collectively, "Komma").'
 >
 	<section>

@@ -1,7 +1,8 @@
 ---
 title: "Parakeet vs. Cohere Transcribe: Local Model Architecture & Benchmark Protocol"
+metaTitle: "Parakeet vs. Cohere Transcribe: Local ASR Models"
 slug: "local-transcription-models-parakeet-vs-cohere"
-description: "Comparing Komma's local transcription models against Whisper baselines with a reproducible WER, RTF, latency, and peak RAM benchmark matrix on Windows Vulkan and macOS Metal."
+description: "Compare Komma's local Parakeet and Cohere Transcribe models against Whisper with a reproducible WER, RTF, latency, and peak RAM benchmark matrix."
 publishedAt: "2026-12-22"
 updatedAt: "2027-01-01"
 author: "Komma ML & Benchmarks Editorial"

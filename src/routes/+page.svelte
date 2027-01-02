@@ -26,7 +26,7 @@
 	<title>Komma | Offline Voice Typing &amp; Local AI Meeting Notes</title>
 	<meta
 		name="description"
-		content="Speak to type. Record to remember. Komma is an offline-first Windows, macOS, and Linux desktop app for system-wide voice typing, local meeting notes, live speaker diarization, and calendar sync. $39 one-time with a 7-day free trial."
+		content="Offline-first Windows, macOS, and Linux desktop app for system-wide voice typing, bot-free local meeting notes, and live speaker diarization. $39 one-time."
 	/>
 	<meta property="og:title" content="Komma | Offline Voice Typing & Local AI Meeting Notes" />
 	<meta

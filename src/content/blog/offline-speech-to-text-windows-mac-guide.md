@@ -1,7 +1,7 @@
 ---
-title: "Offline Speech-to-Text on Windows and Mac"
+title: "Offline Speech-to-Text on Windows, macOS, and Linux"
 slug: "offline-speech-to-text-windows-mac-guide"
-description: "How local voice typing works, what hardware you need, and how to pick a model."
+description: "How local offline voice typing works on Windows, macOS, and Linux, what hardware you need, and how to pick a compact on-device speech model."
 publishedAt: "2026-12-26"
 updatedAt: "2027-01-01"
 author: "Komma Product Editorial"

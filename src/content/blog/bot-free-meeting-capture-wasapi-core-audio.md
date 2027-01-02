@@ -1,7 +1,7 @@
 ---
 title: "Bot-Free Meeting Notes"
 slug: "bot-free-meeting-capture-wasapi-core-audio"
-description: "Native WASAPI and Core Audio capture with zero meeting bots."
+description: "Capture meetings without call bots using native WASAPI on Windows, Core Audio on macOS, and ALSA or PipeWire on Linux with 100% local AI notes."
 publishedAt: "2026-12-14"
 updatedAt: "2026-12-31"
 author: "Komma Systems Engineering"

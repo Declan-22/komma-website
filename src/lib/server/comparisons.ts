@@ -47,8 +47,8 @@ export const COMPARISONS: ComparisonPage[] = [
 			'Compare offline, bot-free local meeting notes and voice typing for $39 one-time against Otter.ai’s cloud subscription and meeting bot workflow.',
 		cardSummary:
 			'0 KB cloud upload and zero meeting bots for $39 one-time instead of recurring monthly cloud transcription seats.',
-		metaTitle: 'Komma vs Otter.ai: Offline, Bot-Free Alternative | Komma',
-		metaDescription: `Compare Komma vs Otter.ai on pricing ($39 one-time vs subscription), privacy (0 KB cloud upload), bot-free capture, offline mode, and ${PLATFORM_MANIFEST.shortSummary} support.`,
+		metaTitle: 'Komma vs Otter.ai: Offline, Bot-Free Alternative',
+		metaDescription: `Compare Komma vs Otter.ai on $39 one-time pricing, 0 KB cloud upload, bot-free capture, offline mode, and ${PLATFORM_MANIFEST.shortSummary} support.`,
 		ogDescription:
 			'See how Komma’s $39 one-time offline desktop app compares to Otter.ai on privacy, meeting bots, pricing, and system-wide voice typing.',
 		ogImage: 'https://komma.so/og/vs/otter-ai.png',
@@ -156,8 +156,8 @@ export const COMPARISONS: ComparisonPage[] = [
 		subtitle: `An offline-first, bot-free desktop app for ${PLATFORM_MANIFEST.summary} compared against Fireflies.ai’s cloud bot and subscription storage model.`,
 		cardSummary:
 			'Skip the Fred bot and recurring cloud seats with native local capture, on-device diarization, and $39 one-time ownership.',
-		metaTitle: 'Komma vs Fireflies.ai: No-Bot Local Meeting Notes | Komma',
-		metaDescription: `Compare Komma vs Fireflies.ai: $39 one-time vs monthly subscription, 0 KB cloud upload vs cloud storage, no Fred meeting bot, and local ${PLATFORM_MANIFEST.shortSummary} models.`,
+		metaTitle: 'Komma vs Fireflies.ai: No-Bot Local Meeting Notes',
+		metaDescription: `Compare Komma vs Fireflies.ai: $39 one-time vs monthly plans, 0 KB cloud upload, no Fred meeting bot, and local ${PLATFORM_MANIFEST.shortSummary} models.`,
 		ogDescription:
 			'Compare Komma’s offline-first Rust desktop app against Fireflies.ai on meeting bots, privacy, pricing, and local AI notes.',
 		ogImage: 'https://komma.so/og/vs/fireflies-ai.png',
@@ -261,8 +261,8 @@ export const COMPARISONS: ComparisonPage[] = [
 		headline: 'Komma vs Granola',
 		subtitle: `Both tools skip meeting bots and turn rough notes into structured summaries. Here is how Komma’s 100% local, $39 one-time ${PLATFORM_MANIFEST.shortSummary} app compares to Granola’s cloud AI notepad.`,
 		cardSummary: `Keep the bot-free rough-notes workflow while moving transcription and note synthesis 100% on-device for $39 one-time on ${PLATFORM_MANIFEST.summary}.`,
-		metaTitle: 'Komma vs Granola: Local Offline AI Meeting Notes | Komma',
-		metaDescription: `Compare Komma vs Granola: 100% local on-device AI vs cloud LLM processing, $39 one-time vs monthly subscription, ${PLATFORM_MANIFEST.shortSummary} native Rust app, plus voice typing.`,
+		metaTitle: 'Komma vs Granola: Local Offline AI Meeting Notes',
+		metaDescription: `Compare Komma vs Granola: 100% local AI vs cloud LLMs, $39 one-time vs monthly plans, native ${PLATFORM_MANIFEST.shortSummary} Rust app, and voice typing.`,
 		ogDescription:
 			'Love bot-free meeting notes that build on your rough notes? Compare Komma’s local $39 desktop app with Granola.',
 		ogImage: 'https://komma.so/og/vs/granola.png',
@@ -365,9 +365,9 @@ export const COMPARISONS: ComparisonPage[] = [
 		subtitle:
 			'Compare offline, system-wide voice typing plus local AI meeting notes for $39 one-time against Wispr Flow’s cloud dictation subscription.',
 		cardSummary: `Dictate into any ${PLATFORM_MANIFEST.summary} app with 0 KB cloud upload, ~30 MB idle RAM, and full local meeting notes for $39 once.`,
-		metaTitle: 'Komma vs Wispr Flow: Offline Voice Typing Alternative | Komma',
+		metaTitle: 'Komma vs Wispr Flow: Offline Voice Typing Alternative',
 		metaDescription:
-			'Compare Komma vs Wispr Flow: $39 one-time vs monthly subscription, 100% offline local dictation with 0 KB cloud upload, ~30 MB idle RAM, and built-in meeting notes.',
+			'Compare Komma vs Wispr Flow: $39 one-time vs subscription, 100% offline dictation with 0 KB cloud upload, ~30 MB idle RAM, and local meeting notes.',
 		ogDescription:
 			'Want fast system-wide dictation without cloud audio uploads or monthly subscriptions? Compare Komma vs Wispr Flow.',
 		ogImage: 'https://komma.so/og/vs/wispr-flow.png',
@@ -472,8 +472,8 @@ export const COMPARISONS: ComparisonPage[] = [
 		headline: 'Komma vs Superwhisper',
 		subtitle: `Compare cross-platform ${PLATFORM_MANIFEST.shortSummary} offline dictation and local AI meeting notes for $39 one-time against Superwhisper’s macOS-first dictation tool.`,
 		cardSummary: `Native ${PLATFORM_MANIFEST.summary} support, local meeting notes with speaker diarization, and $39 one-time pricing for up to 2 computers.`,
-		metaTitle: `Komma vs Superwhisper: ${PLATFORM_MANIFEST.shortSummary} Offline Dictation + Notes | Komma`,
-		metaDescription: `Compare Komma vs Superwhisper: $39 one-time for 2 computers across ${PLATFORM_MANIFEST.shortSummary}, built-in local AI meeting notes, live speaker diarization, and ~30 MB idle Rust app.`,
+		metaTitle: 'Komma vs Superwhisper: Cross-Platform Dictation & Notes',
+		metaDescription: `Compare Komma vs Superwhisper: $39 one-time for 2 PCs across ${PLATFORM_MANIFEST.shortSummary}, built-in local meeting notes, diarization, and ~30 MB idle RAM.`,
 		ogDescription: `Compare Komma vs Superwhisper on ${PLATFORM_MANIFEST.shortSummary} support, local AI meeting notes, speaker diarization, and $39 one-time pricing.`,
 		ogImage: 'https://komma.so/og/vs/superwhisper.png',
 		summaryPoints: [
@@ -574,8 +574,8 @@ export const COMPARISONS: ComparisonPage[] = [
 		headline: 'Komma vs MacWhisper',
 		subtitle: `Compare cross-platform ${PLATFORM_MANIFEST.shortSummary} offline voice typing and live local meeting notes for $39 one-time against MacWhisper’s macOS-only transcription utility.`,
 		cardSummary: `Native ${PLATFORM_MANIFEST.summary} support, live speaker diarization, and cited rough-note synthesis in one ~30 MB idle Rust app.`,
-		metaTitle: `Komma vs MacWhisper: ${PLATFORM_MANIFEST.shortSummary} Local Dictation + Notes | Komma`,
-		metaDescription: `Compare Komma vs MacWhisper on ${PLATFORM_MANIFEST.shortSummary} support, live speaker diarization, bot-free meeting notes, local Parakeet & Cohere models, and $39 one-time pricing.`,
+		metaTitle: 'Komma vs MacWhisper: Cross-Platform Dictation & Notes',
+		metaDescription: `Compare Komma vs MacWhisper on ${PLATFORM_MANIFEST.shortSummary} support, live diarization, bot-free meeting notes, local Parakeet & Cohere models, and $39 pricing.`,
 		ogDescription: `Need local speech-to-text across ${PLATFORM_MANIFEST.summary} plus live meeting notes with speaker diarization? Compare Komma vs MacWhisper.`,
 		ogImage: 'https://komma.so/og/vs/macwhisper.png',
 		summaryPoints: [
@@ -677,9 +677,9 @@ export const COMPARISONS: ComparisonPage[] = [
 			'Both apps capture meetings without bots. Compare Komma’s 100% on-device local AI and $39 one-time pricing against Krisp’s cloud AI meeting assistant subscription.',
 		cardSummary:
 			'Bot-free meeting capture with 0 KB cloud upload, system-wide voice typing, and $39 one-time ownership instead of monthly cloud seats.',
-		metaTitle: 'Komma vs Krisp: 100% Local Bot-Free Meeting Notes | Komma',
+		metaTitle: 'Komma vs Krisp: 100% Local Bot-Free Meeting Notes',
 		metaDescription:
-			'Compare Komma vs Krisp: 0 KB cloud upload vs cloud transcription, $39 one-time vs monthly subscription, bot-free capture, offline mode, and system-wide voice typing.',
+			'Compare Komma vs Krisp: 0 KB cloud upload vs cloud transcription, $39 one-time vs subscription, bot-free capture, offline mode, and voice typing.',
 		ogDescription:
 			'Want bot-free meeting notes without cloud transcription servers or recurring subscriptions? Compare Komma vs Krisp.',
 		ogImage: 'https://komma.so/og/vs/krisp.png',
@@ -784,8 +784,8 @@ export const COMPARISONS: ComparisonPage[] = [
 			'Compare offline, bot-free local meeting notes and voice typing for $39 one-time against Fathom’s cloud recording bot and CRM-focused video summaries.',
 		cardSummary:
 			'Capture Zoom, Meet, Teams, and in-person meetings locally with zero bots, 0 KB cloud upload, and no monthly team seats.',
-		metaTitle: 'Komma vs Fathom: Bot-Free, Offline Local Alternative | Komma',
-		metaDescription: `Compare Komma vs Fathom on meeting bots, 0 KB cloud upload, offline operation, system-wide voice typing, ${PLATFORM_MANIFEST.shortSummary} native performance, and $39 one-time pricing.`,
+		metaTitle: 'Komma vs Fathom: Bot-Free, Offline Local Alternative',
+		metaDescription: `Compare Komma vs Fathom on zero bots, 0 KB cloud upload, offline mode, voice typing, native ${PLATFORM_MANIFEST.shortSummary} performance, and $39 one-time pricing.`,
 		ogDescription:
 			'Want private meeting notes without a Fathom bot joining every call or uploading recordings to the cloud? Compare Komma vs Fathom.',
 		ogImage: 'https://komma.so/og/vs/fathom.png',
@@ -890,9 +890,9 @@ export const COMPARISONS: ComparisonPage[] = [
 			'Compare Komma’s $39 one-time, 100% offline local meeting notes and system-wide voice typing against Notion AI’s cloud workspace subscription.',
 		cardSummary:
 			'Keep meeting audio off cloud workspaces with ~30 MB idle Rust speed, offline dictation into any app, and $39 one-time ownership.',
-		metaTitle: 'Komma vs Notion AI: Offline Local Meeting Notes & Dictation | Komma',
+		metaTitle: 'Komma vs Notion AI: Offline Meeting Notes & Dictation',
 		metaDescription:
-			'Compare Komma vs Notion AI Meeting Notes: 0 KB cloud upload vs cloud workspace processing, $39 one-time vs monthly per-seat subscription, and system-wide offline voice typing.',
+			'Compare Komma vs Notion AI Meeting Notes: 0 KB cloud upload vs cloud workspace processing, $39 one-time vs per-seat plans, and offline voice typing.',
 		ogDescription:
 			'Compare Komma’s offline-first $39 desktop app against Notion AI on local privacy, RAM usage, system-wide dictation, and pricing.',
 		ogImage: 'https://komma.so/og/vs/notion-ai.png',
@@ -996,8 +996,8 @@ export const COMPARISONS: ComparisonPage[] = [
 		headline: 'Komma vs Apple Dictation & Voice Memos',
 		subtitle: `Compare Komma’s cross-platform ${PLATFORM_MANIFEST.shortSummary} voice typing and local AI meeting notes against macOS’s built-in Apple Dictation and Voice Memos.`,
 		cardSummary: `Upgrade from basic built-in dictation to multi-model local ASR, custom replacements, ${PLATFORM_MANIFEST.shortSummary} support, and bot-free meeting notes.`,
-		metaTitle: 'Komma vs Apple Dictation & Voice Memos: Pro Offline Upgrade | Komma',
-		metaDescription: `Compare Komma vs Apple Dictation & Voice Memos: ${PLATFORM_MANIFEST.shortSummary} support, Parakeet & Cohere local models, custom replacements, bot-free system audio meeting notes, and speaker diarization.`,
+		metaTitle: 'Komma vs Apple Dictation & Voice Memos: Offline Upgrade',
+		metaDescription: `Compare Komma vs Apple Dictation: ${PLATFORM_MANIFEST.shortSummary}, Parakeet & Cohere local models, custom replacements, bot-free notes, and diarization.`,
 		ogDescription:
 			'Outgrowing macOS Apple Dictation and Voice Memos? Compare Komma’s $39 cross-platform offline dictation and local meeting notes.',
 		ogImage: 'https://komma.so/og/vs/apple-dictation.png',
@@ -1100,9 +1100,9 @@ export const COMPARISONS: ComparisonPage[] = [
 			'Compare Komma’s $39 one-time, offline-first local meeting notes and voice typing against Loom’s cloud video messaging and AI meeting recorder subscription.',
 		cardSummary:
 			'Keep internal discussions off cloud video links with 0 KB cloud upload, bot-free local capture, offline dictation, and $39 one-time pricing.',
-		metaTitle: 'Komma vs Loom: Private Offline Meeting Notes Alternative | Komma',
+		metaTitle: 'Komma vs Loom: Private Offline Meeting Notes Alternative',
 		metaDescription:
-			'Compare Komma vs Loom on 0 KB cloud upload vs cloud video hosting, $39 one-time vs monthly creator subscription, bot-free capture, offline mode, and voice typing.',
+			'Compare Komma vs Loom: 0 KB cloud upload vs cloud video hosting, $39 one-time vs creator subscriptions, bot-free capture, offline mode, and voice typing.',
 		ogDescription:
 			'Need private meeting notes and fast dictation without uploading recordings to cloud video links? Compare Komma vs Loom.',
 		ogImage: 'https://komma.so/og/vs/loom.png',
@@ -1205,8 +1205,8 @@ export const COMPARISONS: ComparisonPage[] = [
 		headline: 'Komma vs Dragon NaturallySpeaking',
 		subtitle: `Compare Komma’s $39 one-time offline voice typing and local meeting notes across ${PLATFORM_MANIFEST.summary} against Dragon’s Windows-only enterprise pricing.`,
 		cardSummary: `Modern offline neural ASR on ${PLATFORM_MANIFEST.summary} plus bot-free meeting notes for $39 once instead of multi-hundred-dollar Dragon licenses.`,
-		metaTitle: 'Komma vs Dragon NaturallySpeaking: Modern Offline Dictation | Komma',
-		metaDescription: `Compare Komma vs Dragon NaturallySpeaking: $39 one-time vs high-cost Dragon licensing, ${PLATFORM_MANIFEST.shortSummary} support, modern local ASR models, and built-in meeting notes.`,
+		metaTitle: 'Komma vs Dragon NaturallySpeaking: Offline Dictation',
+		metaDescription: `Compare Komma vs Dragon NaturallySpeaking: $39 one-time vs costly Dragon licenses, ${PLATFORM_MANIFEST.shortSummary}, local ASR models, and meeting notes.`,
 		ogDescription:
 			'Compare Komma’s $39 cross-platform offline dictation and local meeting notes against Dragon NaturallySpeaking.',
 		ogImage: 'https://komma.so/og/vs/dragon-naturallyspeaking.png',
@@ -1303,8 +1303,8 @@ export const COMPARISONS: ComparisonPage[] = [
 		headline: 'Komma vs Windows Voice Access',
 		subtitle: `Compare Komma’s multi-model offline dictation and local meeting notes across ${PLATFORM_MANIFEST.summary} against Windows 11’s built-in Voice Access.`,
 		cardSummary: `Upgrade from Windows-only built-in dictation to Parakeet & Cohere local models, custom replacements, ${PLATFORM_MANIFEST.shortSummary} parity, and bot-free meeting notes.`,
-		metaTitle: 'Komma vs Windows Voice Access: Pro Offline Dictation & Notes | Komma',
-		metaDescription: `Compare Komma vs Windows Voice Access on local ASR models (Parakeet & Cohere), custom replacements, searchable history, bot-free meeting notes, and ${PLATFORM_MANIFEST.shortSummary} support.`,
+		metaTitle: 'Komma vs Windows Voice Access: Offline Dictation & Notes',
+		metaDescription: `Compare Komma vs Windows Voice Access on local Parakeet & Cohere ASR, custom replacements, history, bot-free notes, and ${PLATFORM_MANIFEST.shortSummary}.`,
 		ogDescription:
 			'Outgrowing Windows 11 Voice Access? Compare Komma’s $39 cross-platform offline dictation and local meeting notes.',
 		ogImage: 'https://komma.so/og/vs/windows-voice-access.png',
@@ -1401,8 +1401,8 @@ export const COMPARISONS: ComparisonPage[] = [
 		subtitle: `Compare Komma’s 100% local desktop capture and $39 one-time pricing against Tactiq’s Chrome extension and cloud AI meeting subscription.`,
 		cardSummary:
 			'Capture any desktop call or in-person meeting with 0 KB cloud upload and no browser-caption dependency for $39 one-time.',
-		metaTitle: 'Komma vs Tactiq: Offline Desktop Meeting Notes Alternative | Komma',
-		metaDescription: `Compare Komma vs Tactiq: native desktop audio capture vs Chrome extension captions, 0 KB cloud upload vs cloud AI summaries, offline mode, and $39 one-time pricing.`,
+		metaTitle: 'Komma vs Tactiq: Offline Desktop Meeting Notes',
+		metaDescription: `Compare Komma vs Tactiq: native desktop audio capture vs Chrome captions, 0 KB cloud upload vs cloud AI summaries, offline mode, and $39 one-time pricing.`,
 		ogDescription:
 			'Want bot-free meeting notes that work beyond Chrome tabs with 0 KB cloud upload? Compare Komma vs Tactiq.',
 		ogImage: 'https://komma.so/og/vs/tactiq.png',
@@ -1500,8 +1500,8 @@ export const COMPARISONS: ComparisonPage[] = [
 		subtitle: `Compare Komma’s bot-free, 100% local meeting notes and voice typing for $39 one-time against tl;dv’s cloud recording bot and team video library.`,
 		cardSummary:
 			'Skip the tl;dv call bot and recurring cloud seats with native OS capture, 0 KB cloud upload, and $39 one-time ownership.',
-		metaTitle: 'Komma vs tl;dv: Bot-Free, Offline Local Meeting Notes | Komma',
-		metaDescription: `Compare Komma vs tl;dv on meeting bots, 0 KB cloud upload, offline operation, system-wide voice typing, ${PLATFORM_MANIFEST.shortSummary} native app, and $39 one-time pricing.`,
+		metaTitle: 'Komma vs tl;dv: Bot-Free, Offline Local Meeting Notes',
+		metaDescription: `Compare Komma vs tl;dv on zero bots, 0 KB cloud upload, offline mode, voice typing, native ${PLATFORM_MANIFEST.shortSummary} app, and $39 one-time pricing.`,
 		ogDescription:
 			'Want private meeting notes without a tl;dv bot joining calls or uploading recordings to cloud libraries? Compare Komma vs tl;dv.',
 		ogImage: 'https://komma.so/og/vs/tldv.png',
@@ -1598,7 +1598,7 @@ export const COMPARISONS: ComparisonPage[] = [
 		subtitle: `Compare Komma’s zero-bot, 100% local meeting notes and offline dictation for $39 one-time against Read.ai’s cloud meeting bot and engagement analytics.`,
 		cardSummary:
 			'Replace intrusive meeting bots and cloud analytics with 0 KB cloud upload, native local capture, and $39 one-time ownership.',
-		metaTitle: 'Komma vs Read.ai: Private, No-Bot Local Meeting Notes | Komma',
+		metaTitle: 'Komma vs Read.ai: Private, No-Bot Local Meeting Notes',
 		metaDescription: `Compare Komma vs Read.ai: zero meeting bots vs Read Assistant bot, 0 KB cloud upload vs cloud analytics, offline mode, voice typing, and $39 one-time pricing.`,
 		ogDescription:
 			'Want meeting notes without a Read.ai bot joining your calls or uploading audio to the cloud? Compare Komma vs Read.ai.',
@@ -1703,7 +1703,7 @@ export const COMPARISONS: ComparisonPage[] = [
 		subtitle: `Compare Komma’s 100% offline local speech models and $39 one-time license on ${PLATFORM_MANIFEST.summary} against Aqua Voice’s cloud dictation and meeting notes subscription.`,
 		cardSummary:
 			'0 KB cloud upload, Linux support, and $39 one-time ownership instead of recurring monthly dictation subscriptions.',
-		metaTitle: 'Komma vs Aqua Voice: Offline Local Dictation Alternative | Komma',
+		metaTitle: 'Komma vs Aqua Voice: Offline Local Dictation Alternative',
 		metaDescription: `Compare Komma vs Aqua Voice on pricing ($39 one-time vs $10–$24/mo plans), 0 KB cloud upload, offline mode, Linux support, and bot-free local meeting notes.`,
 		ogDescription:
 			'Want fast system-wide dictation and bot-free meeting notes without cloud audio uploads or monthly plans? Compare Komma vs Aqua Voice.',
@@ -1808,8 +1808,8 @@ export const COMPARISONS: ComparisonPage[] = [
 		subtitle: `Both tools offer local, one-time-purchase dictation. Compare Komma’s cross-platform ${PLATFORM_MANIFEST.shortSummary} Rust app and bot-free meeting notes against macOS-only VoiceInk.`,
 		cardSummary:
 			'Cross-platform Windows, macOS & Linux support plus bot-free meeting notes and local speaker diarization for $39 one-time.',
-		metaTitle: 'Komma vs VoiceInk: Cross-Platform Local Dictation & Meeting Notes | Komma',
-		metaDescription: `Compare Komma vs VoiceInk: Windows, macOS & Linux vs macOS-only, integrated bot-free meeting notes + diarization, ~30 MB idle Rust app, and $39 one-time pricing for 2 devices.`,
+		metaTitle: 'Komma vs VoiceInk: Cross-Platform Dictation & Notes',
+		metaDescription: `Compare Komma vs VoiceInk: ${PLATFORM_MANIFEST.shortSummary} vs macOS-only, bot-free meeting notes + diarization, ~30 MB idle Rust app, and $39 for 2 devices.`,
 		ogDescription:
 			'Like VoiceInk’s local privacy and one-time pricing, but need Windows/Linux support and bot-free meeting notes? Compare Komma vs VoiceInk.',
 		ogImage: 'https://komma.so/og/vs/voiceink.png',
@@ -1914,8 +1914,8 @@ export const COMPARISONS: ComparisonPage[] = [
 		subtitle: `Compare Komma’s 100% offline local AI and $39 one-time license against Willow Voice’s cloud dictation and bot-free notetaker subscription.`,
 		cardSummary:
 			'Replace $12–$35/month cloud dictation subscriptions with 0 KB cloud upload, offline local models, and $39 one-time ownership.',
-		metaTitle: 'Komma vs Willow Voice: Offline Dictation & Meeting Notes | Komma',
-		metaDescription: `Compare Komma vs Willow Voice: $39 one-time vs $12–$35/mo plans, 0 KB cloud upload vs cloud speech models, offline operation, Linux support, and local diarization.`,
+		metaTitle: 'Komma vs Willow Voice: Offline Dictation & Meeting Notes',
+		metaDescription: `Compare Komma vs Willow Voice: $39 one-time vs $12–$35/mo plans, 0 KB cloud upload vs cloud speech models, offline mode, Linux support, and diarization.`,
 		ogDescription:
 			'Compare Komma’s $39 one-time offline desktop app against Willow Voice’s cloud speech-to-text subscription.',
 		ogImage: 'https://komma.so/og/vs/willow-voice.png',
@@ -2022,8 +2022,8 @@ export const COMPARISONS: ComparisonPage[] = [
 		subtitle: `Compare Komma’s zero-config offline neural dictation and bot-free meeting notes against Talon Voice’s scriptable hands-free computer control system.`,
 		cardSummary:
 			'Ready-to-use local neural dictation and bot-free meeting notes in minutes without authoring Python or .talon command grammars.',
-		metaTitle: 'Komma vs Talon Voice: Fast Local Dictation vs Hands-Free Control | Komma',
-		metaDescription: `Compare Komma vs Talon Voice on setup speed, natural prose dictation, local meeting notes & diarization, eye-tracking/command scripting, and cross-platform ${PLATFORM_MANIFEST.shortSummary} support.`,
+		metaTitle: 'Komma vs Talon Voice: Fast Dictation vs Voice Control',
+		metaDescription: `Compare Komma vs Talon Voice on setup speed, natural dictation, local meeting notes & diarization, command scripting, and ${PLATFORM_MANIFEST.shortSummary}.`,
 		ogDescription:
 			'Comparing Komma and Talon Voice for RSI relief, hands-free writing, and local privacy on Windows, macOS, and Linux.',
 		ogImage: 'https://komma.so/og/vs/talon-voice.png',
@@ -2127,8 +2127,8 @@ export const COMPARISONS: ComparisonPage[] = [
 		subtitle: `Compare Komma’s unified offline voice typing and bot-free local meeting notes workspace against Spokenly’s dictation-focused desktop and mobile app.`,
 		cardSummary:
 			'Adds bot-free local meeting capture, real-time speaker diarization, and cited rough-note synthesis alongside offline voice typing for $39 one-time.',
-		metaTitle: 'Komma vs Spokenly: Local Dictation + Bot-Free Meeting Notes | Komma',
-		metaDescription: `Compare Komma vs Spokenly on local offline models, $39 one-time pricing vs $12/mo Pro cloud tier, bot-free meeting notes, local speaker diarization, and ${PLATFORM_MANIFEST.shortSummary} support.`,
+		metaTitle: 'Komma vs Spokenly: Local Dictation & Bot-Free Notes',
+		metaDescription: `Compare Komma vs Spokenly on local offline models, $39 one-time vs $12/mo cloud Pro, bot-free meeting notes, diarization, and ${PLATFORM_MANIFEST.shortSummary}.`,
 		ogDescription:
 			'Both support local offline models on Windows, macOS, and Linux. Compare Komma’s integrated bot-free meeting notes and diarization against Spokenly.',
 		ogImage: 'https://komma.so/og/vs/spokenly.png',
@@ -2234,8 +2234,8 @@ export const COMPARISONS: ComparisonPage[] = [
 		subtitle: `Both apps capture meetings without call bots. Compare Komma’s 100% offline on-device processing and $39 one-time license against Jamie’s EU-hosted cloud subscription.`,
 		cardSummary:
 			'True 0 KB cloud upload, offline operation, system-wide voice typing, and $39 one-time pricing instead of $24–$55/month subscriptions.',
-		metaTitle: 'Komma vs Jamie: Offline Local Bot-Free Meeting Notes | Komma',
-		metaDescription: `Compare Komma vs Jamie: 0 KB cloud upload vs EU cloud servers, $39 one-time vs $24–$55/mo plans, unlimited meeting duration, Linux support, and offline voice typing.`,
+		metaTitle: 'Komma vs Jamie: Offline Local Bot-Free Meeting Notes',
+		metaDescription: `Compare Komma vs Jamie: 0 KB cloud upload vs EU servers, $39 one-time vs $24–$55/mo plans, unlimited meetings, Linux support, and offline voice typing.`,
 		ogDescription:
 			'Want bot-free meeting notes that never upload audio to any cloud server and cost $39 once? Compare Komma vs Jamie.',
 		ogImage: 'https://komma.so/og/vs/jamie.png',
@@ -2341,8 +2341,8 @@ export const COMPARISONS: ComparisonPage[] = [
 		subtitle: `Compare Komma’s cross-platform, 100% local meeting notes and voice typing against Zoom AI Companion’s cloud-hosted, Zoom-centric assistant.`,
 		cardSummary:
 			'Works across Zoom, Meet, Teams, Discord, and in-person meetings with 0 KB cloud upload and zero host-permission roadblocks.',
-		metaTitle: 'Komma vs Zoom AI Companion: Offline Cross-Platform Alternative | Komma',
-		metaDescription: `Compare Komma vs Zoom AI Companion: 0 KB cloud upload vs Zoom cloud processing, works on Meet/Teams/Discord/in-person, offline mode, voice typing, and $39 one-time pricing.`,
+		metaTitle: 'Komma vs Zoom AI Companion: Offline Meeting Notes',
+		metaDescription: `Compare Komma vs Zoom AI Companion: 0 KB cloud upload vs Zoom cloud, works on Meet, Teams, Discord & in-person, offline mode, voice typing, $39 one-time.`,
 		ogDescription:
 			'Need private local meeting notes that work on Zoom, Google Meet, Microsoft Teams, Discord, and in-person calls? Compare Komma vs Zoom AI Companion.',
 		ogImage: 'https://komma.so/og/vs/zoom-ai-companion.png',

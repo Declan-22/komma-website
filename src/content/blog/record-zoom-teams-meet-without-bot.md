@@ -1,7 +1,7 @@
 ---
 title: "Record Meetings Without a Bot"
 slug: "record-zoom-teams-meet-without-bot"
-description: "How native system audio capture replaces cloud meeting bots on Zoom, Meet, and Teams."
+description: "How native system audio capture replaces cloud meeting bots on Zoom, Google Meet, and Microsoft Teams with 100% local transcription and notes."
 publishedAt: "2026-12-28"
 updatedAt: "2026-12-31"
 author: "Komma Product Editorial"
