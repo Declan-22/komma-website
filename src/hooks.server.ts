@@ -199,6 +199,9 @@ function selectRateLimitPolicy(
 		if ((method === 'GET' || method === 'HEAD') && routeId === '/api/checkout') {
 			return RATE_LIMIT_POLICIES.checkout;
 		}
+		if ((method === 'GET' || method === 'HEAD') && routeId === '/api/stats/downloads') {
+			return RATE_LIMIT_POLICIES.stats;
+		}
 		if ((method === 'GET' || method === 'HEAD') && routeId === '/success') {
 			return RATE_LIMIT_POLICIES.success;
 		}
@@ -216,6 +219,12 @@ function selectRateLimitPolicy(
 		(decodedPathname === '/api/checkout' || decodedPathname === '/api/checkout/')
 	) {
 		return RATE_LIMIT_POLICIES.checkout;
+	}
+	if (
+		(method === 'GET' || method === 'HEAD') &&
+		(decodedPathname === '/api/stats/downloads' || decodedPathname === '/api/stats/downloads/')
+	) {
+		return RATE_LIMIT_POLICIES.stats;
 	}
 	if ((method === 'GET' || method === 'HEAD') && isSuccessRoutePath(decodedPathname)) {
 		return RATE_LIMIT_POLICIES.success;

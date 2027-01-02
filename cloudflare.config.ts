@@ -26,6 +26,10 @@ export default defineConfig({
 				namespace: '1004',
 				simple: { limit: 20, period: 60 }
 			}),
+			STATS_RATE_LIMITER: bindings.rateLimit({
+				namespace: '1005',
+				simple: { limit: 10, period: 60 }
+			}),
 			DOWNLOAD_ANALYTICS: bindings.analyticsEngineDataset({ name: 'komma_downloads' }),
 			SITE_ORIGIN: bindings.text('https://komma.so'),
 			POLAR_ENVIRONMENT: bindings.text('production'),

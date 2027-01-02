@@ -1225,3 +1225,217 @@ test('hooks.server.ts handles malformed percent-encoding without throwing', asyn
 		assert.equal(response.status, 200, `expected 200 for ${path}`);
 	}
 });
+
+test('GET /api/stats/downloads enforces per-IP rate limit via in-memory fallback before auth and Analytics Engine queries', async (t) => {
+	resetInMemoryRateLimiter();
+	const originalFetch = globalThis.fetch;
+	let analyticsQueries = 0;
+
+	globalThis.fetch = (async () => {
+		analyticsQueries += 1;
+		return new Response(JSON.stringify({ data: [] }), {
+			status: 200,
+			headers: { 'content-type': 'application/json' }
+		});
+	}) as typeof fetch;
+
+	t.after(() => {
+		globalThis.fetch = originalFetch;
+	});
+
+	const platform: App.Platform = {
+		env: {
+			STATS_SECRET: 'expected-stats-secret',
+			CF_ACCOUNT_ID: 'acct_123',
+			CF_ANALYTICS_API_TOKEN: 'cf-token-xyz'
+		}
+	};
+
+	const statuses: number[] = [];
+	for (let i = 1; i <= RATE_LIMIT_POLICIES.stats.limit + 5; i++) {
+		const request = new Request('https://komma.so/api/stats/downloads', {
+			method: 'GET',
+			headers: {
+				authorization: `Bearer wrong-guess-${i}`,
+				'cf-connecting-ip': '203.0.113.80'
+			}
+		});
+		const response = await runThroughHook(
+			request,
+			platform,
+			() =>
+				statsGet({
+					request,
+					platform
+				} as unknown as Parameters<typeof statsGet>[0]),
+			'/api/stats/downloads'
+		);
+		statuses.push(response.status);
+
+		if (i <= RATE_LIMIT_POLICIES.stats.limit) {
+			assert.equal(response.status, 401);
+			assert.equal(response.headers.get('cache-control'), 'no-store');
+			assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow');
+		} else {
+			assert.equal(response.status, 429);
+			assert.ok(response.headers.get('retry-after'));
+			assert.equal(response.headers.get('cache-control'), 'no-store');
+			assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow');
+		}
+	}
+
+	assert.equal(statuses.filter((s) => s === 401).length, RATE_LIMIT_POLICIES.stats.limit);
+	assert.equal(statuses.filter((s) => s === 429).length, 5);
+	assert.equal(analyticsQueries, 0);
+});
+
+test('GET and HEAD /api/stats/downloads share the per-IP rate-limit bucket across trailing slash and percent-encoded variants', async () => {
+	resetInMemoryRateLimiter();
+	const platform: App.Platform = {
+		env: {
+			STATS_SECRET: 'expected-stats-secret'
+		}
+	};
+
+	let handlerCalls = 0;
+	for (let i = 0; i < RATE_LIMIT_POLICIES.stats.limit; i++) {
+		const method = i % 2 === 0 ? 'GET' : 'HEAD';
+		const path = i % 3 === 0 ? '/api/stats/downloads/' : '/api/stats/downloads';
+		const request = new Request(`https://komma.so${path}`, {
+			method,
+			headers: {
+				authorization: 'Bearer wrong-secret',
+				'cf-connecting-ip': '203.0.113.81'
+			}
+		});
+		const response = await runThroughHook(
+			request,
+			platform,
+			() => {
+				handlerCalls += 1;
+				return statsGet({
+					request,
+					platform
+				} as unknown as Parameters<typeof statsGet>[0]);
+			},
+			'/api/stats/downloads'
+		);
+		assert.equal(response.status, 401);
+	}
+
+	assert.equal(handlerCalls, RATE_LIMIT_POLICIES.stats.limit);
+
+	const blockedVariants: Array<{ method: 'GET' | 'HEAD'; path: string; routeId: string | null }> = [
+		{ method: 'GET', path: '/api/stats/downloads', routeId: '/api/stats/downloads' },
+		{ method: 'HEAD', path: '/api/stats/downloads/', routeId: null },
+		{ method: 'GET', path: '/api/%73tats/downloads', routeId: null },
+		{ method: 'GET', path: '/api/%73tats/downloads', routeId: '/api/stats/downloads' },
+		{ method: 'HEAD', path: '/api/stats/%64ownloads/', routeId: null }
+	];
+
+	for (const variant of blockedVariants) {
+		const request = new Request(`https://komma.so${variant.path}`, {
+			method: variant.method,
+			headers: {
+				authorization: 'Bearer expected-stats-secret',
+				'cf-connecting-ip': '203.0.113.81'
+			}
+		});
+		const response = await runThroughHook(
+			request,
+			platform,
+			() => {
+				handlerCalls += 1;
+				return statsGet({
+					request,
+					platform
+				} as unknown as Parameters<typeof statsGet>[0]);
+			},
+			variant.routeId
+		);
+		assert.equal(
+			response.status,
+			429,
+			`Expected 429 for ${variant.method} ${variant.path} (routeId=${String(variant.routeId)})`
+		);
+		assert.ok(response.headers.get('retry-after'));
+		assert.equal(response.headers.get('cache-control'), 'no-store');
+		assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow');
+	}
+
+	assert.equal(handlerCalls, RATE_LIMIT_POLICIES.stats.limit);
+});
+
+test('GET and HEAD /api/stats/downloads isolate rate limits per cf-connecting-ip and honor STATS_RATE_LIMITER binding', async (t) => {
+	resetInMemoryRateLimiter();
+	const originalFetch = globalThis.fetch;
+	let analyticsQueries = 0;
+
+	globalThis.fetch = (async () => {
+		analyticsQueries += 1;
+		return new Response(JSON.stringify({ data: [] }), {
+			status: 200,
+			headers: { 'content-type': 'application/json' }
+		});
+	}) as typeof fetch;
+
+	t.after(() => {
+		globalThis.fetch = originalFetch;
+	});
+
+	const seenKeys: string[] = [];
+	const mockLimiter: RateLimiterLike = {
+		async limit({ key }) {
+			seenKeys.push(key);
+			return { success: seenKeys.filter((k) => k === key).length <= 2 };
+		}
+	};
+
+	const platform: App.Platform = {
+		env: {
+			STATS_SECRET: 'expected-stats-secret',
+			CF_ACCOUNT_ID: 'acct_123',
+			CF_ANALYTICS_API_TOKEN: 'cf-token-xyz',
+			STATS_RATE_LIMITER: mockLimiter
+		}
+	};
+
+	const sendFromIp = async (ip: string, method: 'GET' | 'HEAD' = 'GET', path = '/api/stats/downloads') => {
+		const request = new Request(`https://komma.so${path}`, {
+			method,
+			headers: {
+				authorization: 'Bearer expected-stats-secret',
+				'cf-connecting-ip': ip
+			}
+		});
+		return runThroughHook(
+			request,
+			platform,
+			() =>
+				statsGet({
+					request,
+					platform
+				} as unknown as Parameters<typeof statsGet>[0]),
+			'/api/stats/downloads'
+		);
+	};
+
+	assert.equal((await sendFromIp('198.51.100.30', 'GET')).status, 200);
+	assert.equal((await sendFromIp('198.51.100.30', 'HEAD', '/api/stats/downloads/')).status, 200);
+	const blocked = await sendFromIp('198.51.100.30', 'GET');
+	assert.equal(blocked.status, 429);
+	assert.equal(blocked.headers.get('retry-after'), String(RATE_LIMIT_POLICIES.stats.periodSecs));
+	assert.equal(blocked.headers.get('cache-control'), 'no-store');
+	assert.equal(blocked.headers.get('x-robots-tag'), 'noindex, nofollow');
+
+	// Different IP is still allowed.
+	assert.equal((await sendFromIp('198.51.100.31', 'GET')).status, 200);
+	// 3 allowed requests x 2 Analytics Engine SQL queries each = 6 queries; blocked request issued 0.
+	assert.equal(analyticsQueries, 6);
+	assert.deepEqual(seenKeys, [
+		'stats:198.51.100.30',
+		'stats:198.51.100.30',
+		'stats:198.51.100.30',
+		'stats:198.51.100.31'
+	]);
+});
