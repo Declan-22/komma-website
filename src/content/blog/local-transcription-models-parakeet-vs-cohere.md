@@ -105,4 +105,4 @@ Local inference only feels invisible when it respects battery life and system me
 
 ## Inspect the full model lineup and hardware guide
 
-For our step-by-step Windows Vulkan vs. macOS Metal benchmark harness protocol, read [Benchmarking Local ASR on Windows Vulkan vs. macOS Metal](/blog/benchmarking-local-asr-windows-vulkan-vs-macos-metal). You can also review every supported model and its exact disk size on the [Komma Models](/models) page, or [download Komma](/download) to test all local models on your own hardware with a 7-day free trial—no account and no credit card required.
+For our step-by-step Windows Vulkan vs. macOS Metal benchmark harness protocol, read [Benchmarking Local ASR on Windows Vulkan vs. macOS Metal](/blog/benchmarking-local-asr-windows-vulkan-vs-macos-metal). You can also review every supported model and its exact disk size on the [Komma Models](/models) page, check our [$39 one-time pricing](/pricing), or [download Komma](/download) to test all local models on your own hardware with a 7-day free trial—no account and no credit card required.

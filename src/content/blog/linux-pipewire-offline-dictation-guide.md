@@ -51,4 +51,4 @@ Whether you are a [writer](/use-cases/writers) drafting Markdown in Neovim or Ob
 
 One **[$39 USD one-time license](/pricing)** covers up to **2 personal computers** across Windows 10/11, macOS 13+ (Apple Silicon), and Linux (Ubuntu 22.04+, Fedora, Arch; x64 & ARM64), with 1 year of updates included and perpetual use of your version.
 
-Inspect the full local model lineup on [Models](/models), review our local-first architecture on [Security](/security), or [download Komma](/download) for Linux to start a 7-day free trial with no account and no credit card required.
+Inspect the full local model lineup on [Models](/models), read our cross-platform [offline speech-to-text guide for Windows, macOS, and Linux](/blog/offline-speech-to-text-windows-mac-guide), review our local-first architecture on [Security](/security), or [download Komma](/download) for Linux to start a 7-day free trial with no account and no credit card required.

@@ -876,7 +876,7 @@ export const COMPARISONS: ComparisonPage[] = [
 					'Yes. Komma Brief 1.7B and Komma Jot 0.6B link synthesized notes directly back to verbatim transcript citations locally.'
 			}
 		],
-		relatedComparisons: ['tldv', 'read-ai', 'otter-ai'],
+		relatedComparisons: ['tldv', 'read-ai', 'otter-ai', 'zoom-ai-companion'],
 		relatedUseCases: ['founders', 'lawyers', 'financial-advisors']
 	},
 	{
@@ -1291,7 +1291,7 @@ export const COMPARISONS: ComparisonPage[] = [
 				answer: `Yes. One $39 license covers up to 2 personal computers across ${PLATFORM_MANIFEST.platforms}.`
 			}
 		],
-		relatedComparisons: ['windows-voice-access', 'wispr-flow', 'apple-dictation'],
+		relatedComparisons: ['windows-voice-access', 'wispr-flow', 'apple-dictation', 'talon-voice'],
 		relatedUseCases: ['lawyers', 'doctors', 'writers']
 	},
 	{
@@ -1388,7 +1388,7 @@ export const COMPARISONS: ComparisonPage[] = [
 					'Yes. Download Komma to start a 7-day free trial with no account and no credit card required.'
 			}
 		],
-		relatedComparisons: ['dragon-naturallyspeaking', 'apple-dictation', 'wispr-flow'],
+		relatedComparisons: ['dragon-naturallyspeaking', 'apple-dictation', 'wispr-flow', 'talon-voice'],
 		relatedUseCases: ['engineers', 'writers', 'doctors']
 	},
 	{
@@ -2328,7 +2328,7 @@ export const COMPARISONS: ComparisonPage[] = [
 				answer: `Yes. Komma captures audio natively via ${PLATFORM_MANIFEST.audioBackends} without joining calls as a bot, and works completely offline for in-person meetings too.`
 			}
 		],
-		relatedComparisons: ['granola', 'krisp', 'loom'],
+		relatedComparisons: ['granola', 'krisp', 'loom', 'zoom-ai-companion'],
 		relatedUseCases: ['consultants', 'lawyers', 'sales']
 	},
 	{

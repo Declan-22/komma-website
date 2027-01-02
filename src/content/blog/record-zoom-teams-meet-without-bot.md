@@ -1,5 +1,6 @@
 ---
 title: "Record Meetings Without a Bot"
+metaTitle: "Record Zoom, Teams & Meet Calls Without a Bot"
 slug: "record-zoom-teams-meet-without-bot"
 description: "How native system audio capture replaces cloud meeting bots on Zoom, Google Meet, and Microsoft Teams with 100% local transcription and notes."
 publishedAt: "2026-12-28"

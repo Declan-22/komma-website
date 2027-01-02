@@ -45,7 +45,7 @@ Cloud voice tools cannot easily drop prices because every hour you record incurs
 1. **Per-minute ASR inference:** Cloud providers pay GPU cluster or third-party API fees for every minute of audio uploaded.
 2. **Per-token LLM summarization:** Generating meeting summaries, action items, and chat replies over long transcripts compounds token costs every month.
 3. **Cloud audio & video storage:** Hosting recordings and video links (as in [Loom](/vs/loom), [Fireflies.ai](/vs/fireflies-ai), or [Otter.ai](/vs/otter-ai)) creates recurring storage and bandwidth overhead.
-4. **Compliance tax:** Many cloud vendors gate zero-data-retention or HIPAA-oriented privacy controls behind $28–$45/seat/month Business tiers (such as [Willow Voice](/vs/willow-voice) Business or [Jamie](/vs/jamie) Team/Enterprise).
+4. **Compliance tax:** Many cloud vendors gate zero-data-retention or HIPAA-oriented privacy controls behind $28–$45/seat/month Business tiers (such as [Willow Voice](/vs/willow-voice) Business or [Jamie](/vs/jamie) Team/Enterprise)—see our [local transcription privacy guide for regulated workflows](/blog/local-transcription-privacy-regulated-workflows) for how local-only execution eliminates third-party cloud transcription BAAs and DPAs.
 
 ## The hidden TCO multiplier: paying for two separate apps
 

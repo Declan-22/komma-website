@@ -45,7 +45,7 @@ You do not need a workstation GPU to run fast offline voice typing. Quantized sp
 | Balanced 8-bit ASR (Cohere Transcribe 2.0 Nano) | 504 MB | <200 MB active (~30 MB idle) | CPU, Vulkan (Windows), Metal (macOS) |
 | High-speed multilingual TDT (Parakeet TDT 0.6B v3) | 710 MB | <200 MB active (~30 MB idle) | CPU, Vulkan (Windows), Metal (macOS) |
 
-On Apple Silicon Macs (M1 and newer) via Apple Metal or Windows machines with a Vulkan 1.2+ GPU, local neural ASR accelerates dictation directly on the GPU, while Linux and CPU-only laptops (down to 4 GB RAM and 2 GB free disk space) run smoothly via local CPU inference. For reproducible hardware measurement rules and model-card reference specs, see [Benchmarking Local ASR on Windows Vulkan vs. macOS Metal](/blog/benchmarking-local-asr-windows-vulkan-vs-macos-metal).
+On Apple Silicon Macs (M1 and newer) via Apple Metal or Windows machines with a Vulkan 1.2+ GPU, local neural ASR accelerates dictation directly on the GPU, while Linux and CPU-only laptops (down to 4 GB RAM and 2 GB free disk space) run smoothly via local CPU inference—see our [Linux PipeWire and ALSA offline dictation guide](/blog/linux-pipewire-offline-dictation-guide) for Linux-specific setup details. For reproducible hardware measurement rules and model-card reference specs, see [Benchmarking Local ASR on Windows Vulkan vs. macOS Metal](/blog/benchmarking-local-asr-windows-vulkan-vs-macos-metal).
 
 ## Practical tips for better local dictation
 
@@ -57,4 +57,4 @@ Even the strongest local model benefits from a few workflow habits:
 
 ## Trying offline voice typing
 
-If you want system-wide offline voice typing paired with local meeting notes on Windows, macOS, and Linux, [Komma](/download) runs Parakeet TDT 0.6B v3 and Cohere Transcribe 2.0 Nano completely locally with 0 KB cloud upload. You can inspect the full [local model specs](/models), explore [role-based use cases](/use-cases), or compare how local dictation stacks up against cloud tools on our [comparisons page](/vs).
+If you want system-wide offline voice typing paired with local meeting notes on Windows, macOS, and Linux, [Komma](/download) runs Parakeet TDT 0.6B v3 and Cohere Transcribe 2.0 Nano completely locally with 0 KB cloud upload for a **[$39 one-time license](/pricing)**. You can inspect the full [local model specs](/models), explore [role-based use cases](/use-cases), or compare how local dictation stacks up against cloud tools on our [comparisons page](/vs).

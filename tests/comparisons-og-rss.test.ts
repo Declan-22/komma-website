@@ -367,13 +367,11 @@ test('all 12 published blog posts have zero pending hardware placeholder cells, 
 			`Blog post ${file} must include an inline /download link`
 		);
 
-		if (body.includes('$39')) {
-			assert.equal(
-				body.includes('](/pricing)'),
-				true,
-				`Blog post ${file} mentions $39 and must link to /pricing`
-			);
-		}
+		assert.equal(
+			body.includes('](/pricing)'),
+			true,
+			`Blog post ${file} must include an inline /pricing link`
+		);
 
 		if (body.includes('](/vs/loom)')) {
 			loomInboundBlogPosts++;
@@ -477,4 +475,117 @@ test('/vs and /use-cases hub pages derive meta descriptions and JSON-LD dynamica
 	assert.equal(useCasesHub.includes('data.useCases.map('), true);
 	assert.equal(useCasesHub.includes('content={hubDescription}'), true);
 	assert.equal(useCasesHub.includes('description: hubDescription'), true);
+});
+
+test('zero orphan internal links across comparisons, use cases, and published blog posts', () => {
+	const comparisonInbound = new Map<string, string[]>(COMPARISONS.map((c) => [c.slug, []]));
+	for (const comparison of COMPARISONS) {
+		for (const target of comparison.relatedComparisons) {
+			if (target !== comparison.slug) {
+				comparisonInbound.get(target)?.push(comparison.slug);
+			}
+		}
+	}
+	for (const [slug, inbound] of comparisonInbound) {
+		assert.ok(
+			inbound.length >= 1,
+			`Comparison /vs/${slug} has 0 inbound relatedComparisons links`
+		);
+	}
+
+	const useCaseInbound = new Map<string, string[]>(USE_CASES.map((u) => [u.slug, []]));
+	for (const useCase of USE_CASES) {
+		for (const target of useCase.relatedUseCases) {
+			if (target !== useCase.slug) {
+				useCaseInbound.get(target)?.push(useCase.slug);
+			}
+		}
+	}
+	for (const [slug, inbound] of useCaseInbound) {
+		assert.ok(
+			inbound.length >= 1,
+			`Use case /use-cases/${slug} has 0 inbound relatedUseCases links`
+		);
+	}
+
+	const posts = loadMarkdownPosts().filter((p) => p.frontmatter.draft === false);
+	const publishedSlugs = new Set(posts.map((p) => String(p.frontmatter.slug)));
+	const blogInbound = new Map<string, string[]>(
+		[...publishedSlugs].map((slug) => [slug, []])
+	);
+
+	for (const { file, frontmatter, body } of posts) {
+		const slug = String(frontmatter.slug);
+		assert.equal(
+			body.includes('](/pricing)'),
+			true,
+			`Blog post ${file} must include an inline /pricing link`
+		);
+
+		const blogLinks = [...body.matchAll(/\]\(\/blog\/([a-z0-9-]+)\)/g)].map((m) => m[1]);
+		for (const target of blogLinks) {
+			assert.equal(
+				publishedSlugs.has(target),
+				true,
+				`Blog post ${file} links to unknown /blog/${target}`
+			);
+			if (target !== slug) {
+				blogInbound.get(target)?.push(slug);
+			}
+		}
+	}
+
+	for (const [slug, inbound] of blogInbound) {
+		assert.ok(
+			inbound.length >= 1,
+			`Blog post /blog/${slug} has 0 inbound /blog/ links from sibling blog posts`
+		);
+	}
+});
+
+test('regulated privacy blog post covers HIPAA, BAA, GDPR, DPA, SOC 2, and local architecture without claiming certification', () => {
+	const posts = loadMarkdownPosts().filter((p) => p.frontmatter.draft === false);
+	const privacyPost = posts.find(
+		(p) => p.frontmatter.slug === 'local-transcription-privacy-regulated-workflows'
+	);
+	assert.ok(privacyPost, 'Missing local-transcription-privacy-regulated-workflows post');
+
+	for (const term of [
+		'HIPAA',
+		'BAA',
+		'GDPR',
+		'DPA',
+		'SOC 2',
+		'SQLite',
+		'ONNX',
+		'Vulkan',
+		'Metal',
+		'PipeWire'
+	]) {
+		assert.equal(
+			privacyPost.body.includes(term),
+			true,
+			`Regulated privacy post must cover "${term}"`
+		);
+	}
+
+	assert.equal(
+		/\b(is|are)\s+HIPAA\s+certified\b/i.test(privacyPost.body),
+		false,
+		'Regulated privacy post must not claim formal HIPAA certification'
+	);
+	assert.equal(
+		/\b(is|are)\s+SOC\s*2\s+(Type\s+II\s+)?certified\b/i.test(privacyPost.body),
+		false,
+		'Regulated privacy post must not claim formal SOC 2 certification'
+	);
+});
+
+test('.github/workflows/indexnow.yml verifies dry-run on PRs and submits on main deploys', () => {
+	const workflowUrl = new URL('../.github/workflows/indexnow.yml', import.meta.url);
+	assert.equal(existsSync(workflowUrl), true, 'Expected .github/workflows/indexnow.yml to exist');
+	const workflow = readFileSync(workflowUrl, 'utf8');
+	assert.equal(workflow.includes('workflow_dispatch'), true);
+	assert.equal(workflow.includes('node scripts/submit-indexnow.mjs --dry-run'), true);
+	assert.equal(workflow.includes('npm run indexnow:submit'), true);
 });

@@ -1,5 +1,6 @@
 ---
 title: "Bot-Free Meeting Notes"
+metaTitle: "Bot-Free Meeting Capture: WASAPI, Core Audio, ALSA"
 slug: "bot-free-meeting-capture-wasapi-core-audio"
 description: "Capture meetings without call bots using native WASAPI on Windows, Core Audio on macOS, and ALSA or PipeWire on Linux with 100% local AI notes."
 publishedAt: "2026-12-14"
@@ -35,7 +36,7 @@ Because Komma captures audio at the operating system level, it works uniformly a
 
 Capturing both your microphone and system audio is only half the problem. When multiple colleagues speak on a call, an unlabeled transcript is hard to scan later.
 
-Komma runs **PyAnnote Segmentation 3.0 + WeSpeaker ResNet34-LM** (32 MB via ONNX Runtime) locally alongside transcription to separate speakers in real time. When you assign a name to a speaker, Komma saves that voiceprint strictly on your device so future meetings recognize returning voices automatically—without ever sending biometric voice data to a remote server.
+Komma runs **PyAnnote Segmentation 3.0 + WeSpeaker ResNet34-LM** (32 MB via ONNX Runtime) locally alongside transcription to separate speakers in real time—see our deep dive on [how local speaker diarization works](/blog/how-speaker-diarization-works-locally). When you assign a name to a speaker, Komma saves that voiceprint strictly on your device so future meetings recognize returning voices automatically—without ever sending biometric voice data to a remote server.
 
 ## Rough notes synthesized with verbatim citations
 
@@ -57,4 +58,4 @@ Native capture does not require broad, always-on surveillance:
 
 ## Try bot-free local notes on your next call
 
-Inspect the on-device models powering Komma on the [Models](/models) page, see how [lawyers](/use-cases/lawyers) and [founders](/use-cases/founders) run bot-free local workflows, compare Komma against browser extensions like [Tactiq](/vs/tactiq) or cloud video recorders like [Loom](/vs/loom) on [Comparisons](/vs), review [Pricing](/pricing), or [download Komma](/download) to start a 7-day free trial with no account and no credit card required.
+Inspect the on-device models powering Komma on the [Models](/models) page, read our step-by-step guide to [recording Zoom, Teams, and Meet calls without a bot](/blog/record-zoom-teams-meet-without-bot), see how [lawyers](/use-cases/lawyers) and [founders](/use-cases/founders) run bot-free local workflows, compare Komma against browser extensions like [Tactiq](/vs/tactiq) or cloud video recorders like [Loom](/vs/loom) on [Comparisons](/vs), review [Pricing](/pricing), or [download Komma](/download) to start a 7-day free trial with no account and no credit card required.
