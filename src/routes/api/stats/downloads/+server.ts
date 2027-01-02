@@ -79,7 +79,7 @@ async function queryAnalyticsEngine<Row>(
 
 /**
  * Private aggregate download counter endpoint.
- * Authenticate with `Authorization: Bearer <STATS_SECRET>` or `?key=<STATS_SECRET>`.
+ * Authenticate with `Authorization: Bearer <STATS_SECRET>`.
  */
 export const GET: RequestHandler = async ({ request, platform }) => {
 	const expectedSecret = await getEnvVar(platform, 'STATS_SECRET');
@@ -88,10 +88,8 @@ export const GET: RequestHandler = async ({ request, platform }) => {
 		return jsonResponse({ error: 'Stats secret is not configured' }, 503);
 	}
 
-	const url = new URL(request.url);
 	const authHeader = request.headers.get('authorization');
-	const bearer = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : null;
-	const provided = bearer ?? url.searchParams.get('key')?.trim() ?? null;
+	const provided = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : null;
 
 	if (!provided || !(await secretsEqual(provided, expectedSecret))) {
 		return jsonResponse({ error: 'Unauthorized' }, 401);
