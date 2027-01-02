@@ -112,6 +112,108 @@
 
 		return { copyKey, dispose };
 	}
+
+	export const LICENSE_READY_MESSAGE = 'Your license key is ready.';
+	export const LICENSE_RETRY_MESSAGE =
+		'License key is still being generated. Select Refresh key in a moment, or check your email from billing@komma.so.';
+	export const LICENSE_RETRY_NO_REFRESH_MESSAGE =
+		'License key is still being generated. Check your email from billing@komma.so.';
+
+	export interface LicenseStatusPayload {
+		licenseKey: string | null;
+	}
+
+	export interface LicenseStatusControllerOptions {
+		setPending: (pending: boolean) => void;
+		setStatusMessage: (message: string) => void;
+		scheduleFrame?: (fn: () => void) => number;
+		cancelFrame?: (handle: number) => void;
+	}
+
+	export function createLicenseStatusController(options: LicenseStatusControllerOptions) {
+		const scheduleFrame =
+			options.scheduleFrame ??
+			((fn: () => void) => {
+				if (typeof requestAnimationFrame === 'function') {
+					return requestAnimationFrame(fn);
+				}
+				fn();
+				return 0;
+			});
+		const cancelFrame =
+			options.cancelFrame ??
+			((handle: number) => {
+				if (typeof cancelAnimationFrame === 'function') {
+					cancelAnimationFrame(handle);
+				}
+			});
+
+		let frameHandle: number | null = null;
+		let observationId = 0;
+		let disposed = false;
+
+		function clearPendingFrame() {
+			if (frameHandle !== null) {
+				cancelFrame(frameHandle);
+				frameHandle = null;
+			}
+		}
+
+		function announce(message: string, currentObservation: number) {
+			clearPendingFrame();
+			frameHandle = scheduleFrame(() => {
+				frameHandle = null;
+				if (disposed || currentObservation !== observationId) return;
+				options.setStatusMessage(message);
+			});
+		}
+
+		function observe(params: {
+			status: 'paid' | 'pending' | 'preview';
+			checkoutId: string | null;
+			licensePromise: Promise<LicenseStatusPayload>;
+		}) {
+			const currentObservation = ++observationId;
+			clearPendingFrame();
+
+			if (disposed || params.status !== 'paid') {
+				options.setPending(false);
+				options.setStatusMessage('');
+				return;
+			}
+
+			options.setPending(true);
+			options.setStatusMessage('');
+
+			const fallbackMessage = params.checkoutId
+				? LICENSE_RETRY_MESSAGE
+				: LICENSE_RETRY_NO_REFRESH_MESSAGE;
+
+			params.licensePromise.then(
+				(license) => {
+					if (disposed || currentObservation !== observationId) return;
+					options.setPending(false);
+					announce(
+						license?.licenseKey ? LICENSE_READY_MESSAGE : fallbackMessage,
+						currentObservation
+					);
+				},
+				() => {
+					if (disposed || currentObservation !== observationId) return;
+					options.setPending(false);
+					announce(fallbackMessage, currentObservation);
+				}
+			);
+		}
+
+		function dispose() {
+			disposed = true;
+			observationId++;
+			clearPendingFrame();
+		}
+
+		return { observe, dispose };
+	}
 </script>
 
 <script lang="ts">
@@ -133,6 +235,9 @@
 	let os = $state<DesktopOs>('windows');
 	let copiedKey = $state(false);
 	let copyStatusMessage = $state('');
+	let licensePendingOverride = $state<boolean | null>(null);
+	let licensePending = $derived(licensePendingOverride ?? receipt.status === 'paid');
+	let licenseStatusMessage = $state('');
 	let confettiCanvas = $state<HTMLCanvasElement | null>(null);
 
 	$effect(() => {
@@ -158,6 +263,27 @@
 	$effect(() => {
 		return () => {
 			copyController.dispose();
+		};
+	});
+
+	$effect(() => {
+		const licenseStatusController = createLicenseStatusController({
+			setPending: (pending) => {
+				licensePendingOverride = pending;
+			},
+			setStatusMessage: (message) => {
+				licenseStatusMessage = message;
+			}
+		});
+
+		licenseStatusController.observe({
+			status: receipt.status,
+			checkoutId: receipt.checkoutId,
+			licensePromise: data.license
+		});
+
+		return () => {
+			licenseStatusController.dispose();
 		};
 	});
 
@@ -321,98 +447,103 @@
 				<p class="sr-only" role="status" aria-live="polite" aria-atomic="true">
 					{copyStatusMessage}
 				</p>
+				<p class="sr-only" role="status" aria-live="polite" aria-atomic="true">
+					{licenseStatusMessage}
+				</p>
 				{#if receipt.status === 'paid'}
-					{#await data.license}
-						<div class="key-head">
-							<span class="key-label">LICENSE KEY</span>
-						</div>
-						<p class="key-pending">
-							Loading your license key… You can also check your email from billing@komma.so.
-						</p>
-					{:then license}
-						<div class="key-head">
-							<span class="key-label">LICENSE KEY</span>
-							{#if !license.licenseKey && receipt.checkoutId}
-								<button type="button" class="refresh-key-btn" onclick={refreshReceipt}>
-									Refresh key
-								</button>
-							{/if}
-						</div>
+					<div class="key-content" aria-busy={licensePending}>
+						{#await data.license}
+							<div class="key-head">
+								<span class="key-label">LICENSE KEY</span>
+							</div>
+							<p class="key-pending">
+								Loading your license key… You can also check your email from billing@komma.so.
+							</p>
+						{:then license}
+							<div class="key-head">
+								<span class="key-label">LICENSE KEY</span>
+								{#if !license.licenseKey && receipt.checkoutId}
+									<button type="button" class="refresh-key-btn" onclick={refreshReceipt}>
+										Refresh key
+									</button>
+								{/if}
+							</div>
 
-						{#if license.licenseKey}
-							<div class="inline-copy-row key-value-row">
-								<code class="key-value">{license.licenseKey}</code>
-								<button
-									type="button"
-									class="inline-copy-btn"
-									aria-label={copiedKey ? 'Copied license key' : 'Copy license key'}
-									title={copiedKey ? 'Copied' : 'Copy license key'}
-									onclick={() => copyKey(license.licenseKey)}
-								>
-									{#if copiedKey}
-										<svg
-											xmlns="http://www.w3.org/2000/svg"
-											width="1em"
-											height="1em"
-											viewBox="0 0 24 24"
-											aria-hidden="true"
-											focusable="false"
-										>
-											<path
-												fill="none"
-												stroke="currentColor"
-												stroke-linecap="round"
-												stroke-linejoin="round"
-												stroke-width="1.75"
-												d="m5 13.26l2.586 2.697C8.252 16.652 8.586 17 9 17s.748-.348 1.414-1.043L19 7"
-											/>
-										</svg>
-									{:else}
-										<svg
-											xmlns="http://www.w3.org/2000/svg"
-											width="1em"
-											height="1em"
-											viewBox="0 0 24 24"
-											aria-hidden="true"
-											focusable="false"
-										>
-											<path d="M0 0h24v24H0z" fill="none" />
-											<g
-												fill="none"
-												stroke="currentColor"
-												stroke-linecap="round"
-												stroke-linejoin="round"
-												stroke-width="1.5"
+							{#if license.licenseKey}
+								<div class="inline-copy-row key-value-row">
+									<code class="key-value">{license.licenseKey}</code>
+									<button
+										type="button"
+										class="inline-copy-btn"
+										aria-label={copiedKey ? 'Copied license key' : 'Copy license key'}
+										title={copiedKey ? 'Copied' : 'Copy license key'}
+										onclick={() => copyKey(license.licenseKey)}
+									>
+										{#if copiedKey}
+											<svg
+												xmlns="http://www.w3.org/2000/svg"
+												width="1em"
+												height="1em"
+												viewBox="0 0 24 24"
+												aria-hidden="true"
+												focusable="false"
 											>
 												<path
-													d="M7 11V9c0-3.3 0-4.95 1.025-5.975S10.7 2 14 2s4.95 0 5.975 1.025S21 5.7 21 9v2c0 3.3 0 4.95-1.025 5.975S17.3 18 14 18s-4.95 0-5.975-1.025S7 14.3 7 11"
+													fill="none"
+													stroke="currentColor"
+													stroke-linecap="round"
+													stroke-linejoin="round"
+													stroke-width="1.75"
+													d="m5 13.26l2.586 2.697C8.252 16.652 8.586 17 9 17s.748-.348 1.414-1.043L19 7"
 												/>
-												<path d="M3 6v9c0 3.3 0 4.95 1.025 5.975S6.7 22 10 22h7" />
-											</g>
-										</svg>
-									{/if}
-								</button>
+											</svg>
+										{:else}
+											<svg
+												xmlns="http://www.w3.org/2000/svg"
+												width="1em"
+												height="1em"
+												viewBox="0 0 24 24"
+												aria-hidden="true"
+												focusable="false"
+											>
+												<path d="M0 0h24v24H0z" fill="none" />
+												<g
+													fill="none"
+													stroke="currentColor"
+													stroke-linecap="round"
+													stroke-linejoin="round"
+													stroke-width="1.5"
+												>
+													<path
+														d="M7 11V9c0-3.3 0-4.95 1.025-5.975S10.7 2 14 2s4.95 0 5.975 1.025S21 5.7 21 9v2c0 3.3 0 4.95-1.025 5.975S17.3 18 14 18s-4.95 0-5.975-1.025S7 14.3 7 11"
+													/>
+													<path d="M3 6v9c0 3.3 0 4.95 1.025 5.975S6.7 22 10 22h7" />
+												</g>
+											</svg>
+										{/if}
+									</button>
+								</div>
+							{:else}
+								<p class="key-pending">
+									Generating your license key now. Click Refresh key in a moment, or check your
+									email from billing@komma.so.
+								</p>
+							{/if}
+						{:catch}
+							<div class="key-head">
+								<span class="key-label">LICENSE KEY</span>
+								{#if receipt.checkoutId}
+									<button type="button" class="refresh-key-btn" onclick={refreshReceipt}>
+										Refresh key
+									</button>
+								{/if}
 							</div>
-						{:else}
 							<p class="key-pending">
 								Generating your license key now. Click Refresh key in a moment, or check your email
 								from billing@komma.so.
 							</p>
-						{/if}
-					{:catch}
-						<div class="key-head">
-							<span class="key-label">LICENSE KEY</span>
-							{#if receipt.checkoutId}
-								<button type="button" class="refresh-key-btn" onclick={refreshReceipt}>
-									Refresh key
-								</button>
-							{/if}
-						</div>
-						<p class="key-pending">
-							Generating your license key now. Click Refresh key in a moment, or check your email
-							from billing@komma.so.
-						</p>
-					{/await}
+						{/await}
+					</div>
 				{:else}
 					<div class="key-head">
 						<span class="key-label">LICENSE KEY</span>
@@ -702,6 +833,12 @@
 
 	.key-section {
 		margin-top: 22px;
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+
+	.key-content {
 		display: flex;
 		flex-direction: column;
 		gap: 6px;

@@ -658,7 +658,7 @@ test('benefitGrants.list failure preserves paid receipt metadata and resolves li
 	assert.deepEqual(license, { licenseKey: null, activationsLimit: 2 });
 });
 
-type CopyControllerModule = {
+type SuccessPageModule = {
 	COPY_SUCCESS_MESSAGE: string;
 	COPY_ERROR_MESSAGE: string;
 	COPY_SUCCESS_RESET_MS: number;
@@ -676,9 +676,25 @@ type CopyControllerModule = {
 		copyKey: (licenseKey: string | null) => Promise<void>;
 		dispose: () => void;
 	};
+	LICENSE_READY_MESSAGE: string;
+	LICENSE_RETRY_MESSAGE: string;
+	LICENSE_RETRY_NO_REFRESH_MESSAGE: string;
+	createLicenseStatusController: (options: {
+		setPending: (pending: boolean) => void;
+		setStatusMessage: (message: string) => void;
+		scheduleFrame?: (fn: () => void) => number;
+		cancelFrame?: (handle: number) => void;
+	}) => {
+		observe: (params: {
+			status: 'paid' | 'pending' | 'preview';
+			checkoutId: string | null;
+			licensePromise: Promise<{ licenseKey: string | null }>;
+		}) => void;
+		dispose: () => void;
+	};
 };
 
-async function loadSuccessCopyControllerModule(): Promise<CopyControllerModule> {
+async function loadSuccessCopyControllerModule(): Promise<SuccessPageModule> {
 	const pageSource = readFileSync(
 		new URL('../src/routes/success/+page.svelte', import.meta.url),
 		'utf8'
@@ -692,7 +708,7 @@ async function loadSuccessCopyControllerModule(): Promise<CopyControllerModule> 
 		}
 	});
 	const dataUrl = `data:text/javascript;base64,${Buffer.from(transpiled.outputText, 'utf8').toString('base64')}`;
-	return (await import(dataUrl)) as CopyControllerModule;
+	return (await import(dataUrl)) as SuccessPageModule;
 }
 
 function createFakeScheduler() {
@@ -762,19 +778,25 @@ test('success/+page.svelte mounts persistent polite status region, hides decorat
 		'utf8'
 	);
 
-	// Persistent polite status region mounted directly inside .key-section before conditional branches.
+	// Both persistent polite status regions mounted directly inside .key-section before conditional branches
+	// and outside the aria-busy wrapper for streamed license content.
 	const keySectionMatch = page.match(
-		/<div class="key-section">\s*<p([^>]*)>\s*\{copyStatusMessage\}\s*<\/p>\s*\{#if receipt\.status === 'paid'\}/
+		/<div class="key-section">\s*<p([^>]*)>\s*\{copyStatusMessage\}\s*<\/p>\s*<p([^>]*)>\s*\{licenseStatusMessage\}\s*<\/p>\s*\{#if receipt\.status === 'paid'\}\s*<div([^>]*)>\s*\{#await data\.license\}/
 	);
 	assert.ok(
 		keySectionMatch,
-		'Expected persistent <p>{copyStatusMessage}</p> directly inside .key-section before {#if receipt.status === \'paid\'}'
+		'Expected persistent copy and license status <p> regions directly inside .key-section before {#if receipt.status === \'paid\'} and outside the aria-busy wrapper around {#await data.license}'
 	);
-	const statusAttrs = keySectionMatch[1];
-	assert.match(statusAttrs, /\bclass="sr-only"/);
-	assert.match(statusAttrs, /\brole="status"/);
-	assert.match(statusAttrs, /\baria-live="polite"/);
-	assert.match(statusAttrs, /\baria-atomic="true"/);
+	const copyStatusAttrs = keySectionMatch[1];
+	const licenseStatusAttrs = keySectionMatch[2];
+	const busyWrapperAttrs = keySectionMatch[3];
+	for (const statusAttrs of [copyStatusAttrs, licenseStatusAttrs]) {
+		assert.match(statusAttrs, /\bclass="sr-only"/);
+		assert.match(statusAttrs, /\brole="status"/);
+		assert.match(statusAttrs, /\baria-live="polite"/);
+		assert.match(statusAttrs, /\baria-atomic="true"/);
+	}
+	assert.match(busyWrapperAttrs, /\baria-busy=\{licensePending\}/);
 
 	// Both inline SVGs inside button.inline-copy-btn must be hidden from assistive tech.
 	const copyButtonMatch = page.match(
@@ -800,6 +822,7 @@ test('success/+page.svelte mounts persistent polite status region, hides decorat
 	// Guards navigator.clipboard?.writeText and cleans up on unmount via $effect.
 	assert.match(page, /navigator\.clipboard\?\.writeText/);
 	assert.match(page, /\$effect\(\(\) => \{\s*return \(\) => \{\s*copyController\.dispose\(\);\s*\};\s*\}\);/);
+	assert.match(page, /licenseStatusController\.dispose\(\);/);
 });
 
 test('copyKey controller announces success, handles rapid re-clicks with timer cancellation, handles clipboard failure, and cleans up on unmount', async () => {
@@ -931,5 +954,259 @@ test('copyKey controller announces success, handles rapid re-clicks with timer c
 		assert.equal(copiedKey, false);
 		assert.equal(scheduler.timers.size, 0);
 		assert.equal(scheduler.frames.size, 0);
+	}
+});
+
+test('licenseStatus controller announces paid key resolution, null-key and rejection fallbacks, non-paid no-op, and cleans up on dispose', async () => {
+	const mod = await loadSuccessCopyControllerModule();
+
+	// 1. Paid checkout resolving with a license key
+	{
+		const scheduler = createFakeScheduler();
+		let pending = false;
+		let statusMessage = '';
+		let resolveLicense!: (value: { licenseKey: string | null }) => void;
+
+		const controller = mod.createLicenseStatusController({
+			setPending: (value) => {
+				pending = value;
+			},
+			setStatusMessage: (msg) => {
+				statusMessage = msg;
+			},
+			scheduleFrame: scheduler.scheduleFrame,
+			cancelFrame: scheduler.cancelFrame
+		});
+
+		const licensePromise = new Promise<{ licenseKey: string | null }>((resolve) => {
+			resolveLicense = resolve;
+		});
+
+		controller.observe({
+			status: 'paid',
+			checkoutId: 'checkout-123',
+			licensePromise
+		});
+
+		assert.equal(pending, true);
+		assert.equal(statusMessage, '');
+
+		resolveLicense({ licenseKey: 'KOMMA-LIVE-KEY-123' });
+		await licensePromise;
+		await Promise.resolve();
+
+		assert.equal(pending, false);
+		assert.equal(statusMessage, '', 'announcement should defer by one animation frame');
+		assert.equal(scheduler.frames.size, 1);
+
+		scheduler.flushAllFrames();
+		assert.equal(statusMessage, mod.LICENSE_READY_MESSAGE);
+	}
+
+	// 2. Paid checkout resolving with null licenseKey (with checkoutId -> mentions Refresh key)
+	{
+		const scheduler = createFakeScheduler();
+		let pending = false;
+		let statusMessage = '';
+
+		const controller = mod.createLicenseStatusController({
+			setPending: (value) => {
+				pending = value;
+			},
+			setStatusMessage: (msg) => {
+				statusMessage = msg;
+			},
+			scheduleFrame: scheduler.scheduleFrame,
+			cancelFrame: scheduler.cancelFrame
+		});
+
+		const licensePromise = Promise.resolve({ licenseKey: null });
+		controller.observe({
+			status: 'paid',
+			checkoutId: 'checkout-456',
+			licensePromise
+		});
+
+		assert.equal(pending, true);
+		await licensePromise;
+		await Promise.resolve();
+
+		assert.equal(pending, false);
+		scheduler.flushAllFrames();
+		assert.equal(statusMessage, mod.LICENSE_RETRY_MESSAGE);
+		assert.match(statusMessage, /Refresh key/);
+	}
+
+	// 3. Paid checkout resolving with null licenseKey and null checkoutId omits Refresh key guidance
+	{
+		const scheduler = createFakeScheduler();
+		let pending = false;
+		let statusMessage = '';
+
+		const controller = mod.createLicenseStatusController({
+			setPending: (value) => {
+				pending = value;
+			},
+			setStatusMessage: (msg) => {
+				statusMessage = msg;
+			},
+			scheduleFrame: scheduler.scheduleFrame,
+			cancelFrame: scheduler.cancelFrame
+		});
+
+		const licensePromise = Promise.resolve({ licenseKey: null });
+		controller.observe({
+			status: 'paid',
+			checkoutId: null,
+			licensePromise
+		});
+
+		await licensePromise;
+		await Promise.resolve();
+
+		assert.equal(pending, false);
+		scheduler.flushAllFrames();
+		assert.equal(statusMessage, mod.LICENSE_RETRY_NO_REFRESH_MESSAGE);
+		assert.doesNotMatch(statusMessage, /Refresh key/);
+	}
+
+	// 4. Paid checkout where licensePromise rejects announces fallback retry message
+	{
+		const scheduler = createFakeScheduler();
+		let pending = false;
+		let statusMessage = '';
+
+		const controller = mod.createLicenseStatusController({
+			setPending: (value) => {
+				pending = value;
+			},
+			setStatusMessage: (msg) => {
+				statusMessage = msg;
+			},
+			scheduleFrame: scheduler.scheduleFrame,
+			cancelFrame: scheduler.cancelFrame
+		});
+
+		const licensePromise = Promise.reject(new Error('Stream failed'));
+		controller.observe({
+			status: 'paid',
+			checkoutId: 'checkout-789',
+			licensePromise
+		});
+
+		await licensePromise.catch(() => {});
+		await Promise.resolve();
+
+		assert.equal(pending, false);
+		scheduler.flushAllFrames();
+		assert.equal(statusMessage, mod.LICENSE_RETRY_MESSAGE);
+	}
+
+	// 5. Non-paid (preview and pending) receipts stay idle and emit no announcements
+	for (const status of ['preview', 'pending'] as const) {
+		const scheduler = createFakeScheduler();
+		let pending = true;
+		let statusMessage = 'stale';
+
+		const controller = mod.createLicenseStatusController({
+			setPending: (value) => {
+				pending = value;
+			},
+			setStatusMessage: (msg) => {
+				statusMessage = msg;
+			},
+			scheduleFrame: scheduler.scheduleFrame,
+			cancelFrame: scheduler.cancelFrame
+		});
+
+		const licensePromise = Promise.resolve({ licenseKey: 'SHOULD-NOT-ANNOUNCE' });
+		controller.observe({
+			status,
+			checkoutId: status === 'pending' ? 'checkout-pending' : null,
+			licensePromise
+		});
+
+		await licensePromise;
+		await Promise.resolve();
+		scheduler.flushAllFrames();
+
+		assert.equal(pending, false);
+		assert.equal(statusMessage, '');
+		assert.equal(scheduler.frames.size, 0);
+	}
+
+	// 6. Dispose on unmount cancels pending animation frame and ignores late promise settlements
+	{
+		const scheduler = createFakeScheduler();
+		let pending = false;
+		let statusMessage = '';
+		let resolveLicense!: (value: { licenseKey: string | null }) => void;
+
+		const controller = mod.createLicenseStatusController({
+			setPending: (value) => {
+				pending = value;
+			},
+			setStatusMessage: (msg) => {
+				statusMessage = msg;
+			},
+			scheduleFrame: scheduler.scheduleFrame,
+			cancelFrame: scheduler.cancelFrame
+		});
+
+		const licensePromise = new Promise<{ licenseKey: string | null }>((resolve) => {
+			resolveLicense = resolve;
+		});
+
+		controller.observe({
+			status: 'paid',
+			checkoutId: 'checkout-dispose',
+			licensePromise
+		});
+		assert.equal(pending, true);
+
+		controller.dispose();
+		resolveLicense({ licenseKey: 'LATE-KEY' });
+		await licensePromise;
+		await Promise.resolve();
+		scheduler.flushAllFrames();
+
+		assert.equal(pending, true, 'disposed controller must ignore late settlement');
+		assert.equal(statusMessage, '');
+		assert.equal(scheduler.frames.size, 0);
+	}
+
+	// 7. Dispose cancels queued animation frame before announcement runs
+	{
+		const scheduler = createFakeScheduler();
+		let pending = false;
+		let statusMessage = '';
+
+		const controller = mod.createLicenseStatusController({
+			setPending: (value) => {
+				pending = value;
+			},
+			setStatusMessage: (msg) => {
+				statusMessage = msg;
+			},
+			scheduleFrame: scheduler.scheduleFrame,
+			cancelFrame: scheduler.cancelFrame
+		});
+
+		const licensePromise = Promise.resolve({ licenseKey: 'FAST-KEY' });
+		controller.observe({
+			status: 'paid',
+			checkoutId: 'checkout-fast',
+			licensePromise
+		});
+
+		await licensePromise;
+		await Promise.resolve();
+		assert.equal(pending, false);
+		assert.equal(scheduler.frames.size, 1);
+
+		controller.dispose();
+		assert.deepEqual(scheduler.cancelledFrames, [1]);
+		assert.equal(scheduler.frames.size, 0);
+		assert.equal(statusMessage, '');
 	}
 });
